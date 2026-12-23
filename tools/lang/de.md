@@ -211,6 +211,58 @@ Slowakei". A state without an entry stands as it is.
 - Vereinigte Staaten: den Vereinigten Staaten
 - Niederlande: den Niederlanden
 
+## Country names
+
+What this language calls a state of today, by the state's two-letter code; the usual name first, other spellings
+after a comma. A booklet or a poster made for readers of this language (`make booklet LANG=<code>`) names the
+states with these words, whatever language the tree writes them in: the tree's word is looked up in every pack.
+A name this language uses itself stays as the tree writes it, and so does a state no pack lists (add it to every
+pack).
+
+- DE: Deutschland
+- AT: Österreich
+- CH: Schweiz
+- PL: Polen
+- CZ: Tschechien, Tschechische Republik
+- SK: Slowakei
+- HU: Ungarn
+- FR: Frankreich
+- IT: Italien
+- ES: Spanien
+- PT: Portugal
+- NL: Niederlande
+- BE: Belgien
+- LU: Luxemburg
+- DK: Dänemark
+- SE: Schweden
+- NO: Norwegen
+- FI: Finnland
+- GB: Vereinigtes Königreich, Großbritannien
+- IE: Irland
+- US: USA, Vereinigte Staaten
+- CA: Kanada
+- MX: Mexiko
+- AR: Argentinien
+- BR: Brasilien
+- CL: Chile
+- CU: Kuba
+- RU: Russland
+- UA: Ukraine
+- BY: Belarus, Weißrussland
+- LT: Litauen
+- LV: Lettland
+- EE: Estland
+- RO: Rumänien
+- BG: Bulgarien
+- RS: Serbien
+- HR: Kroatien
+- SI: Slowenien
+- GR: Griechenland
+- TR: Türkei
+- IL: Israel
+- MA: Marokko
+- AU: Australien
+
 ## Epoch regions
 
 The states of today a region of `epochen.tsv` covers, where its name does not say it: the poster of the ancestors

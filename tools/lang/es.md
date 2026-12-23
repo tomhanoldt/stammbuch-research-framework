@@ -219,6 +219,58 @@ Países Bajos". A state without an entry stands as it is.
 - Países Bajos: los Países Bajos
 - Reino Unido: el Reino Unido
 
+## Country names
+
+What this language calls a state of today, by the state's two-letter code; the usual name first, other spellings
+after a comma. A booklet or a poster made for readers of this language (`make booklet LANG=<code>`) names the
+states with these words, whatever language the tree writes them in: the tree's word is looked up in every pack.
+A name this language uses itself stays as the tree writes it, and so does a state no pack lists (add it to every
+pack).
+
+- DE: Alemania
+- AT: Austria
+- CH: Suiza
+- PL: Polonia
+- CZ: Chequia, República Checa
+- SK: Eslovaquia
+- HU: Hungría
+- FR: Francia
+- IT: Italia
+- ES: España
+- PT: Portugal
+- NL: Países Bajos
+- BE: Bélgica
+- LU: Luxemburgo
+- DK: Dinamarca
+- SE: Suecia
+- NO: Noruega
+- FI: Finlandia
+- GB: Reino Unido, Gran Bretaña
+- IE: Irlanda
+- US: Estados Unidos, EE. UU.
+- CA: Canadá
+- MX: México
+- AR: Argentina
+- BR: Brasil
+- CL: Chile
+- CU: Cuba
+- RU: Rusia
+- UA: Ucrania
+- BY: Bielorrusia
+- LT: Lituania
+- LV: Letonia
+- EE: Estonia
+- RO: Rumanía, Rumania
+- BG: Bulgaria
+- RS: Serbia
+- HR: Croacia
+- SI: Eslovenia
+- GR: Grecia
+- TR: Turquía
+- IL: Israel
+- MA: Marruecos
+- AU: Australia
+
 ## Epoch regions
 
 The states of today a region of `epochen.tsv` covers, where its name does not say it: the poster of the ancestors

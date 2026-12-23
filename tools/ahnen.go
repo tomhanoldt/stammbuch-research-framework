@@ -122,7 +122,7 @@ func shortPlace(plac, home string) string {
 		local = local[:2]
 	}
 	if country != home {
-		local = append(local, country)
+		local = append(local, lang.countryName(country))
 	}
 	return strings.Join(local, ", ")
 }
@@ -137,7 +137,7 @@ func placeLabel(plac, home string) string {
 	case len(parts) == 1 || parts[len(parts)-1] == home:
 		return parts[0]
 	}
-	return parts[0] + ", " + parts[len(parts)-1]
+	return parts[0] + ", " + lang.countryName(parts[len(parts)-1])
 }
 
 // joinWords joins a list the way a sentence does: "A, B and C" in the language of the run.
@@ -391,7 +391,7 @@ func (p *AhnenPage) numbers() {
 		return names[i] < names[j]
 	})
 	for _, n := range names {
-		p.Countries = append(p.Countries, lang.countryIn(n))
+		p.Countries = append(p.Countries, lang.countryIn(lang.countryName(n)))
 	}
 	p.CountryText = joinWords(p.Countries)
 	p.SupposedLinks = len(children)

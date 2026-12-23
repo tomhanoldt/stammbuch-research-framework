@@ -699,8 +699,8 @@ func writePage(out string, render func(io.Writer) error) error {
 func writeAhnen(si storySources, storiesDir, lexDir, root, out, readerCode string, reader *Language) error {
 	own := lang
 	if reader != nil {
-		lang = reader
-		defer func() { lang = own }()
+		lang, folder = reader, own
+		defer func() { lang, folder = own, nil }()
 	}
 	page, ps, err := ahnenPage(si, root, out)
 	if err != nil {
@@ -739,8 +739,8 @@ func writeAhnen(si storySources, storiesDir, lexDir, root, out, readerCode strin
 func writePoster(si storySources, root, out string, reader *Language) error {
 	if reader != nil {
 		own := lang
-		lang = reader
-		defer func() { lang = own }()
+		lang, folder = reader, own
+		defer func() { lang, folder = own, nil }()
 	}
 	page, ps, err := ahnenPage(si, root, out)
 	if err != nil {

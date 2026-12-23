@@ -246,6 +246,58 @@ Netherlands today". A state without an entry stands as it is.
 - Czech Republic: the Czech Republic
 - Philippines: the Philippines
 
+## Country names
+
+What this language calls a state of today, by the state's two-letter code; the usual name first, other spellings
+after a comma. A booklet or a poster made for readers of this language (`make booklet LANG=<code>`) names the
+states with these words, whatever language the tree writes them in: the tree's word is looked up in every pack.
+A name this language uses itself stays as the tree writes it, and so does a state no pack lists (add it to every
+pack).
+
+- DE: Germany
+- AT: Austria
+- CH: Switzerland
+- PL: Poland
+- CZ: Czech Republic, Czechia
+- SK: Slovakia
+- HU: Hungary
+- FR: France
+- IT: Italy
+- ES: Spain
+- PT: Portugal
+- NL: Netherlands
+- BE: Belgium
+- LU: Luxembourg
+- DK: Denmark
+- SE: Sweden
+- NO: Norway
+- FI: Finland
+- GB: United Kingdom, Great Britain
+- IE: Ireland
+- US: United States, USA
+- CA: Canada
+- MX: Mexico
+- AR: Argentina
+- BR: Brazil
+- CL: Chile
+- CU: Cuba
+- RU: Russia
+- UA: Ukraine
+- BY: Belarus
+- LT: Lithuania
+- LV: Latvia
+- EE: Estonia
+- RO: Romania
+- BG: Bulgaria
+- RS: Serbia
+- HR: Croatia
+- SI: Slovenia
+- GR: Greece
+- TR: Turkey, Türkiye
+- IL: Israel
+- MA: Morocco
+- AU: Australia
+
 ## Epoch regions
 
 The states of today a region of `epochen.tsv` covers, where its name does not say it: the poster of the ancestors

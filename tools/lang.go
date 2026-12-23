@@ -25,6 +25,7 @@ import (
 	"path"
 	"sort"
 	"strings"
+	"sync"
 	"unicode/utf8"
 )
 
@@ -38,32 +39,33 @@ var lang = mustLanguage(defaultLanguage)
 
 // The sections of a pack.
 const (
-	packWriter    = "For the writer"
-	packForbidden = "Forbidden words"
-	packNarrative = "Narrative words"
-	packAddress   = "Forms of address"
-	packEndings   = "Word endings"
-	packNames     = "Name endings"
-	packLetters   = "Letters"
-	packQuotes    = "Quotation marks"
-	packRegions   = "Region words"
-	packPlaces    = "Place words"
-	packPhotos    = "Photo words"
-	packPortraits = "Portrait words"
-	packCutOuts   = "Cut-out words"
-	packCountries = "Countries"
-	packEpochs    = "Epoch regions"
-	packMonths    = "Months"
-	packFacts     = "Facts"
-	packDetails   = "Details"
-	packLabels    = "Labels"
-	packPhrases   = "Phrases"
+	packWriter       = "For the writer"
+	packForbidden    = "Forbidden words"
+	packNarrative    = "Narrative words"
+	packAddress      = "Forms of address"
+	packEndings      = "Word endings"
+	packNames        = "Name endings"
+	packLetters      = "Letters"
+	packQuotes       = "Quotation marks"
+	packRegions      = "Region words"
+	packPlaces       = "Place words"
+	packPhotos       = "Photo words"
+	packPortraits    = "Portrait words"
+	packCutOuts      = "Cut-out words"
+	packCountries    = "Countries"
+	packCountryNames = "Country names"
+	packEpochs       = "Epoch regions"
+	packMonths       = "Months"
+	packFacts        = "Facts"
+	packDetails      = "Details"
+	packLabels       = "Labels"
+	packPhrases      = "Phrases"
 )
 
 var (
 	// packSections are all of them, in the order of a pack.
 	packSections = []string{packWriter, packForbidden, packNarrative, packAddress, packEndings, packNames, packLetters,
-		packQuotes, packRegions, packPlaces, packPhotos, packPortraits, packCutOuts, packCountries, packEpochs, packMonths, packFacts, packDetails, packLabels, packPhrases}
+		packQuotes, packRegions, packPlaces, packPhotos, packPortraits, packCutOuts, packCountries, packCountryNames, packEpochs, packMonths, packFacts, packDetails, packLabels, packPhrases}
 	// packNeeded are the lists a pack cannot leave empty.
 	packNeeded = []string{packForbidden, packNarrative, packAddress, packQuotes}
 	// packTexts are the sections whose keys are the same in every pack.
@@ -80,16 +82,18 @@ type Language struct {
 	endings     []string   // endings a word of the lexicon may carry in a story, the bare word first
 	nameEndings []string   // endings a surname may carry: the genitive or plural s
 	fold        *strings.Replacer
-	quotes      map[rune]string     // opening quotation mark -> the marks that close it
-	regionWords []string            // what a tree writes before a region and readers leave out
-	placeWords  map[string]bool     // folded words of a place name that say nothing about the place
-	photoWords  []string            // lower case: what tells a photograph in a file name or a title
-	portraits   []string            // lower case: what tells a picture of one person (the booklet, the poster)
-	cutOuts     []string            // lower case: what tells a cut-out or a cover, a part of a document
-	countries   map[string]string   // a country of today as it follows "in" (German: der Slowakei)
-	regions     map[string][]string // a region of epochen.tsv -> the states of today it covers; "*" everyone
-	texts       map[string]map[string]string
-	kin         kinshipWords
+	quotes      map[rune]string   // opening quotation mark -> the marks that close it
+	regionWords []string          // what a tree writes before a region and readers leave out
+	placeWords  map[string]bool   // folded words of a place name that say nothing about the place
+	photoWords  []string          // lower case: what tells a photograph in a file name or a title
+	portraits   []string          // lower case: what tells a picture of one person (the booklet, the poster)
+	cutOuts     []string          // lower case: what tells a cut-out or a cover, a part of a document
+	countries   map[string]string // a country of today as it follows "in" (German: der Slowakei)
+	// a state by its two-letter code: what this language calls it, the usual name first
+	countryNames map[string][]string
+	regions      map[string][]string // a region of epochen.tsv -> the states of today it covers; "*" everyone
+	texts        map[string]map[string]string
+	kin          kinshipWords
 }
 
 // languageCodes lists the languages there is a pack for.
@@ -251,6 +255,18 @@ func parsePack(md string) (*Language, error) {
 	}
 	if l.countries, err = packWordPairs(packCountries, raw[packCountries]); err != nil {
 		return nil, err
+	}
+	named, err := packPairs(packCountryNames, raw[packCountryNames])
+	if err != nil {
+		return nil, err
+	}
+	l.countryNames = map[string][]string{}
+	for code, names := range named {
+		for _, n := range strings.Split(names, ",") {
+			if n = strings.TrimSpace(n); n != "" {
+				l.countryNames[code] = append(l.countryNames[code], n)
+			}
+		}
 	}
 	regions, err := packWordPairs(packEpochs, raw[packEpochs])
 	if err != nil {
@@ -421,6 +437,67 @@ func (l *Language) countryIn(country string) string {
 		return s
 	}
 	return country
+}
+
+// folder is the language pack of the research folder while a page is made for readers of another
+// language (lang is theirs then). The tree and epochen.tsv are written in the folder's words: what
+// is asked of those words is asked of this pack. nil: the folder's language is lang.
+var folder *Language
+
+func folderLang() *Language {
+	if folder != nil {
+		return folder
+	}
+	return lang
+}
+
+var (
+	packsOnce sync.Once
+	packs     []*Language
+)
+
+// allPacks are the packs of every language, in the order of their codes.
+func allPacks() []*Language {
+	packsOnce.Do(func() {
+		for _, code := range languageCodes() {
+			if l, err := readPack(code); err == nil {
+				packs = append(packs, l)
+			}
+		}
+	})
+	return packs
+}
+
+// countryName is a state as this language calls it, whatever language the tree writes it in
+// ("España" in a German booklet is "Spanien"). A name this language uses itself stays as it is
+// written, and so does one no pack knows.
+func (l *Language) countryName(name string) string {
+	want := strings.ToLower(strings.TrimSpace(name))
+	if want == "" {
+		return name
+	}
+	for _, own := range l.countryNames {
+		for _, n := range own {
+			if strings.ToLower(n) == want {
+				return name
+			}
+		}
+	}
+	for _, p := range allPacks() {
+		codes := make([]string, 0, len(p.countryNames))
+		for code := range p.countryNames {
+			codes = append(codes, code)
+		}
+		sort.Strings(codes)
+		for _, code := range codes {
+			for _, n := range p.countryNames[code] {
+				if strings.ToLower(n) == want && len(l.countryNames[code]) > 0 {
+					return l.countryNames[code][0]
+				}
+			}
+		}
+	}
+	return name
 }
 
 // regionCovers tells whether a region of epochen.tsv concerns people born in a

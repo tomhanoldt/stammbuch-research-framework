@@ -769,3 +769,85 @@ func TestAncestorListsOfThePacks(t *testing.T) {
 		t.Errorf("a broken region: err = %v", err)
 	}
 }
+
+// A booklet for readers of another language names the states in their words, whatever language the tree writes them in.
+func TestCountryNamesFollowTheReadersLanguage(t *testing.T) {
+	for _, c := range []struct{ code, tree, name, in string }{
+		{"de", "España", "Spanien", "Spanien"},
+		{"de", "Spain", "Spanien", "Spanien"},
+		{"de", "Países Bajos", "Niederlande", "den Niederlanden"},
+		{"de", "estados unidos", "USA", "den USA"},
+		{"en", "Slowakei", "Slovakia", "Slovakia"},
+		{"en", "Niederlande", "Netherlands", "the Netherlands"},
+		{"es", "Niederlande", "Países Bajos", "los Países Bajos"},
+		{"es", "Deutschland", "Alemania", "Alemania"},
+	} {
+		t.Run(c.code+" "+c.tree, func(t *testing.T) {
+			useLanguage(t, c.code)
+			if got := lang.countryName(c.tree); got != c.name {
+				t.Errorf("countryName(%q) = %q, want %q", c.tree, got, c.name)
+			}
+			if got := lang.countryIn(lang.countryName(c.tree)); got != c.in {
+				t.Errorf("after \"in\": %q, want %q", got, c.in)
+			}
+		})
+	}
+}
+
+func TestCountryNamesLeaveTheLanguagesOwnWordsAsWritten(t *testing.T) {
+	for _, name := range []string{"Deutschland", "Tschechische Republik", "Großbritannien", "Atlantis", "Preußen", ""} {
+		if got := lang.countryName(name); got != name {
+			t.Errorf("countryName(%q) = %q in a German booklet", name, got)
+		}
+	}
+}
+
+func TestEveryPackNamesTheSameCountries(t *testing.T) {
+	german, err := readPack("de")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(german.countryNames) < 30 {
+		t.Fatalf("only %d countries in the German pack", len(german.countryNames))
+	}
+	for _, code := range languageCodes() {
+		pack, err := readPack(code)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for c := range german.countryNames {
+			if len(pack.countryNames[c]) == 0 {
+				t.Errorf("lang/%s.md has no name for %s", code, c)
+			}
+		}
+		for c := range pack.countryNames {
+			if len(german.countryNames[c]) == 0 {
+				t.Errorf("lang/%s.md names %s, the German pack does not", code, c)
+			}
+		}
+	}
+}
+
+// The tree and epochen.tsv are written in the folder's words: which epochs concern a side is
+// asked of the folder's pack, also when the poster is made for readers of another language.
+func TestEpochsForAsksThePackOfTheFolder(t *testing.T) {
+	german := lang
+	epochs := []Epoch{{Name: "Aufklärung", Region: "Europa"}, {Name: "Weimarer Republik", Region: "Deutschland"}, {Name: "Gilded Age", Region: "Vereinigte Staaten"}}
+	born := map[string]bool{"Deutschland": true}
+	names := func(es []Epoch) string {
+		var out []string
+		for _, e := range es {
+			out = append(out, e.Name)
+		}
+		return strings.Join(out, ", ")
+	}
+	if got := names(epochsFor(epochs, born)); got != "Aufklärung, Weimarer Republik" {
+		t.Fatalf("in German: %s", got)
+	}
+	useLanguage(t, "en")
+	folder = german
+	t.Cleanup(func() { folder = nil })
+	if got := names(epochsFor(epochs, born)); got != "Aufklärung, Weimarer Republik" {
+		t.Errorf("for English readers of a German folder: %s", got)
+	}
+}
