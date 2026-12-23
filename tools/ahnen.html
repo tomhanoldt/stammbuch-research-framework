@@ -154,6 +154,8 @@ a.g .gn { font-size: var(--fb-text-sm); font-weight: 600; color: var(--fb-muted)
 .register .nr { width: 11mm; color: var(--fb-muted); }
 .register .who b { font-weight: 600; }
 .register .who .alias { display: block; color: var(--fb-muted); }
+/* the given name someone was called by, where it is not the first: underlined, as registers mark it */
+.call { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .14em; }
 .register .line { font-size: var(--fb-text-sm); color: var(--fb-muted); }
 .register .flag { display: block; color: var(--fb-danger); font-size: var(--fb-text-xs); font-weight: 600; }
 
@@ -179,7 +181,7 @@ a.g .gn { font-size: var(--fb-text-sm); font-weight: 600; color: var(--fb-muted)
   <div class="stand">{{t "ahnen.stand" "date" .Stand}}</div>
 
   <div class="root">
-    <strong>{{.Root.Name}}</strong>{{with .Root.Born}}, {{.}}{{end}}<br>
+    <strong>{{call .Root.Name .Root.Call}}</strong>{{with .Root.Born}}, {{.}}{{end}}<br>
     {{with .Parents}}{{.}}{{end}}{{with .ParentsMarriage}}; {{t "ahnen.parents_married" "married" .}}{{end}}{{if or .Parents .ParentsMarriage}}.{{end}}
   </div>
 
@@ -286,7 +288,7 @@ a.g .gn { font-size: var(--fb-text-sm); font-weight: 600; color: var(--fb-muted)
     <thead><tr><th class="nr">{{t "ahnen.col.nr"}}</th><th>{{t "ahnen.col.name"}}</th><th>{{t "ahnen.col.life"}}</th><th>{{t "ahnen.col.places"}}</th><th>{{t "ahnen.col.job"}}</th><th>{{t "ahnen.col.line"}}</th></tr></thead>
     <tbody>
     {{$gen := 0}}{{range .People}}{{if ne .Gen $gen}}{{$gen = .Gen}}<tr class="gen"><th colspan="6">{{gentitle .Gen}}<span>{{t "ahnen.generation" "n" (n .Gen)}}</span></th></tr>{{end}}
-    <tr><td class="nr">{{.Kekule}}</td><td class="who"><b>{{.Name}}</b>{{with .Alias}}<span class="alias">{{.}}</span>{{end}}{{if .Supposed}}<span class="flag">{{t "ahnen.supposed_link" "child" .Child}}</span>{{end}}</td><td class="life">{{range .Life}}<span>{{.}}</span>{{end}}</td><td>{{.Places}}</td><td>{{range $i, $j := .Jobs}}{{if $i}}, {{end}}{{$j}}{{end}}</td><td class="line">{{.Line}}</td></tr>
+    <tr><td class="nr">{{.Kekule}}</td><td class="who"><b>{{call .Name .Call}}</b>{{with .Alias}}<span class="alias">{{.}}</span>{{end}}{{if .Supposed}}<span class="flag">{{t "ahnen.supposed_link" "child" .Child}}</span>{{end}}</td><td class="life">{{range .Life}}<span>{{.}}</span>{{end}}</td><td>{{.Places}}</td><td>{{range $i, $j := .Jobs}}{{if $i}}, {{end}}{{$j}}{{end}}</td><td class="line">{{.Line}}</td></tr>
     {{end}}
     </tbody>
   </table>

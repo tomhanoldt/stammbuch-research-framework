@@ -36,7 +36,7 @@ func storyByKey(stories []*Story, key string) *Story {
 	return nil
 }
 
-var brandStory = storySrc("der-brand", "szene", 3, "1932", "  - {id: \"@I4@\", rolle: haupt}\n", "", "Die Töpferei brannte 1932 ab.")
+var brandStory = storySrc("der-brand", "szene", 3, "1932", "  - {id: \"@I4@\", rolle: haupt}\n", "", "Ottos Töpferei brannte 1932 ab.")
 
 func TestParseStoryReadsVerwandt(t *testing.T) {
 	src := strings.Replace(goodStory, "gewicht: 2\n", "verwandt: [der-brand, die-hochzeit]\ngewicht: 2\n", 1)

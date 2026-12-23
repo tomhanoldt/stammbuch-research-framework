@@ -390,6 +390,8 @@ Short words: names of fields, headings, states.
 - person.living: Lebt
 - person.sex: Geschlecht
 - person.also_known: Auch genannt
+- person.call_name: Rufname
+- person.short_forms: Kurzform
 - person.descent: Abstammung
 - person.siblings: Geschwister
 - person.family: Familie

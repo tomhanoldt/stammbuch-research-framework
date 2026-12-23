@@ -101,6 +101,10 @@ and for portals the date of access.
 11. **An index citation names what was not seen.** `PAGE` says "nur Index" (index only) until the image is read;
     when the index links the wrong image or a place of the same name elsewhere, the note says so, so that the next
     reader does not take the index place for the place of the event.
+12. **Given names in the order of the best record, the name in use marked.** A star after the call name in
+   `1 NAME` (`Johann Friedrich* Wilhelm /Muster/`), a short form as `2 NICK`; both only with a paper or a
+   statement that shows the use, cited at the name. A guess from the position is no evidence
+   (`knowledge/NAMES.md`).
 
 ## 4a. Counter-evidence in the data
 
