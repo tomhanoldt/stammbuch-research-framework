@@ -51,7 +51,8 @@ story about "Johann" that nobody in the family recognises as Fritz.
 - **Seen in one family's registers** (central Spain, nineteenth century, about fifteen baptisms; reported from a
   research folder on 23 December 2026, one family, many entries): the name in use was the *first* given name in
   every case but one, where it was the last two of four, a Marian name; and the *second* given name was the
-  saint of the day of birth in about half of the baptisms, twice the share of the Córdoba count. So the
+  saint of the day of birth in about half of the baptisms, twice the share of the Córdoba count (the dates were
+  read on the images; the feast days were looked up in an online calendar of saints and not checked one by one). So the
   saint's name is often there and seldom the one used, and how often it is there differs by region and time.
 - **A two-part name is used either way round** in the twentieth century: the family goes by one half, the press
   and the offices by the other. Both are the same person.
