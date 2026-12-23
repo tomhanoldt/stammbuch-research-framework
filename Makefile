@@ -100,6 +100,8 @@ example: ## Build an invented family in build/ and run every check and the impor
 	@# a story is checked against the tree as it stood at the commit named in its head (stand.ged)
 	@git -C "$(EXAMPLE)" add -A && git -C "$(EXAMPLE)" -c user.name=example -c user.email=example@example.invalid commit -q -m "The invented example family"
 	@sed "s/ged: STAND/ged: $$(git -C "$(EXAMPLE)" rev-parse --short HEAD)/" "example/$(STORY)" > "$(EXAMPLE)/$(STORY)"
+	@# the tools' own tests where a family runs them: in the copy, without the framework's folders beside it
+	$(MAKE) -C "$(EXAMPLE)/tools" check
 	$(MAKE) -C "$(EXAMPLE)/tools" quellen
 	$(MAKE) -C "$(EXAMPLE)/tools" geschichten-check
 	$(MAKE) -C "$(EXAMPLE)/tools" webtrees-import
