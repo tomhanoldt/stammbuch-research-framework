@@ -22,6 +22,9 @@ type Person struct {
 	// ShortForms are the forms of it a family used (2 NICK: Fritz, Lola). knowledge/NAMES.md.
 	CallName   string
 	ShortForms []string
+	// OtherGiven are the given names of the further name records (another spelling, the Latin form of a
+	// register, the name after a change): someone may be named by any of them.
+	OtherGiven []string
 	AlsoKnown  []string
 	Sex        string
 	Birth      Event
@@ -263,6 +266,7 @@ func Parse(r io.Reader) (*Tree, error) {
 						nameSet = true
 					} else {
 						p.AlsoKnown = append(p.AlsoKnown, strings.TrimSpace(given+" "+sur))
+						p.OtherGiven = append(p.OtherGiven, strings.Fields(given)...)
 					}
 				case "SEX":
 					p.Sex = l.value
@@ -373,10 +377,12 @@ func (p *Person) Called() string {
 	return ""
 }
 
-// givenNames are every given name and short form someone may be named by in a text, each once.
+// givenNames are every given name and short form someone may be named by in a text, each once:
+// those of the name the tree goes by, then the short forms, then those of the further name records.
 func (p *Person) givenNames() []string {
 	var out []string
-	for _, n := range append(append(strings.Fields(p.Given), p.CallName), p.ShortForms...) {
+	names := append(strings.Fields(p.Given), p.CallName)
+	for _, n := range append(append(names, p.ShortForms...), p.OtherGiven...) {
 		if n != "" && !contains(out, n) {
 			out = append(out, n)
 		}

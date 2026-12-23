@@ -123,3 +123,55 @@ func TestMaterialTellsTheWriterWhatSomeoneWasCalled(t *testing.T) {
 		t.Errorf("nothing to say about one given name: %q", got)
 	}
 }
+
+// A person may stand in the tree under more than one name (the baptismal form, a later spelling):
+// a story that uses any of their given names has named them.
+func TestCheckKnowsAPersonByTheGivenNamesOfEveryNameRecord(t *testing.T) {
+	tree, _ := Parse(strings.NewReader(callNameGed))
+	if got := strings.Join(tree.People["I1"].givenNames(), ","); got != "Johann,Friedrich,Wilhelm,Fritz" {
+		t.Errorf("the further name record has the same given names, each counts once: %s", got)
+	}
+	other := strings.Replace(callNameGed, "1 NAME Johann* Friedrich /Mustermann/", "1 NAME Hans Fridericus /Mustermann/", 1)
+	tree, _ = Parse(strings.NewReader(other))
+	if got := strings.Join(tree.People["I1"].givenNames(), ","); got != "Johann,Friedrich,Wilhelm,Fritz,Hans,Fridericus" {
+		t.Errorf("the given names of a further name record count too: %s", got)
+	}
+	if got := strings.Join(tree.People["I1"].AlsoKnown, ","); got != "Hans Fridericus Mustermann" {
+		t.Errorf("also known: %s", got)
+	}
+
+	w := storyWorld(t)
+	karl := w.tree.People["I2"]
+	karl.OtherGiven = []string{"Carolus"}
+	latin := strings.NewReplacer("Sein Sohn Karl kam", "Sein Sohn Carolus kam", "1985 heiratete Karl Berta", "1985 heiratete er Berta", "Karl Neumann wird", "Er wird").Replace(goodStory)
+	if _, fs := checkOne(t, w, latin); strings.Contains(findingTexts(fs, kindWarning), "given name") {
+		t.Errorf("Carolus is a given name of a further name record: %v", fs)
+	}
+}
+
+// Saying in the tree how someone was called (the star, a short form, the paper that shows it) changes
+// nothing a story tells: it must not mark the stories about that person as stale. Another name does.
+func TestMarkingTheCallNameDoesNotMakeStoriesStale(t *testing.T) {
+	w := storyWorld(t)
+	world := func(ged string) *StoryWorld {
+		t.Helper()
+		nw, err := NewStoryWorld(StoryInputs{GED: ged, Chains: storyChains, Zeitbilder: storyZeitbilder, Prompt: storyPrompt, Epochen: testEpochen,
+			Places: storyPlaces, Urkunden: w.urkunden, Old: w.old})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return nw
+	}
+	if !strings.Contains(storyGed, "1 NAME Karl /Neumann/\n") {
+		t.Fatal("the fixture lacks Karl")
+	}
+	marked := strings.Replace(storyGed, "1 NAME Karl /Neumann/\n", "1 NAME Johann Karl* /Neumann/\n2 NICK Charly\n2 _RUFNAME Karl\n2 SOUR @S1@\n3 PAGE Heirat des Sohnes\n", 1)
+	marked = strings.Replace(marked, "1 NAME Johann Karl* /Neumann/", "1 NAME Karl* /Neumann/", 1)
+	if s, fs := checkOne(t, world(marked), goodStory); s.Stale || findingTexts(fs, kindStale) != "" {
+		t.Errorf("a star, a short form and their source made the story stale:\n%s", findingTexts(fs, kindStale))
+	}
+	renamed := strings.Replace(storyGed, "1 NAME Karl /Neumann/\n", "1 NAME Carl /Neumann/\n", 1)
+	if s, fs := checkOne(t, world(renamed), goodStory); !s.Stale || !strings.Contains(findingTexts(fs, kindStale), "@I2@ changed since alt (NAME)") {
+		t.Errorf("another name is a change: stale %v\n%s", s.Stale, findingTexts(fs, kindStale))
+	}
+}

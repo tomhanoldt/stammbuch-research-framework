@@ -1171,7 +1171,9 @@ func (w *StoryWorld) checkBasis(s *Story, fams []string, add addFunc) {
 // --- staleness ---
 
 // recordText is a record as text, CHAN and research tasks (_TODO) left out: what the anchor hash covers.
-// Neither is a fact a story tells; a new or finished task must not mark stories as stale.
+// Neither is a fact a story tells; a new or finished task must not mark stories as stale. Of a name
+// only the name itself and its kind count: which given name was in use (the star, _RUFNAME), the
+// short forms (NICK) and the papers cited for that say how someone was called, not what happened.
 func recordText(n *gedNode) map[string]string {
 	out := map[string]string{}
 	if n == nil {
@@ -1190,7 +1192,13 @@ func recordText(n *gedNode) map[string]string {
 			continue
 		}
 		var b strings.Builder
-		write(&b, k)
+		if k.Tag == "NAME" {
+			given, surname := splitName(k.Value)
+			given, _ = unstar(given)
+			fmt.Fprintf(&b, "%d NAME %s /%s/ %s\n", k.Level, given, surname, k.firstValue("TYPE"))
+		} else {
+			write(&b, k)
+		}
 		out[k.Tag] += b.String()
 	}
 	return out
