@@ -297,9 +297,9 @@ func epochBars(cols []PedColumn, epochs []Epoch) []PedEpoch {
 func epochsFor(epochs []Epoch, countries map[string]bool) []Epoch {
 	var out []Epoch
 	for _, e := range epochs {
-		keep := e.Region == "" || lang.regionCovers(e.Region, "")
+		keep := e.Region == "" || folderLang().regionCovers(e.Region, "")
 		for c := range countries {
-			keep = keep || lang.regionCovers(e.Region, c)
+			keep = keep || folderLang().regionCovers(e.Region, c)
 		}
 		if keep {
 			out = append(out, e)
