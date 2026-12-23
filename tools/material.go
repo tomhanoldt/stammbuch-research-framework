@@ -528,6 +528,7 @@ func (w personWriter) markdown(m Member) string {
 	if len(p.AlsoKnown) > 0 {
 		fmt.Fprintf(&b, "- %s: %s\n", tx("person.also_known"), strings.Join(p.AlsoKnown, ", "))
 	}
+	b.WriteString(nameLines(p))
 	for _, l := range p.ParentLinks {
 		st := l.Status
 		if st == "" {
@@ -1204,4 +1205,17 @@ func words(s string) []string {
 func mentionsSurname(text string, surnames map[string]bool) bool {
 	n, _ := countSurnames(text, surnames)
 	return n > 0
+}
+
+// nameLines tell the writer of a story what someone was called, where the tree says more than the
+// given names in their order: the call name when it is not the first of them, and the short forms.
+func nameLines(p *Person) string {
+	var b strings.Builder
+	if words := strings.Fields(p.Given); p.CallName != "" && len(words) > 0 && p.CallName != words[0] {
+		fmt.Fprintf(&b, "- %s: %s\n", tx("person.call_name"), p.CallName)
+	}
+	if len(p.ShortForms) > 0 {
+		fmt.Fprintf(&b, "- %s: %s\n", tx("person.short_forms"), strings.Join(p.ShortForms, ", "))
+	}
+	return b.String()
 }

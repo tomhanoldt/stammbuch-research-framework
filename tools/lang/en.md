@@ -425,6 +425,8 @@ Short words: names of fields, headings, states.
 - person.living: Life status
 - person.sex: Sex
 - person.also_known: Also known as
+- person.call_name: Call name
+- person.short_forms: Short form
 - person.descent: Descent
 - person.siblings: Siblings
 - person.family: Family

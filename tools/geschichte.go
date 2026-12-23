@@ -598,6 +598,7 @@ func (w *StoryWorld) Check(s *Story) []Finding {
 	years := w.allowedYears(s, families)
 	w.checkYears(s, years, add)
 	w.checkNames(s, add)
+	w.checkGiven(s, add)
 	w.checkWords(s, add)
 	w.checkLength(s, add)
 	w.checkBasis(s, families, add)
@@ -915,6 +916,32 @@ func (w *StoryWorld) checkNames(s *Story, add addFunc) {
 		}
 		reported[f] = true
 		add(kindError, s.lineAt(m[0]), "name %s: a surname of the tree, but no anchored person bears it", word)
+	}
+}
+
+// checkGiven warns when a story never names someone it is about by a given name the tree knows:
+// it then calls them by a call name or a short form the tree does not have (the grandmother
+// everyone called Lola), and a reader who looks them up does not find them. The remedy is in
+// the tree, not in the story (knowledge/NAMES.md). A time picture tells no one's story.
+func (w *StoryWorld) checkGiven(s *Story, add addFunc) {
+	if s.Art == "zeit" {
+		return
+	}
+	lower := strings.ToLower(maskLinkTargets(s.Body))
+	for _, id := range s.people("haupt") {
+		p := w.tree.People[id]
+		if p == nil || len(p.givenNames()) == 0 {
+			continue
+		}
+		named := false
+		for _, n := range p.givenNames() {
+			for _, end := range append([]string{""}, lang.nameEndings...) {
+				named = named || len(findWord(lower, wordRule{text: strings.ToLower(n) + end})) > 0
+			}
+		}
+		if !named {
+			add(kindWarning, 0, "given name: the text never names @%s@ (%s) by a given name the tree knows. If it calls them by a call name or a short form, say so in the tree (the call name with a * after it in 1 NAME, a short form as 2 NICK under it; knowledge/NAMES.md)", id, p.Name())
+		}
 	}
 }
 

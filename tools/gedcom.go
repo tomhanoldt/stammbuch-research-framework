@@ -14,9 +14,14 @@ type Event struct {
 }
 
 type Person struct {
-	ID         string
-	Given      string
-	Surname    string
+	ID      string
+	Given   string
+	Surname string
+	// CallName is the given name someone was called by, where the tree says so: a star after it in
+	// 1 NAME ("Johann Friedrich* Wilhelm", as webtrees marks and underlines it) or 2 _RUFNAME.
+	// ShortForms are the forms of it a family used (2 NICK: Fritz, Lola). knowledge/NAMES.md.
+	CallName   string
+	ShortForms []string
 	AlsoKnown  []string
 	Sex        string
 	Birth      Event
@@ -187,6 +192,8 @@ func Parse(r io.Reader) (*Tree, error) {
 		// context inside a person: which level-1 tag are we under
 		ctx     string
 		nameSet bool
+		// the NAME read last is the first one: the name the tree goes by
+		primaryName bool
 	)
 
 	sc := bufio.NewScanner(r)
@@ -203,7 +210,7 @@ func Parse(r io.Reader) (*Tree, error) {
 		}
 
 		if l.level == 0 {
-			curPerson, curFamily, curSource, ctx, nameSet = nil, nil, "", "", false
+			curPerson, curFamily, curSource, ctx, nameSet, primaryName = nil, nil, "", "", false, false
 			switch l.tag {
 			case "INDI":
 				curPerson = &Person{ID: l.xref}
@@ -249,8 +256,10 @@ func Parse(r io.Reader) (*Tree, error) {
 				switch l.tag {
 				case "NAME":
 					given, sur := splitName(l.value)
+					given, call := unstar(given)
+					primaryName = !nameSet
 					if !nameSet {
-						p.Given, p.Surname = given, sur
+						p.Given, p.Surname, p.CallName = given, sur, call
 						nameSet = true
 					} else {
 						p.AlsoKnown = append(p.AlsoKnown, strings.TrimSpace(given+" "+sur))
@@ -289,6 +298,17 @@ func Parse(r io.Reader) (*Tree, error) {
 				}
 				continue
 			}
+			// what the name the tree goes by says about how someone was called
+			if l.level == 2 && ctx == "NAME" && primaryName && l.value != "" {
+				switch l.tag {
+				case "_RUFNAME":
+					if curPerson.CallName == "" {
+						curPerson.CallName = l.value
+					}
+				case "NICK":
+					curPerson.ShortForms = append(curPerson.ShortForms, l.value)
+				}
+			}
 			if l.level >= 2 && ctx == "FAMC" && l.tag == "STAT" && len(curPerson.ParentLinks) > 0 {
 				curPerson.ParentLinks[len(curPerson.ParentLinks)-1].Status = strings.ToUpper(l.value)
 			}
@@ -325,6 +345,43 @@ func mergeEvent(dst *Event, src Event) {
 	if dst.Place == "" {
 		dst.Place = src.Place
 	}
+}
+
+// unstar takes the mark of the call name out of the given names: "Johann Friedrich* Wilhelm" is
+// "Johann Friedrich Wilhelm", called Friedrich.
+func unstar(given string) (clean, call string) {
+	words := strings.Fields(given)
+	for i, w := range words {
+		if strings.HasSuffix(w, "*") {
+			words[i] = strings.TrimSuffix(w, "*")
+			if call == "" {
+				call = words[i]
+			}
+		}
+	}
+	return strings.Join(words, " "), call
+}
+
+// Called is the given name a story would call someone by: the call name, without one the first.
+func (p *Person) Called() string {
+	if p.CallName != "" {
+		return p.CallName
+	}
+	if words := strings.Fields(p.Given); len(words) > 0 {
+		return words[0]
+	}
+	return ""
+}
+
+// givenNames are every given name and short form someone may be named by in a text, each once.
+func (p *Person) givenNames() []string {
+	var out []string
+	for _, n := range append(append(strings.Fields(p.Given), p.CallName), p.ShortForms...) {
+		if n != "" && !contains(out, n) {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 func splitName(v string) (given, surname string) {

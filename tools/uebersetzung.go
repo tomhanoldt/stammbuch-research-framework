@@ -308,6 +308,7 @@ func (w *StoryWorld) CheckTranslation(t *Translation, stories map[string]*Story)
 	w.checkYears(&view, w.allowedYears(s, families), add)
 	withLanguage(pack, func() {
 		w.checkNames(&view, add)
+		w.checkGiven(&view, add)
 		checkWordRules(&view, pack.forbidden, add)
 	})
 	if n := storyWords(t.Body); n > maxStoryWords {

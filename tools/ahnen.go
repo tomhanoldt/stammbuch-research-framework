@@ -216,6 +216,7 @@ type AhnenCard struct {
 	Kekule        string // "12", or "12 = 14" for a collapsed pedigree
 	Gen           int
 	Name          string
+	Call          string // the given name the person was called by, when the tree marks one
 	Surname       string
 	Sex           string
 	BirthName     string // surname at birth, when it differs
@@ -507,7 +508,7 @@ var (
 
 func (b ahnenBuilder) card(id string) *AhnenCard {
 	p := b.t.People[id]
-	c := &AhnenCard{ID: id, Name: p.Name(), Surname: p.Surname, Sex: p.Sex}
+	c := &AhnenCard{ID: id, Name: p.Name(), Surname: p.Surname, Sex: p.Sex, Call: p.CallName}
 	rec := b.nodes[id]
 	if rec == nil {
 		return c
@@ -842,10 +843,26 @@ func (b ahnenBuilder) refName(id string) string {
 	return tx("ahnen.unknown_person")
 }
 
+// markCall is a name for paper with the call name underlined, as registers and family books mark
+// it: only when the tree names one and it is not the first given name anyway.
+func markCall(name, call string) template.HTML {
+	words := strings.Fields(name)
+	for i, w := range words {
+		if i > 0 && call != "" && w == call {
+			words[i] = `<u class="call">` + template.HTMLEscapeString(w) + "</u>"
+			call = ""
+			continue
+		}
+		words[i] = template.HTMLEscapeString(w)
+	}
+	return template.HTML(strings.Join(words, " "))
+}
+
 // pageFuncs are what the templates of the booklet and the poster need: the texts
 // of the language pack (t: plain, tm: with **bold**), millimetres with two decimals.
 var pageFuncs = template.FuncMap{
-	"t": tx,
+	"t":    tx,
+	"call": markCall,
 	"tm": func(key string, pairs ...string) template.HTML {
 		return template.HTML(inlineMarkdown(tx(key, pairs...)))
 	},

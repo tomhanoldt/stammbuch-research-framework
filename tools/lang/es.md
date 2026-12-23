@@ -398,6 +398,8 @@ Short words: names of fields, headings, states.
 - person.living: Situación
 - person.sex: Sexo
 - person.also_known: También figura como
+- person.call_name: Nombre de uso
+- person.short_forms: Forma familiar
 - person.descent: Filiación
 - person.siblings: Hermanos
 - person.family: Familia

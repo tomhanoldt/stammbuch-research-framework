@@ -24,7 +24,8 @@ itself is in `FAMILY.md`. If it still shows its placeholders (`<name>`, `<date>`
 5. `BEWEISKETTEN.md`: table of contents and "open chains". Do not re-prove what is recorded there as proven.
 6. Depending on the task: `knowledge/SOURCES.md` (which source for which question, experience per portal),
    `knowledge/HANDBOOK.md` and `knowledge/REQUESTS.md` (deadlines, offices, letter templates),
-   `knowledge/PROOFS.md` (building chains), `knowledge/ACCOUNTS.md` (what one may do in which portal), `TODO.md`
+   `knowledge/PROOFS.md` (building chains), `knowledge/NAMES.md` (several given names: which one a person went by,
+   and how the tree says it), `knowledge/ACCOUNTS.md` (what one may do in which portal), `TODO.md`
    (requests, orders), `PRUEFMATRIX.md` (who has already been searched for where), `GESCHICHTEN-PROMPT.md`
    (writing a story; why it is done this way: `knowledge/STORIES.md`).
 

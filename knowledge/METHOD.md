@@ -14,6 +14,7 @@ family can also read in webtrees.
 | `knowledge/REQUESTS.md` | offices one by one, letter templates, tasks for relatives, rules of estimating |
 | `knowledge/ACCOUNTS.md` | which accounts are worth having and for what, costs, limits, what an agent may do there |
 | `knowledge/STORIES.md` | how stories are made from evidence (the why; the rules are in `GESCHICHTEN-PROMPT.md`) |
+| `knowledge/NAMES.md` | given names: which one a person went by, how to find it, how the tree says it (call name, short form) |
 | `knowledge/QUESTIONNAIRE.md` | the questions a new research starts with |
 
 ---
