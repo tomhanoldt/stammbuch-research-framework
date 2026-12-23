@@ -48,6 +48,15 @@ story about "Johann" that nobody in the family recognises as Fritz.
   villages; a count for a parish near Córdoba (1775 to 1790) finds the saint of the day in about a quarter of
   the boys' compound names, behind grandparents' names and the parents' own choice. In the atlas's own sample of
   baptisms from 1983 no child was named after the saint of the day any more.
+- **Seen in one family's registers** (central Spain, nineteenth century, about fifteen baptisms; reported from a
+  research folder on 23 December 2026, one family, many entries): the name in use was the *first* given name in
+  every case but one, where it was the last two of four, a Marian name; and the *second* given name was the
+  saint of the day of birth in about half of the baptisms, twice the share of the Córdoba count. So the
+  saint's name is often there and seldom the one used, and how often it is there differs by region and time.
+- **A two-part name is used either way round** in the twentieth century: the family goes by one half, the press
+  and the offices by the other. Both are the same person.
+- **Court summonses in the official gazette name people as "X, conocido por Y"** (known as): a direct source for
+  a short form or a name in use (seen in the same research).
 - **Later papers are shorter than the baptism.** The civil register law of 8 June 1957 (article 54) allows no
   more than one compound name or two simple ones; an entry made under it, and many a paper before it, gives
   only the name in use. The same person is "Dolores" in one record and "María Dolores Ramona" in another.
@@ -58,6 +67,8 @@ story about "Johann" that nobody in the family recognises as Fritz.
   relatives, and a child was not always baptised on the day it was born.
 - **The name of a dead child was given again** to a later child of the same sex (`PROOFS.md`): two entries with
   one name in one family are two children until a burial says otherwise.
+- **Offices and newspapers use the call name, the family and books about it a short form of that name** (seen
+  repeatedly in the original research). A search in registers under the short form alone finds nothing.
 - **The scribe writes what he hears and how he spells**: Latin forms in Catholic registers (Joannes, Josephus),
   the language of the state in border regions, the short form where the informant used it.
 
@@ -99,8 +110,9 @@ The tree keeps all given names in the order of the best record, and says which o
 - **`2 NICK`** for a short form, one line each.
 - **No star without a paper or a statement** that shows the use (section 3), cited at the name. A guess from the
   position in the entry is no evidence.
-- **A different name in another record** (a Latin form, the name after a change) is a second `1 NAME` with
-  `2 TYPE aka` and its own source, not a replacement.
+- **A different name in another record** (a Latin form, another spelling, the name after a change) is a second
+  `1 NAME` with `2 TYPE aka` (or `birth`) and its own source, not a replacement. Its given names count as the
+  person's: a story may use them, and the check knows them.
 - **Nothing is marked** for someone with one given name, or whose first given name is the one in use.
 
 ## 5. In stories
@@ -108,9 +120,11 @@ The tree keeps all given names in the order of the best record, and says which o
 A story calls a person by the name the family would know: the call name, or the short form where the story is a
 memory. The material a writer gets for a story says both ("Call name", "Short form"), taken from the tree.
 
-`make stories-check` warns when a story never names a person it is about by any given name the tree knows. That
-is nearly always this case: the story says Lola, the tree only María Dolores. The remedy is in the tree (the
-`NICK`, with the person who remembers it as the source), not in the story.
+`make stories-check` warns when a story never names a person it is about by any given name the tree knows (those
+of every name record, the call name, the short forms). That is nearly always this case: the story says Lola, the
+tree only María Dolores. The remedy is in the tree (the `NICK`, with the person who remembers it as the source),
+not in the story. Marking a call name or adding a short form does not make the stories about that person stale:
+it says how someone was called, not what happened.
 
 ## 6. Where the statements of section 2 come from
 
