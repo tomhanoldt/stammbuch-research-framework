@@ -376,9 +376,13 @@ func TestOriginalStateOfAStoryInItsFolder(t *testing.T) {
 }
 
 // The invented family of example/ carries one translation, so that make example runs one through
-// the check and the export. It must stay a translation of the story as it is.
+// the check and the export. It must stay a translation of the story as it is. The example is the
+// framework's: a research folder has the tools without it, and there is nothing to hold then.
 func TestTheExampleTranslationIsMadeFromTheExampleStory(t *testing.T) {
 	dir := filepath.Join("..", "example", "geschichten")
+	if _, err := os.Stat(dir); err != nil {
+		t.Skip("no ../example here: this copy of the tools lies in a research folder")
+	}
 	stories, fs, err := ReadStories(dir)
 	if err != nil || len(fs) > 0 || len(stories) != 1 {
 		t.Fatalf("stories: %v %v", err, fs)
