@@ -171,6 +171,11 @@ TOOLS = make -s --no-print-directory -C ../tools LANGUAGE=$(LANGUAGE)
 # What the model reads for everything that depends on the language of the stories (GESCHICHTEN-PROMPT.md).
 SPRACHE = the language pack tools/lang/$(LANGUAGE).md (read its section “For the writer” first)
 LAUF = $(CURDIR)/lauf.sh
+# The last lines of the check: how many stories, translations and lexicon entries, with how many findings.
+SUMME = grep -E '^[0-9]+ (stories|translations|lexicon entries)'
+# For the runs that go through every story: the files of translations are not theirs.
+OHNE_UEBERSETZUNGEN = The files geschichten/<schluessel>.<code>.md (two dots in the name) are translations: do not read or change them. \
+	A story whose words change makes its translations stale; make geschichten-check says so, and make uebersetzung brings them up.
 STAND = $(shell git -C .. rev-parse --short HEAD 2>/dev/null)
 # $(1) log folder
 KOSTEN = cat "$(1)"/*.json 2>/dev/null | grep -o '"total_cost_usd":[0-9.]*' | cut -d: -f2 \
@@ -215,6 +220,45 @@ geschichte: ## Write one story (Opus, about 1-2 USD): make geschichte SCHLUESSEL
 	@cat "$(G_LOG)/check.txt"
 	@$(call KOSTEN,$(G_LOG))
 
+# A translation (GESCHICHTEN-PROMPT.md, “Translations”) is one run as well: the model reads the story and the language
+# pack of the target language and writes exactly one file geschichten/<SCHLUESSEL>.<ZIEL>.md; make geschichten-check
+# then holds it to its story (years, names, words of that language, pictures, paragraphs), and the run corrects once.
+# With a file already there the same run brings it up to the story (the check reported it as STALE). ZIEL: the code
+# of the language, as the app writes it (en, es, pt-BR); a region is checked with the pack of its language.
+UEBERSETZUNG_MODELL ?= opus
+U_PACK = $(firstword $(subst -, ,$(ZIEL)))
+U_DATEI = geschichten/$(SCHLUESSEL).$(ZIEL).md
+U_LOG = $(BUILD)/geschichten-laeufe/$(SCHLUESSEL).$(ZIEL)
+U_STAND = $(shell $(TOOLS) uebersetzung-stand SCHLUESSEL=$(SCHLUESSEL) 2>/dev/null)
+U_WERKZEUGE = Read Grep Glob "Edit(/$(GESCHICHTEN_ORDNER)/$(SCHLUESSEL).$(ZIEL).md)" "Bash(wc *)" "Bash(ls *)" \
+	"Bash(make -s -C tools geschichten-check SCHLUESSEL=$(SCHLUESSEL))"
+U_AUFTRAG = Read GESCHICHTEN-PROMPT.md completely and carry out the task “Translation”. \
+	SCHLUESSEL = $(SCHLUESSEL), ZIEL = $(ZIEL), STAND = $(U_STAND). The story is geschichten/$(SCHLUESSEL).md; the language you \
+	write in is that of the language pack tools/lang/$(U_PACK).md (read its section “For the writer” first). \
+	Write exactly one file, $(U_DATEI). You give your report as the answer.
+U_KORREKTUR = Correction according to GESCHICHTEN-PROMPT.md, task “Translation”. make geschichten-check reports for \
+	$(U_DATEI): $$(grep -F "$(SCHLUESSEL).$(ZIEL).md" "$(U_LOG)/check.txt") Fix every finding; write only this file.
+# (the check prints the findings of the story and of all its translations: only those of this file count here)
+U_FEHLER = grep -F "$(SCHLUESSEL).$(ZIEL).md" "$(U_LOG)/check.txt" | grep -q '^ERROR'
+
+.PHONY: uebersetzung
+uebersetzung: ## Translate one story for relatives who read another language (one run, Opus): make uebersetzung SCHLUESSEL=die-toepferei ZIEL=en
+	@[ -n "$(SCHLUESSEL)" ] && [ -n "$(ZIEL)" ] || { echo 'ERROR: make uebersetzung SCHLUESSEL=<schluessel> ZIEL=<code of the language: en, es, pt-BR>' >&2; exit 1; }
+	@[ -f "../geschichten/$(SCHLUESSEL).md" ] || { echo 'ERROR: no story geschichten/$(SCHLUESSEL).md' >&2; exit 1; }
+	@[ "$(ZIEL)" != "$(LANGUAGE)" ] || { echo 'ERROR: $(ZIEL) is the language the stories are written in (LANGUAGE in config.mk): a translation is in another one' >&2; exit 1; }
+	@[ -f "../tools/lang/$(U_PACK).md" ] || { echo 'ERROR: no language pack tools/lang/$(U_PACK).md: the words of a translation are checked with the pack of its language (the framework, README.md, “Language”, says how to add one)' >&2; exit 1; }
+	@mkdir -p "$(U_LOG)"
+	@LAUF_MODELL=$(UEBERSETZUNG_MODELL) $(LAUF) uebersetzen "$(U_LOG)" "$(U_AUFTRAG)" $(U_WERKZEUGE)
+	@[ -f "../$(U_DATEI)" ] || { echo 'ERROR: the run wrote no $(U_DATEI), see $(U_LOG)' >&2; exit 1; }
+	@$(TOOLS) geschichten-check SCHLUESSEL=$(SCHLUESSEL) > "$(U_LOG)/check.txt" 2>&1 || true
+	@if $(U_FEHLER); then \
+		LAUF_MODELL=$(UEBERSETZUNG_MODELL) $(LAUF) korrektur "$(U_LOG)" --resume uebersetzen "$(U_KORREKTUR)" $(U_WERKZEUGE) \
+			&& { $(TOOLS) geschichten-check SCHLUESSEL=$(SCHLUESSEL) > "$(U_LOG)/check.txt" 2>&1 || true; }; \
+	fi
+	@cat "$(U_LOG)/check.txt"
+	@! $(U_FEHLER)
+	@$(call KOSTEN,$(U_LOG))
+
 # Add cross-references (GESCHICHTEN-PROMPT.md, REFERENCES TO OTHER STORIES): one run goes through all stories and links where
 # a story already touches another, or inserts at most one short half sentence of reference. It may edit only
 # geschichten/*.md; afterwards make geschichten-check must be without errors.
@@ -227,7 +271,7 @@ V_AUFTRAG = Read GESCHICHTEN-PROMPT.md (RULES, especially REFERENCES TO OTHER ST
 	person elsewhere), turn the fitting words into a link [words](G:<schluessel>); only where nothing \
 	fits and the relation is close, insert at most one short half sentence of reference with a link. At most three links per \
 	story, none to itself, none in quotations, letter blocks or picture lines; many stories need \
-	none. Change nothing else in the text and nothing in the front matter. The story text itself is written in the language of $(SPRACHE). \
+	none. Change nothing else in the text and nothing in the front matter. The story text itself is written in the language of $(SPRACHE). $(OHNE_UEBERSETZUNGEN) \
 	Afterwards make -s -C tools geschichten-check: no ERROR. \
 	Report as the answer: per story the links set.
 
@@ -237,7 +281,7 @@ geschichten-verlinken: ## Add cross-references between the stories (one run, Son
 	@$(TOOLS) geschichte-material IDS=I1 OUT="$(V_MAT)" > "$(V_LOG)/material.txt"
 	@LAUF_MODELL=$(VERLINKEN_MODELL) $(LAUF) verlinken "$(V_LOG)" "$(V_AUFTRAG)" \
 		Read Grep Glob "Edit(/$(GESCHICHTEN_ORDNER)/*.md)" "Bash(make -s -C tools geschichten-check)"
-	@$(TOOLS) geschichten-check | tail -1
+	@$(TOOLS) geschichten-check | $(SUMME)
 	@$(call KOSTEN,$(V_LOG))
 
 # Add pictures (GESCHICHTEN-PROMPT.md, Format: usually two to four, at most five): one run goes through all
@@ -256,7 +300,7 @@ B_AUFTRAG = Read GESCHICHTEN-PROMPT.md (RULES and “Format”, especially the p
 	the text is just telling about, and enter it in the front matter under bilder: with datei = the path and text = the same \
 	caption in double quotes. Together with the existing ones usually two to four, at most five pictures per story; no \
 	motif twice, no picture without a relation to the text; where nothing fits, it stays as it is. The caption says only \
-	what is to be seen and what the tree carries: no new year, no new surname, no method. The captions are written in the language of $(SPRACHE). Change nothing \
+	what is to be seen and what the tree carries: no new year, no new surname, no method. The captions are written in the language of $(SPRACHE). $(OHNE_UEBERSETZUNGEN) Change nothing \
 	else in the text and the front matter. Afterwards make -s -C tools geschichten-check: no ERROR, no WARNING about \
 	pictures. Report as the answer: per story the new pictures.
 
@@ -266,7 +310,7 @@ geschichten-bebildern: ## Add pictures to the stories (one run, Sonnet); then ch
 	@$(TOOLS) geschichte-material IDS="$(B_IDS)" OUT="$(B_MAT)" > "$(B_LOG)/material.txt"
 	@LAUF_MODELL=$(VERLINKEN_MODELL) $(LAUF) bebildern "$(B_LOG)" "$(B_AUFTRAG)" \
 		Read Grep Glob "Edit(/$(GESCHICHTEN_ORDNER)/*.md)" "Bash(make -s -C tools geschichten-check)"
-	@$(TOOLS) geschichten-check | tail -1
+	@$(TOOLS) geschichten-check | $(SUMME)
 	@$(call KOSTEN,$(B_LOG))
 
 
@@ -289,7 +333,7 @@ Z_AUFTRAG = Read GESCHICHTEN-PROMPT.md (RULES, REFERENCES TO OTHER STORIES, “F
 	fitting words into a link [words](G:<schluessel>), at most one per time picture and never in quotations, \
 	letter blocks or picture lines; write no new sentences and no new words. Otherwise put the key under \
 	verwandt in the front matter (create it if it is missing: verwandt: [<schluessel>]). At most three links per story \
-	in total (existing ones count). Change nothing else. Afterwards make -s -C tools geschichten-check: no ERROR. \
+	in total (existing ones count). Change nothing else. $(OHNE_UEBERSETZUNGEN) Afterwards make -s -C tools geschichten-check: no ERROR. \
 	Report as the answer: per story the time pictures as link or under verwandt.
 
 .PHONY: zeitbilder-verlinken
@@ -297,7 +341,7 @@ zeitbilder-verlinken: ## Stories point to their time pictures: link where a half
 	@mkdir -p "$(Z_LOG)"
 	@LAUF_MODELL=$(VERLINKEN_MODELL) $(LAUF) verlinken "$(Z_LOG)" "$(Z_AUFTRAG)" \
 		Read Grep Glob "Edit(/$(GESCHICHTEN_ORDNER)/*.md)" "Bash(make -s -C tools geschichten-check)"
-	@$(TOOLS) geschichten-check | tail -2
+	@$(TOOLS) geschichten-check | $(SUMME)
 	@$(call KOSTEN,$(Z_LOG))
 
 # Lexicon (GESCHICHTEN-PROMPT.md, “Lexicon”): one run writes, for a group of terms, one file each
@@ -318,5 +362,5 @@ lexikon: ## Write lexicon entries (Sonnet, with web): make lexikon BEGRIFFE="Huf
 	@mkdir -p "$(L_LOG)" "$(LEXIKON_ORDNER)"
 	@LAUF_MODELL=$(LEXIKON_MODELL) $(LAUF) lexikon "$(L_LOG)" "$(L_AUFTRAG)" \
 		Read Grep Glob WebSearch WebFetch "Edit(/$(LEXIKON_ORDNER)/*.md)" "Bash(make -s -C tools geschichten-check)"
-	@$(TOOLS) geschichten-check | tail -2
+	@$(TOOLS) geschichten-check | $(SUMME)
 	@$(call KOSTEN,$(L_LOG))

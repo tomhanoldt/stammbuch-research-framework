@@ -84,6 +84,12 @@ pack's section "For the writer"). The rules for kinship words are beside it in `
 - **Shipped:** German (`de`, the default and the reference), English (`en`) and Spanish (`es`). English and Spanish
   are first versions: no real stories have been written with them yet, so have a native speaker read the pack.
 - **Choose:** `make new DEST=… LANGUAGE=en`, or later `LANGUAGE := en` in the research folder's `config.mk`.
+- **More than one language in a family:** the stories are written in one language; single stories can be
+  translated for relatives who read another (`make uebersetzung SCHLUESSEL=… ZIEL=es`, a file
+  `geschichten/<schluessel>.es.md` beside the story). A translation carries only words, the check holds it to its
+  story with the pack of its language, and the app shows each reader the version in the language they chose for
+  its pages, with the others one click away. The tree, the chains, the lexicon and the epochs stay in the
+  folder's language.
 - **Add a language:** copy a pack to `tools/lang/<code>.md` and translate what follows the colons; write
   `tools/kinship_<code>.go` and enter it in `kinships` (`tools/kinship.go`). `cd tools && make check` holds every
   pack against the German one, so that none lacks a text.

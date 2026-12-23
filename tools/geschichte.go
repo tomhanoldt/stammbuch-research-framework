@@ -153,6 +153,8 @@ type Story struct {
 	BodyLine      int
 
 	Stale bool // set by the check: anchored records changed since StandGed
+
+	Translations []*Translation // set by LoadStories: the story in other languages (uebersetzung.go)
 }
 
 func contains(list []string, s string) bool {
@@ -974,9 +976,13 @@ func findWord(lower string, r wordRule) []int {
 	}
 }
 
-func (w *StoryWorld) checkWords(s *Story, add addFunc) {
+func (w *StoryWorld) checkWords(s *Story, add addFunc) { checkWordRules(s, w.forbidden, add) }
+
+// checkWordRules reports the forbidden words of a list and the forms of address of the
+// language pack in a text, outside quotations.
+func checkWordRules(s *Story, forbidden []wordRule, add addFunc) {
 	lower := strings.ToLower(maskQuotes(maskLinkTargets(s.Body)))
-	for _, r := range w.forbidden {
+	for _, r := range forbidden {
 		for _, i := range findWord(lower, r) {
 			add(kindError, s.lineAt(i), "research word %q (tools/lang/%s.md, Forbidden words; additions: GESCHICHTEN-PROMPT.md, Verbotene Wörter)", r.show, lang.Code)
 		}
@@ -1267,11 +1273,29 @@ func LoadStories(dir string, w *StoryWorld) ([]*Story, []Finding, error) {
 		fs = append(fs, w.Check(s)...)
 	}
 	fs = append(fs, checkStoryLinks(stories)...)
+
+	// the stories in other languages, each held to its story
+	translations, tfs, err := ReadTranslations(dir)
+	if err != nil {
+		return nil, nil, err
+	}
+	fs = append(fs, tfs...)
+	byKey := map[string]*Story{}
+	for _, s := range stories {
+		byKey[s.Schluessel] = s
+	}
+	for _, t := range translations {
+		fs = append(fs, w.CheckTranslation(t, byKey)...)
+		if s := byKey[t.Schluessel]; s != nil {
+			s.Translations = append(s.Translations, t)
+		}
+	}
 	return stories, fs, nil
 }
 
 // ReadStories reads every story of a directory, in file order, unchecked: the
-// findings are only those of the heads.
+// findings are only those of the heads. Translations (<schluessel>.<code>.md) are
+// not stories: ReadTranslations reads them.
 func ReadStories(dir string) ([]*Story, []Finding, error) {
 	files, err := filepath.Glob(filepath.Join(dir, "*.md"))
 	if err != nil {
@@ -1281,6 +1305,9 @@ func ReadStories(dir string) ([]*Story, []Finding, error) {
 	var stories []*Story
 	var fs []Finding
 	for _, f := range files {
+		if !isStoryFile(filepath.Base(f)) {
+			continue
+		}
 		b, err := os.ReadFile(f)
 		if err != nil {
 			return nil, nil, err
@@ -1541,6 +1568,9 @@ type storyEntry struct {
 	Status      string          `json:"status"`
 	Stand       string          `json:"stand"`
 	Text        string          `json:"text"`
+	// the language the story is written in, and its finished translations by the code of theirs
+	Sprache  string                  `json:"sprache"`
+	Sprachen map[string]entryVersion `json:"sprachen,omitempty"`
 }
 
 type entryPerson struct {
@@ -1586,7 +1616,16 @@ func (w *StoryWorld) entry(s *Story, related []string) storyEntry {
 		Verwandt: orEmpty(related),
 		Kurz:     s.Kurz, Woerter: storyWords(s.Body), Status: s.Status, Stand: s.StandGed,
 		Text:     "texte/" + s.Schluessel + ".html",
+		Sprache:  lang.Code,
 		Personen: []entryPerson{}, Orte: []entryPlace{}, Linien: []string{}}
+	for _, t := range s.Translations {
+		if t.shown() {
+			if e.Sprachen == nil {
+				e.Sprachen = map[string]entryVersion{}
+			}
+			e.Sprachen[t.Sprache] = w.version(s, t)
+		}
+	}
 	if s.Stale {
 		e.Status = "veraltet"
 	}
@@ -1616,7 +1655,9 @@ func (w *StoryWorld) entry(s *Story, related []string) storyEntry {
 
 // WriteStories writes build/geschichten: geschichten.json, epochen.json,
 // lexikon.json, texte/<schluessel>.html and the pictures, flat under bilder/.
-// The texts link the first place they use a word of the lexicon.
+// The texts link the first place they use a word of the lexicon. A finished
+// translation becomes texte/<schluessel>.<code>.html; its words are not linked
+// to the lexicon, which explains the words of the stories' own language.
 func (w *StoryWorld) WriteStories(stories []*Story, lex []*LexEntry, out string) error {
 	for _, d := range []string{"texte", "bilder"} {
 		if err := os.RemoveAll(filepath.Join(out, d)); err != nil {
@@ -1638,6 +1679,14 @@ func (w *StoryWorld) WriteStories(stories []*Story, lex []*LexEntry, out string)
 		}
 		if err := os.WriteFile(filepath.Join(out, "texte", s.Schluessel+".html"), []byte(renderMarkdown(body)), 0o644); err != nil {
 			return err
+		}
+		for _, t := range s.Translations {
+			if !t.shown() {
+				continue
+			}
+			if err := os.WriteFile(filepath.Join(out, "texte", s.Schluessel+"."+t.Sprache+".html"), []byte(renderMarkdown(t.Body)), 0o644); err != nil {
+				return err
+			}
 		}
 		for _, b := range s.Bilder {
 			name := filepath.Base(b.Datei)

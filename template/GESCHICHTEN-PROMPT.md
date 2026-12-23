@@ -239,6 +239,55 @@ above him). Invent nothing: every statement stands in one of the sources; say di
 names them ("in some regions it was called …"). Terms and variants are unique across all entries; only
 words that occur (otherwise the check warns). No family in the entry, no method.
 
+## Translations (`geschichten/<schluessel>.<code>.md`)
+
+A story is written once, in the language of this folder. Relatives who read another language get the same story
+in theirs: one file per language beside the story, named with the code of the language as the app writes it
+(`die-toepferei.en.md`, `die-toepferei.es.md`, `die-toepferei.pt-BR.md`). The app shows a reader the version in the
+language they have chosen for its pages, where there is one, and offers the others at the head of the story.
+
+```yaml
+---
+schluessel: die-toepferei              # the story it translates = file name up to the first dot
+sprache: en                         # = the code in the file name; a language with a pack in tools/lang/
+titel: The pottery
+untertitel: A summer in which the mill wheel stood still
+kurz: >
+  Three or four sentences: the short version, in this language.
+herkunft: ""                        # only if the story writes its own herkunft: the same note in this language
+orte:                               # optional: the sentence for the map at a place of the story; jahr where the story names the place twice
+  - {ort: lindenau, jahr: 1902, text: "In summer the mill wheel in Lindenau stands still."}
+bilder:                             # optional: the caption of a picture of the story, datei as in the story
+  - {datei: von-anna/foto-toepferei.jpeg, text: "One sentence of caption."}
+stand: {original: 0123456789ab}     # the state of the story's words it was made from: make -C tools uebersetzung-stand SCHLUESSEL=…
+status: entwurf                     # entwurf (draft) fertig (done): only a finished translation reaches the app
+---
+
+On 3 May 1902 …
+```
+
+- **Only words.** A translation has no people, edges, places of its own, time, sources or pictures of its own:
+  all of that is the story's, and the check refuses any other field. What the tree anchors is the same in every
+  language.
+- **Translate, do not retell.** Paragraph for paragraph, the same pictures at the same places (the same file, the
+  caption in this language), the same links to other stories, nothing added and nothing left out. No sentence
+  that explains the story to foreign readers; where a word has no counterpart (an office, a measure, a trade), it
+  stays as it is and gets two or three words beside it once.
+- **Names stay.** People and places are written as the tree writes them, never translated; years and dates are the
+  story's, written the way this language writes them. A quotation from a document is translated and stands in the
+  quotation marks of this language (language pack).
+- **The rules of the story hold in this language too:** no research words, no address of the reader, the narrative
+  words for what is remembered. They are in the pack of this language, `tools/lang/<code>.md` (a region is checked
+  with the pack of its language: `en-GB` with `en`). The family's own lists further down are for the language of
+  this folder.
+- **The check** (`make geschichten-check`) holds a translation to its story: every year and every surname of the
+  tree in the text must be anchored by the story, the pictures are the story's in the story's order, a different
+  number of paragraphs is a WARNING, links lead only to stories.
+- **When the story changes**, its translations are STALE: the check names the state the story is at now. Until
+  the translation is brought up and `stand.original` is set to that state, the app shows the story without it.
+  Only the words count: a moved anchor makes no translation stale.
+- A translation is read by someone who reads that language before it is set to `fertig`, as a story is.
+
 ## Tasks
 
 A run (`cd server && make geschichte SCHLUESSEL=… IDS="I1 I2" [KAPITEL="…"] [AUFTRAG="…"]`) receives the task below
@@ -266,6 +315,15 @@ text, set `stand.ged` to STAND. If a memory is now documented: `grundlage` chang
 first. If it is disproved: `art: legende`. For a source marked `REFN EIGENE-ANGABE` (the researcher's own memory, if
 FAMILY.md says so): not as a legend, but rewrite it as documented or delete the story.
 
+**Translation** (Übersetzung; `cd server && make uebersetzung SCHLUESSEL=… ZIEL=<code>`). Read this file completely
+(especially "Translations"), the story `geschichten/<SCHLUESSEL>.md` and the language pack of ZIEL (first its
+section "For the writer", then its word lists). Write exactly one file, `geschichten/<SCHLUESSEL>.<ZIEL>.md`, with
+the front matter of a translation (`stand.original` = STAND, `status: entwurf`). If the file is there already, the
+story has moved on: read both, bring the translation up to the story and change only what the story changed. Then
+check with `make -s -C tools geschichten-check SCHLUESSEL=<SCHLUESSEL>` (exactly so) and fix every finding of your
+file until no ERROR comes any more; never change the story. Report as answer, three lines: what was hard to carry
+over, which words stayed in the original, what a reader of that language should look at.
+
 **Time picture** (Zeitbild; `cd server && make zeitbild SCHLUESSEL=… IDS="…" AUFTRAG="…"`). Read this file completely
 (especially "Time picture"), the AUFTRAG, `epochen.tsv`, the matching sections of `ZEITBILDER.md` and from MATERIAL
 the person files of the family members (IDS) for the one sentence about them, `geschichten.tsv` for the link to their
@@ -284,8 +342,8 @@ stories nor in the tree, or you find no source that explains it: no file, name i
 tools geschichten-check`: no ERROR in the lexicon. Report as answer: one line per term (written, with source, or why
 not).
 
-Tools: Read, Grep, Glob, Write, Edit and the check; write only `geschichten/<SCHLUESSEL>.md` (Lexicon: only
-`lexikon/*.md`). No commit. Research only for time picture and lexicon: WebSearch and WebFetch for general history.
+Tools: Read, Grep, Glob, Write, Edit and the check; write only `geschichten/<SCHLUESSEL>.md` (Translation: only
+`geschichten/<SCHLUESSEL>.<ZIEL>.md`; Lexicon: only `lexikon/*.md`). No commit. Research only for time picture and lexicon: WebSearch and WebFetch for general history.
 Report as answer, three lines: what the story tells, what was struck, what is open.
 
 ---

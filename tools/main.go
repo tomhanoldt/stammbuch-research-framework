@@ -47,6 +47,7 @@ func main() {
 	repo := flag.String("repo", "..", "the repo, for the state of the tree at a story's stand.ged (git show)")
 	ahnen := flag.String("ahnen", "", "write the page of the booklet of this person's ancestors (\"I1\") to -out, to be printed to PDF: what is known, the tree at a glance, their stories, a dictionary, the register and the open questions to the family")
 	ahnenPoster := flag.String("ahnen-poster", "", "write the page of the poster of this person's ancestors (\"I1\") to -out, to be printed to PDF: every generation on one large page")
+	uebersetzungStand := flag.String("uebersetzung-stand", "", "print the state of this story's words (schluessel), which a translation names as stand.original")
 	standAlt := flag.String("stand-alt", "", "after a rebase: the commit the stories' stand.ged names; with -stand-neu")
 	standNeu := flag.String("stand-neu", "", "after a rebase: the commit that replaced -stand-alt; the stories are switched to it if the tree and the chains are the same at both")
 	language := flag.String("lang", defaultLanguage, "the language the stories are written in: the code of a pack in tools/lang ("+strings.Join(languageCodes(), ", ")+")")
@@ -78,6 +79,15 @@ func main() {
 		if err := switchStand(*repo, *geschichtenDir, *standAlt, *standNeu); err != nil {
 			fail(err)
 		}
+		return
+	}
+
+	if *uebersetzungStand != "" {
+		state, err := originalStateOf(*geschichtenDir, *uebersetzungStand)
+		if err != nil {
+			fail(err)
+		}
+		fmt.Println(state)
 		return
 	}
 
@@ -177,6 +187,7 @@ modes:
   -ahnen I1 -out <file>    write the booklet of a person's ancestors (HTML, for print)
   -ahnen-poster I1 -out <file>  write the poster of a person's ancestors (HTML, one large page)
   -stand-alt <c> -stand-neu <c>  after a rebase: switch the stories' stand.ged from one commit to the other
+  -uebersetzung-stand <schluessel>  print the state of a story's words, which a translation names as stand.original
 
 every mode takes -lang <code>, the language the stories are written in (a pack in tools/lang, default de)
 all flags: tools -h
@@ -512,7 +523,8 @@ func loadCheckedStories(si storySources, dir, only string) (*StoryWorld, []*Stor
 		}
 		var keptFs []Finding
 		for _, f := range fs {
-			if f.File == only+".md" {
+			// the story's own file and its translations (<only>.<code>.md): a key has no dot
+			if strings.HasPrefix(f.File, only+".") {
 				keptFs = append(keptFs, f)
 			}
 		}
@@ -528,10 +540,26 @@ func loadCheckedStories(si storySources, dir, only string) (*StoryWorld, []*Stor
 	}
 	fmt.Printf("%d stories: %d errors, %d warnings, %d stale\n",
 		len(stories), count[kindError], count[kindWarning], count[kindStale])
+	if all, shown := translationCount(stories); all > 0 {
+		fmt.Printf("%d translations, %d of them for the app (finished and made from the story as it is)\n", all, shown)
+	}
 	if count[kindError] > 0 {
 		return nil, nil, fmt.Errorf("%d errors in the stories (GESCHICHTEN-PROMPT.md)", count[kindError])
 	}
 	return w, stories, nil
+}
+
+// translationCount counts the translations of the stories, and those the app gets.
+func translationCount(stories []*Story) (all, shown int) {
+	for _, s := range stories {
+		for _, t := range s.Translations {
+			all++
+			if t.shown() {
+				shown++
+			}
+		}
+	}
+	return all, shown
 }
 
 // runStories checks the stories and, with out, writes them for webtrees. Checking

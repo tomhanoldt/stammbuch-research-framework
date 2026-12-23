@@ -142,6 +142,14 @@ The human reads the story, follows at least some of it to its anchors in the tre
 
 After release the app shows the story on person, family and place, in "My stories" ("Meine Geschichten"), in reading mode and in the index. If the check later reports STALE, someone reads the story against the change, an update run adjusts it, and the state is set anew. A find that changes an existing story (a new date, a refuted assumption) takes the same route.
 
+A family with readers of more than one language does not write its stories twice. A story is written once; a
+translation is a second file beside it that carries only the words, one per language, and the check holds it to
+the story: the same years, the same names, the same pictures, the words checked with the rules of that language.
+The translation names the state of the story's words it was made from, so a story that is corrected later drops
+its translations from the app until they are brought up, instead of showing two versions that disagree. This was
+added on 23 December 2026, when a family with relatives who read another language was started from this
+framework; no real story had been translated yet at that point, so the rules in `GESCHICHTEN-PROMPT.md` ("Translations") are a first version.
+
 The state is a commit hash (`stand.ged`). Whoever rewrites history (amends or rebases a commit that a story names)
 must set `stand.ged` of those stories to the rewritten commit, even when the tree's content is unchanged: once the
 old commit is gone, the check cannot read the old state and stops the import with an error. In the original
