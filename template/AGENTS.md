@@ -38,6 +38,7 @@ itself is in `FAMILY.md`. If it still shows its placeholders (`<name>`, `<date>`
 | `stammbaum/familie.ged` | **the only source of facts** (GEDCOM 5.5.1): persons, families, sources, media, counter-evidence, tasks | only the main thread or an agent expressly commissioned to work a report in, never more than one at a time |
 | `BEWEISKETTEN.md` | every proven or rejected connection as a chain `## K<n>.` with links, status, tipping point | working a report in |
 | `geschichten/<schluessel>.md` | **stories**, what the family reads: one file per story with a header that names the anchors in the tree; also **time pictures** (`art: zeit`) | working a report in (`make geschichte`, `make zeitbild`) |
+| `geschichten/<schluessel>.<code>.md` | **translations**: a story in another language for relatives who read that one (`.en.md`, `.es.md`); only its words, held to the story by the check | when the family asks for a language (`make uebersetzung`) |
 | `STOFF.md` | **raw material**: storytelling material that is not yet a story; every sentence marked ([BELEG] documented, [INDIZ] circumstantial evidence, [ALLGEMEIN] general knowledge, [ZU PRÜFEN] to be checked), plus `NAMENSVETTER:` / `NEBENWEG:` (namesake / side path); per section the mark `GESCHICHTE: …` (story) | working a report in |
 | `ZEITBILDER.md` | time context (what was going on then), marked | working a report in |
 | `epochen.tsv` | fixed list of epochs: the only values for `epochen:` in the stories, time bands in the app | main thread |
@@ -164,6 +165,11 @@ then costs one part, not the whole report.
    - If the find changes an existing story (or the check reports it as STALE): bring it up to date, the same run
      with AUFTRAG "Nachführung: <what has changed>" (update), or by hand; then set `stand.ged` to the current
      commit.
+   - A story in another language (`GESCHICHTEN-PROMPT.md`, "Translations"): `cd server && make uebersetzung
+     SCHLUESSEL=<schluessel> ZIEL=<code>` writes `geschichten/<schluessel>.<code>.md`; only when the family has
+     readers of that language, and only of stories that are `fertig`. A story whose words change afterwards makes
+     its translations STALE: the same command brings them up. Someone who reads that language reads a translation
+     before it is set to `fertig`.
    - The family's memories become stories with `grundlage: erinnert` and their origin, not warnings.
    - After proofreading, the person who does the research sets `status: fertig`; only then do members see it.
 

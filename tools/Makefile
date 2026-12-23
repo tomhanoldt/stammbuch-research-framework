@@ -121,11 +121,11 @@ webtrees-ortsdaten: ## Write webtrees geographic data (GeoJSON): a point for eve
 	$(TOOL) -ged "$(GED)" -orte "$(ORTE)" -ortsdaten "$(ORTSDATEN)"
 
 .PHONY: geschichten-check
-geschichten-check: ## Check every story against the tree (anchors, years, names, words, length, basis, pictures, staleness) and the lexicon; SCHLUESSEL=x only one story
+geschichten-check: ## Check every story against the tree (anchors, years, names, words, length, basis, pictures, staleness), its translations against it, and the lexicon; SCHLUESSEL=x only one story and its translations
 	@$(TOOL) $(STORY_FLAGS) -geschichten-check $(if $(SCHLUESSEL),-schluessel "$(SCHLUESSEL)",)
 
 .PHONY: geschichten
-geschichten: ## Check the stories and the lexicon, write them for webtrees to GESCHICHTEN_OUT (geschichten.json, epochen.json, lexikon.json, texte/, bilder/; the texts link the words of the lexicon)
+geschichten: ## Check the stories and the lexicon, write them for webtrees to GESCHICHTEN_OUT (geschichten.json, epochen.json, lexikon.json, texte/ with the finished translations, bilder/; the texts link the words of the lexicon)
 	@$(TOOL) $(STORY_FLAGS) -geschichten-out "$(GESCHICHTEN_OUT)"
 
 # After a rebase the commits have new hashes, and stand.ged of the stories names one that is no longer on the
@@ -135,6 +135,13 @@ geschichten: ## Check the stories and the lexicon, write them for webtrees to GE
 stand-umstellen: ## After a rebase: switch stand.ged of the stories from ALT to NEU, only if the tree is the same at both: make stand-umstellen ALT=<hash> NEU=<hash>
 	@test -n "$(ALT)" -a -n "$(NEU)" || { echo 'ALT and NEU missing: make stand-umstellen ALT=<old commit> NEU=<new commit>' >&2; exit 1; }
 	@$(TOOL) -geschichten-dir "$(GESCHICHTEN)" -stand-alt "$(ALT)" -stand-neu "$(NEU)"
+
+# A translation (geschichten/<schluessel>.<code>.md) names the state of the story's words it was made from; the check
+# says when the story moved on. This prints the state of a story as it is now.
+.PHONY: uebersetzung-stand
+uebersetzung-stand: ## The state of a story's words, for stand.original of a translation: make uebersetzung-stand SCHLUESSEL=die-muehle
+	@test -n "$(SCHLUESSEL)" || { echo 'SCHLUESSEL missing: make uebersetzung-stand SCHLUESSEL=<schluessel>' >&2; exit 1; }
+	@$(TOOL) -geschichten-dir "$(GESCHICHTEN)" -uebersetzung-stand "$(SCHLUESSEL)"
 
 .PHONY: suggestions
 suggestions: ## Write the family's open suggestions to OFFEN (COUNT=1 prints only the number)
