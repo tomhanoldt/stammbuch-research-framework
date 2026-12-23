@@ -103,8 +103,8 @@ func TestRestandNeedsBothCommits(t *testing.T) {
 func TestUnreadableStandPointsToRestand(t *testing.T) {
 	si, dir := storyFiles(t, map[string]string{"die-toepferei.md": goodStory})
 	out := printed(t, func() { _, _, _ = loadCheckedStories(si, dir, "") })
-	if !strings.Contains(out, "make stand-umstellen ALT=alt NEU=<") {
-		t.Errorf("no hint at make stand-umstellen:\n%s", out)
+	if !strings.Contains(out, "make state-switch OLD=alt NEW=<") {
+		t.Errorf("no hint at make state-switch:\n%s", out)
 	}
 }
 

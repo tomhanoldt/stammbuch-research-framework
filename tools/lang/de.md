@@ -180,7 +180,7 @@ A picture with one of these in its file name or its title is a photograph (art `
 ## Portrait words
 
 A picture of a person with one of these in its file name or its title shows that person alone: the booklet and the
-poster of the ancestors (`make ahnen`, `make ahnen-poster`) put it on the person's card, before a picture that is
+poster of the ancestors (`make booklet`, `make poster`) put it on the person's card, before a picture that is
 only called a photo.
 
 - portraet

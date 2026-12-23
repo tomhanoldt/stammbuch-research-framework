@@ -16,6 +16,14 @@ ifeq ($(origin LANGUAGE),environment)
 LANGUAGE := de
 endif
 LANGUAGE ?= de
+
+# LANG=<code> on the command line: the language a translation, a booklet or a poster is made in. Only the command
+# line counts: in the environment LANG is the locale of the shell. Given here, it is not handed on to the programs
+# a recipe starts, which would take "de" for a locale.
+ifeq ($(origin LANG),command line)
+TO_LANG := $(LANG)
+unexport LANG
+endif
 TOOL = go run . -lang "$(LANGUAGE)"
 
 # webtrees import: GEDCOM plus evidence chains, research documents and coordinates.
@@ -32,7 +40,7 @@ PROMPT          ?= ../GESCHICHTEN-PROMPT.md
 ZEITBILDER      ?= ../ZEITBILDER.md
 EPOCHEN         ?= ../epochen.tsv
 LEXIKON         ?= ../lexikon
-STORY_FLAGS = -ged "$(GED)" -geschichten-dir "$(GESCHICHTEN)" -ketten "$(KETTEN)" -orte "$(ORTE)" -prompt "$(PROMPT)" -zeitbilder "$(ZEITBILDER)" -epochen "$(EPOCHEN)" -lexikon "$(LEXIKON)"
+STORY_FLAGS = -ged "$(GED)" -stories-dir "$(GESCHICHTEN)" -chains "$(KETTEN)" -places "$(ORTE)" -prompt "$(PROMPT)" -time-pictures "$(ZEITBILDER)" -epochs "$(EPOCHEN)" -lexicon "$(LEXIKON)"
 
 # webtrees place data: one point per level of every PLAC, for Administration → Geographic data.
 ORTSDATEN ?= ../build/places/familie-orte.geojson
@@ -44,10 +52,15 @@ ORTSDATEN ?= ../build/places/familie-orte.geojson
 URKUNDEN    ?= ../scratchpad/urkunden
 EXPORT      ?= ../build/export
 WORK         = $(EXPORT)/work
-AHNEN_HTML   = $(WORK)/$(ROOT)-vorfahren.html
-AHNEN_PDF    = $(EXPORT)/$(ROOT)-vorfahren.pdf
-POSTER_HTML  = $(WORK)/$(ROOT)-stammbaum.html
-POSTER_PDF   = $(EXPORT)/$(ROOT)-stammbaum.pdf
+# With LANG=<code> (above) they are made for readers of that language: the page's own words in it, each story in
+# its finished translation where there is one, otherwise as it was written. Such a file carries the code in its
+# name, so that it stands beside the one in the stories' own language.
+FOR_READER   = $(if $(TO_LANG),-reader-lang "$(TO_LANG)")
+IN_LANG      = $(if $(TO_LANG),.$(TO_LANG))
+AHNEN_HTML   = $(WORK)/$(ROOT)-vorfahren$(IN_LANG).html
+AHNEN_PDF    = $(EXPORT)/$(ROOT)-vorfahren$(IN_LANG).pdf
+POSTER_HTML  = $(WORK)/$(ROOT)-stammbaum$(IN_LANG).html
+POSTER_PDF   = $(EXPORT)/$(ROOT)-stammbaum$(IN_LANG).pdf
 PLAYWRIGHT  ?= mcr.microsoft.com/playwright/mcp@sha256:2dfc17e08e8db54678ec965ce9ffb4100be0aa68135774d761bac9035ceb6668
 # Loads the page and prints it with backgrounds in the page size the page asks for (@page size; A4 without one).
 # A page asks no other host for anything (system fonts, the pictures beside it): the container runs without a network.
@@ -61,12 +74,12 @@ PDF_JS = const {chromium} = require("/app/node_modules/playwright-core"); \
 	await b.close(); })().catch(e => { console.error(e); process.exit(1); });
 
 # Suggestions of the family (webtrees, open changes) -> offen.md.
-VORSCHLAEGE ?= ../build/pending-aktuell.json
-# ARCHIV: the pending files this family's app archived (its backups/pending-*.json). No default: server/Makefile
+PENDING ?= ../build/pending-current.json
+# ARCHIVE: the pending files this family's app archived (its backups/pending-*.json). No default: server/Makefile
 # passes the app named in ../config.mk, so that another family's suggestions are never read by accident.
-ARCHIV      ?=
-ERLEDIGT    ?= ../scratchpad/vorschlaege/erledigt.txt
-OFFEN       ?= ../scratchpad/vorschlaege/offen.md
+ARCHIVE      ?=
+DONE    ?= ../scratchpad/vorschlaege/erledigt.txt
+OPEN       ?= ../scratchpad/vorschlaege/offen.md
 COUNT       ?=
 
 YELLOW := $(shell tput -Txterm setaf 3)
@@ -81,75 +94,75 @@ help: ## Show this help
 		/^[a-zA-Z0-9_-]+:.*?##/ {printf "  $(GREEN)%-16s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo ""
 
-.PHONY: personen
-personen: ## List everyone in the GEDCOM with their id
+.PHONY: people
+people: ## List everyone in the GEDCOM with their id
 	@$(TOOL) -ged "$(GED)" -list
 
-.PHONY: geschichte-material
-geschichte-material: ## Material package of a story run: make geschichte-material IDS="I2 I3" OUT=<folder>
-	@test -n "$(IDS)" -a -n "$(OUT)" || { echo "IDS and OUT missing: make geschichte-material IDS=\"I2 I3\" OUT=<folder>"; exit 1; }
-	@$(TOOL) -ged "$(GED)" -material "$(IDS)" -out "$(OUT)" -orte "$(ORTE)" -geschichten-dir "$(GESCHICHTEN)"
+.PHONY: story-material
+story-material: ## Material package of a story run: make story-material IDS="I2 I3" OUT=<folder>
+	@test -n "$(IDS)" -a -n "$(OUT)" || { echo "IDS and OUT missing: make story-material IDS=\"I2 I3\" OUT=<folder>"; exit 1; }
+	@$(TOOL) -ged "$(GED)" -material "$(IDS)" -out "$(OUT)" -places "$(ORTE)" -stories-dir "$(GESCHICHTEN)"
 
 # The two pages before the print, without help texts: nobody asks for them, and `make example` of the framework
 # builds them to check the tool without the Playwright image.
-.PHONY: ahnen-page
-ahnen-page:
-	@test -n "$(ROOT)" || { echo "ROOT missing: make ahnen ROOT=I1" >&2; exit 1; }
-	@$(TOOL) $(STORY_FLAGS) -urkunden "$(URKUNDEN)" -ahnen "$(ROOT)" -out "$(AHNEN_HTML)"
+.PHONY: booklet-page
+booklet-page:
+	@test -n "$(ROOT)" || { echo "ROOT missing: make booklet ROOT=I1" >&2; exit 1; }
+	@$(TOOL) $(STORY_FLAGS) -facsimiles "$(URKUNDEN)" -booklet "$(ROOT)" $(FOR_READER) -out "$(AHNEN_HTML)"
 
-.PHONY: ahnen-poster-page
-ahnen-poster-page:
-	@test -n "$(ROOT)" || { echo "ROOT missing: make ahnen-poster ROOT=I1" >&2; exit 1; }
-	@$(TOOL) -ged "$(GED)" -epochen "$(EPOCHEN)" -urkunden "$(URKUNDEN)" -ahnen-poster "$(ROOT)" -out "$(POSTER_HTML)"
+.PHONY: poster-page
+poster-page:
+	@test -n "$(ROOT)" || { echo "ROOT missing: make poster ROOT=I1" >&2; exit 1; }
+	@$(TOOL) -ged "$(GED)" -epochs "$(EPOCHEN)" -facsimiles "$(URKUNDEN)" -poster "$(ROOT)" $(FOR_READER) -out "$(POSTER_HTML)"
 
-.PHONY: ahnen
-ahnen: ahnen-page ## Booklet of ROOT's ancestors as PDF (A4), for relatives without the app: what is known, the tree at a glance, their stories, dictionary, register, questions: make ahnen ROOT=I1
+.PHONY: booklet
+booklet: booklet-page ## Booklet of ROOT's ancestors as PDF (A4), for relatives without the app: what is known, the tree at a glance, their stories, dictionary, register, questions: make booklet ROOT=I1 [LANG=en: for readers of another language]
 	@$(PRINT) "/work/$(notdir $(AHNEN_HTML))" "/pdf/$(notdir $(AHNEN_PDF))"
 	@echo "$(AHNEN_PDF) written"
 
-.PHONY: ahnen-poster
-ahnen-poster: ahnen-poster-page ## Poster of ROOT's ancestors as PDF, every generation on one large page, for a print shop: make ahnen-poster ROOT=I1
+.PHONY: poster
+poster: poster-page ## Poster of ROOT's ancestors as PDF, every generation on one large page, for a print shop: make poster ROOT=I1 [LANG=en]
 	@$(PRINT) "/work/$(notdir $(POSTER_HTML))" "/pdf/$(notdir $(POSTER_PDF))"
 	@echo "$(POSTER_PDF) written"
 
-.PHONY: webtrees-import
-webtrees-import: ## Write the webtrees import file: GEDCOM plus chains, stories (checked), documents and coordinates
-	$(TOOL) $(STORY_FLAGS) -webtrees "$(IMPORT)" -dokumente "$(DOKUMENTE)"
+.PHONY: import-file
+import-file: ## Write the webtrees import file: GEDCOM plus chains, stories (checked), documents and coordinates
+	$(TOOL) $(STORY_FLAGS) -import-file "$(IMPORT)" -documents "$(DOKUMENTE)"
 
-.PHONY: webtrees-ortsdaten
-webtrees-ortsdaten: ## Write webtrees geographic data (GeoJSON): a point for every level of every PLAC
-	$(TOOL) -ged "$(GED)" -orte "$(ORTE)" -ortsdaten "$(ORTSDATEN)"
+.PHONY: places-file
+places-file: ## Write webtrees geographic data (GeoJSON): a point for every level of every PLAC
+	$(TOOL) -ged "$(GED)" -places "$(ORTE)" -places-file "$(ORTSDATEN)"
 
-.PHONY: geschichten-check
-geschichten-check: ## Check every story against the tree (anchors, years, names, words, length, basis, pictures, staleness), its translations against it, and the lexicon; SCHLUESSEL=x only one story and its translations
-	@$(TOOL) $(STORY_FLAGS) -geschichten-check $(if $(SCHLUESSEL),-schluessel "$(SCHLUESSEL)",)
+.PHONY: stories-check
+stories-check: ## Check every story against the tree (anchors, years, names, words, length, basis, pictures, staleness), its translations against it, and the lexicon; KEY=x only one story and its translations
+	@$(TOOL) $(STORY_FLAGS) -stories-check $(if $(KEY),-key "$(KEY)",)
 
-.PHONY: geschichten
-geschichten: ## Check the stories and the lexicon, write them for webtrees to GESCHICHTEN_OUT (geschichten.json, epochen.json, lexikon.json, texte/ with the finished translations, bilder/; the texts link the words of the lexicon)
-	@$(TOOL) $(STORY_FLAGS) -geschichten-out "$(GESCHICHTEN_OUT)"
+.PHONY: stories
+stories: ## Check the stories and the lexicon, write them for webtrees to GESCHICHTEN_OUT (geschichten.json, epochen.json, lexikon.json, texte/ with the finished translations, bilder/; the texts link the words of the lexicon)
+	@$(TOOL) $(STORY_FLAGS) -stories-out "$(GESCHICHTEN_OUT)"
 
 # After a rebase the commits have new hashes, and stand.ged of the stories names one that is no longer on the
 # branch (the check reports "the state cannot be read"). If the tree and the chains are the same at the new commit,
 # this switches the stories to it; otherwise it stops, and the stories are read against the change.
-.PHONY: stand-umstellen
-stand-umstellen: ## After a rebase: switch stand.ged of the stories from ALT to NEU, only if the tree is the same at both: make stand-umstellen ALT=<hash> NEU=<hash>
-	@test -n "$(ALT)" -a -n "$(NEU)" || { echo 'ALT and NEU missing: make stand-umstellen ALT=<old commit> NEU=<new commit>' >&2; exit 1; }
-	@$(TOOL) -geschichten-dir "$(GESCHICHTEN)" -stand-alt "$(ALT)" -stand-neu "$(NEU)"
+.PHONY: state-switch
+state-switch: ## After a rebase: switch stand.ged of the stories from OLD to NEW, only if the tree is the same at both: make state-switch OLD=<hash> NEW=<hash>
+	@test -n "$(OLD)" -a -n "$(NEW)" || { echo 'OLD and NEW missing: make state-switch OLD=<old commit> NEW=<new commit>' >&2; exit 1; }
+	@$(TOOL) -stories-dir "$(GESCHICHTEN)" -state-old "$(OLD)" -state-new "$(NEW)"
 
 # A translation (geschichten/<schluessel>.<code>.md) names the state of the story's words it was made from; the check
 # says when the story moved on. This prints the state of a story as it is now.
-.PHONY: uebersetzung-stand
-uebersetzung-stand: ## The state of a story's words, for stand.original of a translation: make uebersetzung-stand SCHLUESSEL=die-muehle
-	@test -n "$(SCHLUESSEL)" || { echo 'SCHLUESSEL missing: make uebersetzung-stand SCHLUESSEL=<schluessel>' >&2; exit 1; }
-	@$(TOOL) -geschichten-dir "$(GESCHICHTEN)" -uebersetzung-stand "$(SCHLUESSEL)"
+.PHONY: translation-state
+translation-state: ## The state of a story's words, for stand.original of a translation: make translation-state KEY=die-muehle
+	@test -n "$(KEY)" || { echo 'KEY missing: make translation-state KEY=<schluessel>' >&2; exit 1; }
+	@$(TOOL) -stories-dir "$(GESCHICHTEN)" -translation-state "$(KEY)"
 
 .PHONY: suggestions
-suggestions: ## Write the family's open suggestions to OFFEN (COUNT=1 prints only the number)
-	@$(TOOL) -vorschlaege "$(VORSCHLAEGE)" -archiv "$(ARCHIV)" -erledigt "$(ERLEDIGT)" -offen "$(OFFEN)" $(if $(COUNT),-count,)
+suggestions: ## Write the family's open suggestions to OPEN (COUNT=1 prints only the number)
+	@$(TOOL) -suggestions "$(PENDING)" -archive "$(ARCHIVE)" -done "$(DONE)" -open "$(OPEN)" $(if $(COUNT),-count,)
 
-.PHONY: quellen
-quellen: ## Every person and every shown claim needs a SOUR: list the gaps, exit 1 if there are any (WARN=1 only reports)
-	@$(TOOL) -quellen "$(GED)" $(if $(WARN),-warn,)
+.PHONY: sources
+sources: ## Every person and every shown claim needs a SOUR: list the gaps, exit 1 if there are any (WARN=1 only reports)
+	@$(TOOL) -sources "$(GED)" $(if $(WARN),-warn,)
 
 .PHONY: test
 test: ## Run the tests
@@ -160,3 +173,15 @@ check: ## Everything before a commit: format, vet, test
 	@test -z "$$(gofmt -l .)" || { echo "not gofmt-clean:"; gofmt -l .; exit 1; }
 	go vet ./...
 	go test ./...
+
+# The targets and parameters were German until 2026-12-23. Each old name says its new one and stops, so that a
+# command from an older note does not do something else or nothing.
+RENAMED_TARGETS := personen:people geschichte-material:story-material ahnen:booklet ahnen-poster:poster webtrees-import:import-file webtrees-ortsdaten:places-file geschichten-check:stories-check geschichten:stories stand-umstellen:state-switch uebersetzung-stand:translation-state quellen:sources
+RENAMED_PARAMS := SCHLUESSEL:KEY ALT:OLD NEU:NEW
+define renamed_target
+.PHONY: $(1)
+$(1):
+	@echo 'ERROR: make $(1) is now make $(2)' >&2; exit 1
+endef
+$(foreach r,$(RENAMED_TARGETS),$(eval $(call renamed_target,$(word 1,$(subst :, ,$(r))),$(word 2,$(subst :, ,$(r))))))
+$(foreach r,$(RENAMED_PARAMS),$(if $(filter command line,$(origin $(word 1,$(subst :, ,$(r))))),$(error $(word 1,$(subst :, ,$(r)))=… is now $(word 2,$(subst :, ,$(r)))=…)))

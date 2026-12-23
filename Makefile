@@ -7,6 +7,8 @@ SHELL := /bin/bash
 # What the framework owns in a research folder: copied by `new`, refreshed by `update`.
 # Everything else there (template/) belongs to the family and is copied once.
 OWNED := knowledge tools server nara-scrape
+# Files of those folders that were renamed: an update leaves no copy under the old name behind.
+GONE := server/lauf.sh server/bilder.sh server/bilder-klein.sh server/dewarp/glatt.sh
 
 # One way of copying the owned folders, for `new` and `update`. knowledge/NOTES.md is where a research folder
 # collects what it learnt; server/bilder*.txt are its photo lists; the built programs (tools/tools,
@@ -86,6 +88,7 @@ update: ## Refresh the knowledge and the tools of a research folder; the family'
 	@[ -z "$$(git -C "$(DEST)" status --porcelain -- $(OWNED) 2>/dev/null)" ] \
 		|| { echo "ERROR: $(DEST) has uncommitted changes in $(OWNED). Commit or revert them first, so that the update shows as one diff." >&2; exit 1; }
 	@$(COPY_OWNED)
+	@cd "$(DEST)" && rm -f $(GONE)
 	@echo "Updated $(OWNED) in $(DEST). Look at the diff there (git diff), run its checks, then commit."
 
 .PHONY: test
@@ -102,15 +105,15 @@ example: ## Build an invented family in build/ and run every check and the impor
 	@sed "s/ged: STAND/ged: $$(git -C "$(EXAMPLE)" rev-parse --short HEAD)/" "example/$(STORY)" > "$(EXAMPLE)/$(STORY)"
 	@# the tools' own tests where a family runs them: in the copy, without the framework's folders beside it
 	$(MAKE) -C "$(EXAMPLE)/tools" check
-	$(MAKE) -C "$(EXAMPLE)/tools" quellen
-	$(MAKE) -C "$(EXAMPLE)/tools" geschichten-check
-	$(MAKE) -C "$(EXAMPLE)/tools" webtrees-import
-	$(MAKE) -C "$(EXAMPLE)/tools" geschichten
-	$(MAKE) -C "$(EXAMPLE)/tools" webtrees-ortsdaten
+	$(MAKE) -C "$(EXAMPLE)/tools" sources
+	$(MAKE) -C "$(EXAMPLE)/tools" stories-check
+	$(MAKE) -C "$(EXAMPLE)/tools" import-file
+	$(MAKE) -C "$(EXAMPLE)/tools" stories
+	$(MAKE) -C "$(EXAMPLE)/tools" places-file
 	$(MAKE) -C "$(EXAMPLE)/server" media
-	$(MAKE) -C "$(EXAMPLE)/tools" ahnen-page ROOT=I4
-	$(MAKE) -C "$(EXAMPLE)/tools" ahnen-poster-page ROOT=I4
+	$(MAKE) -C "$(EXAMPLE)/tools" booklet-page ROOT=I4
+	$(MAKE) -C "$(EXAMPLE)/tools" poster-page ROOT=I4
 	@echo ""
 	@echo "The example is in $(EXAMPLE)"
 	@echo "What an app would get is in its build/ folder: familie-import.ged, geschichten/, places/, media/;"
-	@echo "the pages of the booklet and the poster of the ancestors of @I4@ are built in build/export/work/ (the PDFs: make ahnen, make ahnen-poster)."
+	@echo "the pages of the booklet and the poster of the ancestors of @I4@ are built in build/export/work/ (the PDFs: make booklet, make poster)."

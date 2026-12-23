@@ -270,9 +270,13 @@ func (h heftBuilder) build(order, all []*Story) ([]HeftStory, []HeftWord, error)
 			}
 			return ""
 		})
-		body, keys := linkTerms(body, h.lex, h.names)
-		for _, k := range keys {
-			used[k] = append(used[k], s.Schluessel)
+		// the lexicon explains words of the language the stories are written in: a translated text is left alone
+		if s.TextLang == "" {
+			var keys []string
+			body, keys = linkTerms(body, h.lex, h.names)
+			for _, k := range keys {
+				used[k] = append(used[k], s.Schluessel)
+			}
 		}
 
 		src := map[string]string{}

@@ -21,7 +21,7 @@ Rules:
   into the import and stops when one is missing.
 - Never delete a facsimile. Replace one only with a better picture of the same entry (sharper, complete, with the
   page head), then change every reference (tree, reports, chains).
-- Phone photos: crop and straighten with `cd server && make bilder` before the commit (look at every before/after
-  pair). Shrink screenshots with `make bilder-klein`; a cut-out of a film exposure is cropped, not shrunk: mark
+- Phone photos: crop and straighten with `cd server && make pictures` before the commit (look at every before/after
+  pair). Shrink screenshots with `make pictures-small`; a cut-out of a film exposure is cropped, not shrunk: mark
   it `voll` in `server/bilder-klein.txt` before the run.
 - A downloaded file is not trusted: a file ending in `.jpg` can be an error page. Check with `file`.

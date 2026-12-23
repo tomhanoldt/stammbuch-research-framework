@@ -21,7 +21,7 @@ sources, accounts, searching, traps and writing is here; the family itself is no
    at home.
 3. **Printouts for relatives without the app**: for one person, a booklet of their ancestors (what is known, the
    tree at a glance, their stories, a dictionary, a register, the open questions to the family) and a poster with
-   every known generation on one large page, both as PDF (`cd tools && make ahnen ahnen-poster ROOT=I1`).
+   every known generation on one large page, both as PDF (`cd tools && make booklet poster ROOT=I1`).
 
 ## The idea in five sentences
 
@@ -62,15 +62,17 @@ questionnaire, and decide which accounts are worth having.
 
 ## Language
 
-The framework is written in English. A family's research folder is written in the family's language. Two things
-are German in every language because the framework grew up on German records and German prose, and they are the
-data format shared with the app:
+The framework is written in English, and so is everything a person or an agent types: the make targets and
+their parameters (`make story KEY=… TASK="…"`, `make sources`, `make booklet ROOT=I1 LANG=de`) and the flags of
+the tools. A family's research folder is written in the family's language. Two things are German in every
+language because the framework grew up on German records and German prose, and they are the data format shared
+with the app:
 
 - **Names the tools read**: `stammbaum/familie.ged`, `BEWEISKETTEN.md` (proof chains), `WIDERSPRUECHE.md`
   (contradictions), `STOFF.md` (raw material), `ZEITBILDER.md` (time pictures), `ORTE.md` and `orte.geojson`
   (places), `epochen.tsv` (epochs), `geschichten/` (stories), `lexikon/` (lexicon), `METHODIK.md`,
   `PRUEFMATRIX.md` (search matrix), `scratchpad/recherche` (reports), `scratchpad/urkunden` (facsimiles),
-  `scratchpad/vorschlaege` (suggestions); the make targets (`make geschichte`, `make quellen`, …).
+  `scratchpad/vorschlaege` (suggestions).
 - **Words inside the files**: the status of a chain (BELEG documented, INDIZ circumstantial, WIDERLEGT disproven,
   OFFEN open), the marks on raw material (`[BELEG] [INDIZ] [ALLGEMEIN] [ZU PRÜFEN]`), the keys and values in a
   story's head (`schluessel`, `art: szene`, `grundlage: belegt`, …), the marks in the tree (`REFN WIDERLEGT`,
@@ -85,11 +87,13 @@ pack's section "For the writer"). The rules for kinship words are beside it in `
   are first versions: no real stories have been written with them yet, so have a native speaker read the pack.
 - **Choose:** `make new DEST=… LANGUAGE=en`, or later `LANGUAGE := en` in the research folder's `config.mk`.
 - **More than one language in a family:** the stories are written in one language; single stories can be
-  translated for relatives who read another (`make uebersetzung SCHLUESSEL=… ZIEL=es`, a file
+  translated for relatives who read another (`make translation KEY=… LANG=es`, a file
   `geschichten/<schluessel>.es.md` beside the story). A translation carries only words, the check holds it to its
   story with the pack of its language, and the app shows each reader the version in the language they chose for
-  its pages, with the others one click away. The tree, the chains, the lexicon and the epochs stay in the
-  folder's language.
+  its pages, with the others one click away. The booklet and the poster are made for readers of another language
+  with `LANG=<code>` (`make booklet ROOT=I1 LANG=de`): the page's own words come from that language's pack, each
+  story in its finished translation where there is one, otherwise as it was written. The tree, the chains, the
+  lexicon and the epochs stay in the folder's language.
 - **Add a language:** copy a pack to `tools/lang/<code>.md` and translate what follows the colons; write
   `tools/kinship_<code>.go` and enter it in `kinships` (`tools/kinship.go`). `cd tools && make check` holds every
   pack against the German one, so that none lacks a text.

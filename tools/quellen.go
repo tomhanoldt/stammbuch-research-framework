@@ -43,7 +43,7 @@ type SourceReport struct {
 	Counter []SourceGap // counter-evidence persons (WIDERLEGT, HILFSPERSON) without any SOUR
 }
 
-// Count is the number of findings; the exit code of -quellen depends on it.
+// Count is the number of findings; the exit code of -sources depends on it.
 func (r *SourceReport) Count() int { return len(r.Persons) + len(r.Facts) + len(r.Counter) }
 
 // claim is one level-1 structure with everything below it.

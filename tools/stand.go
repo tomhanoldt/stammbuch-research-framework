@@ -4,7 +4,7 @@ package main
 // commit that is no longer on the branch: the check can no longer read the tree
 // as it stood (geschichte.go, checkStale). If the tree and the chains are the
 // same at the new commit, nothing a story rests on has changed, and the stories
-// are switched to it (make stand-umstellen ALT=<hash> NEU=<hash>). If they
+// are switched to it (make state-switch OLD=<hash> NEW=<hash>). If they
 // differ, switching would hide a change: then the stories are read against it
 // and stand.ged is set by hand, as after any change.
 
@@ -37,7 +37,7 @@ func restandStories(dir, oldFull, newFull, newShort string, show func(commit, fi
 			return nil, err
 		}
 		if before != after {
-			return nil, fmt.Errorf("%s differs between %s and %s: the stories must be read against the change, then stand.ged is set by hand (make geschichten-check names what changed)", f, oldFull, newFull)
+			return nil, fmt.Errorf("%s differs between %s and %s: the stories must be read against the change, then stand.ged is set by hand (make stories-check names what changed)", f, oldFull, newFull)
 		}
 	}
 	paths, err := filepath.Glob(filepath.Join(dir, "*.md"))

@@ -1,16 +1,16 @@
 #!/bin/sh
 # Smooth the curvature of curved book pages with page-dewarp (Dockerfile next to it). By hand, not part of
-# `make bilder`: without a margin the tool cuts off text, wrecks single pages completely and makes the writing
+# `make pictures`: without a margin the tool cuts off text, wrecks single pages completely and makes the writing
 # somewhat thinner. Look at every result; take it over only where nothing is missing and the text does not get smaller.
 # Worth it for curved text pages. Not for nearly empty pages (the edge only gets wavier), song sheets
 # (notes and text shrink), single photos and certificates.
 #
 # Procedure, from server/ (U=../scratchpad/urkunden, B=../build/bilder, both as absolute paths):
-#   1. make bilder PNG=1            puts the lossless version of every cleaned page into $B/png/
-#      (check, then make bilder-ersetzen as usual)
-#   2. docker run --rm -v $PWD:/s:ro -v $B:/b --entrypoint sh dpokidov/imagemagick /s/dewarp/glatt.sh rand
+#   1. make pictures PNG=1            puts the lossless version of every cleaned page into $B/png/
+#      (check, then make pictures-replace as usual)
+#   2. docker run --rm -v $PWD:/s:ro -v $B:/b --entrypoint sh dpokidov/imagemagick /s/dewarp/flatten.sh rand
 #   3. docker run --rm --network none -v $B/glatt/in:/w:ro -v $B/glatt/out:/o stammbuch-dewarp
-#   4. docker run --rm -v $PWD:/s:ro -v $B:/b -v $U:/u:ro --entrypoint sh dpokidov/imagemagick /s/dewarp/glatt.sh fertig
+#   4. docker run --rm -v $PWD:/s:ro -v $B:/b -v $U:/u:ro --entrypoint sh dpokidov/imagemagick /s/dewarp/flatten.sh fertig
 #   5. Look at the pairs in $B/glatt/paare (left now, right smoothed); copy the good ones from $B/glatt/neu/<path>
 #      over the photos by hand. Pages that fail: remove everything but them from glatt/in,
 #      step 3 with -e X=60 -e Y=50, step 4 once more.
@@ -20,7 +20,7 @@
 #           as JPEG never larger than the original from the phone ($B/original/<path>, otherwise the photo itself)
 set -eu
 B=${B:-/b}; U=${U:-/u}; G=$B/glatt
-MARKE="bereinigt (make bilder)"   # marker in the JPEG comment, written by bilder.sh and read by bilder-klein.sh: stays as it is
+MARKE="bereinigt (make pictures)"   # marker in the JPEG comment, written by pictures.sh and read by pictures-small.sh: stays as it is
 
 seiten() { (cd "$B/png" && find . -name '*.png' | sed 's|^\./||' | sort); }
 name() { echo "${1%.*}" | sed 's|/|__|g'; }   # buch/s30-x.jpeg -> buch__s30-x
@@ -55,5 +55,5 @@ fertig)
     echo "ok       $rel: $(magick identify -format '%wx%h' "$G/neu/$rel"), $vorher -> $nachher bytes (quality $q)"
   done
   rm -f "$G/t.png" ;;
-*) echo "Usage: glatt.sh rand|fertig (procedure at the top of this file)" >&2; exit 1 ;;
+*) echo "Usage: flatten.sh rand|fertig (procedure at the top of this file)" >&2; exit 1 ;;
 esac

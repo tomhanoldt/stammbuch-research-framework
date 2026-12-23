@@ -19,37 +19,38 @@ import (
 
 func main() {
 	in := flag.String("ged", "../stammbaum/familie.ged", "GEDCOM file to read")
-	out := flag.String("out", "", "directory to write the material package into; with -ahnen or -ahnen-poster the HTML file to write")
+	out := flag.String("out", "", "directory to write the material package into; with -booklet or -poster the HTML file to write")
 	list := flag.Bool("list", false, "list everyone in the file with their id")
-	webtrees := flag.String("webtrees", "", "write a webtrees import file: the GEDCOM plus chains, documents and coordinates")
-	ketten := flag.String("ketten", "../BEWEISKETTEN.md", "proof chains for -webtrees")
-	orte := flag.String("orte", "../orte.geojson", "places with coordinates for -webtrees")
-	dokumente := flag.String("dokumente", "../METHODIK.md,../ZEITBILDER.md,../WIDERSPRUECHE.md", "comma-separated research documents for -webtrees")
-	ortsdaten := flag.String("ortsdaten", "", "write webtrees' geographic data as GeoJSON: a point for every level of every place")
-	vorschlaege := flag.String("vorschlaege", "", "pending JSON of webtrees (make pending): write the family's open suggestions to -offen")
-	archiv := flag.String("archiv", "", "archived pending JSON files of this family's app (glob, its backups/pending-*.json) for -vorschlaege; empty: none")
-	erledigt := flag.String("erledigt", "../scratchpad/vorschlaege/erledigt.txt", "done list for -vorschlaege: one change_id per line, # comments")
-	offen := flag.String("offen", "../scratchpad/vorschlaege/offen.md", "where -vorschlaege writes the open suggestions")
-	count := flag.Bool("count", false, "with -vorschlaege: print only the number of open suggestions (for make)")
-	quellen := flag.String("quellen", "", "check that every person and every shown claim has a SOUR: report the gaps of this GEDCOM file, exit 1 if there are any")
-	warn := flag.Bool("warn", false, "with -quellen: only report, always exit 0")
+	webtrees := flag.String("import-file", "", "write a webtrees import file: the GEDCOM plus chains, documents and coordinates")
+	ketten := flag.String("chains", "../BEWEISKETTEN.md", "proof chains for -import-file")
+	orte := flag.String("places", "../orte.geojson", "places with coordinates for -import-file")
+	dokumente := flag.String("documents", "../METHODIK.md,../ZEITBILDER.md,../WIDERSPRUECHE.md", "comma-separated research documents for -import-file")
+	ortsdaten := flag.String("places-file", "", "write webtrees' geographic data as GeoJSON: a point for every level of every place")
+	vorschlaege := flag.String("suggestions", "", "pending JSON of webtrees (make pending): write the family's open suggestions to -open")
+	archiv := flag.String("archive", "", "archived pending JSON files of this family's app (glob, its backups/pending-*.json) for -suggestions; empty: none")
+	erledigt := flag.String("done", "../scratchpad/vorschlaege/erledigt.txt", "done list for -suggestions: one change_id per line, # comments")
+	offen := flag.String("open", "../scratchpad/vorschlaege/offen.md", "where -suggestions writes the open suggestions")
+	count := flag.Bool("count", false, "with -suggestions: print only the number of open suggestions (for make)")
+	quellen := flag.String("sources", "", "check that every person and every shown claim has a SOUR: report the gaps of this GEDCOM file, exit 1 if there are any")
+	warn := flag.Bool("warn", false, "with -sources: only report, always exit 0")
 	material := flag.String("material", "", "write the material package of a story for these people (\"I2 I3\") into the directory -out")
-	stoff := flag.String("stoff", "../STOFF.md,../BEWEISKETTEN.md,../WIDERSPRUECHE.md,../ZEITBILDER.md", "comma-separated narrative files for -material")
-	urkunden := flag.String("urkunden", "../scratchpad/urkunden", "where the pictures lie")
-	geschichtenDir := flag.String("geschichten-dir", "../geschichten", "directory of the stories")
-	geschichtenCheck := flag.Bool("geschichten-check", false, "check the stories against the tree: report, exit 1 on errors")
-	geschichtenOut := flag.String("geschichten-out", "", "check the stories and write them for webtrees into this directory (geschichten.json, texte/, bilder/)")
-	schluessel := flag.String("schluessel", "", "with -geschichten-check: only this story")
+	stoff := flag.String("raw", "../STOFF.md,../BEWEISKETTEN.md,../WIDERSPRUECHE.md,../ZEITBILDER.md", "comma-separated narrative files for -material")
+	urkunden := flag.String("facsimiles", "../scratchpad/urkunden", "where the pictures lie")
+	geschichtenDir := flag.String("stories-dir", "../geschichten", "directory of the stories")
+	geschichtenCheck := flag.Bool("stories-check", false, "check the stories against the tree: report, exit 1 on errors")
+	geschichtenOut := flag.String("stories-out", "", "check the stories and write them for webtrees into this directory (geschichten.json, texte/, bilder/)")
+	schluessel := flag.String("key", "", "with -stories-check: only this story")
 	prompt := flag.String("prompt", "../GESCHICHTEN-PROMPT.md", "the rules of a story, with the word lists of the check")
-	zeitbilder := flag.String("zeitbilder", "../ZEITBILDER.md", "time pictures a story may cite")
-	epochen := flag.String("epochen", "../epochen.tsv", "the epochs a story may name")
-	lexikon := flag.String("lexikon", "../lexikon", "directory of the lexicon: words of the stories explained")
+	zeitbilder := flag.String("time-pictures", "../ZEITBILDER.md", "time pictures a story may cite")
+	epochen := flag.String("epochs", "../epochen.tsv", "the epochs a story may name")
+	lexikon := flag.String("lexicon", "../lexikon", "directory of the lexicon: words of the stories explained")
 	repo := flag.String("repo", "..", "the repo, for the state of the tree at a story's stand.ged (git show)")
-	ahnen := flag.String("ahnen", "", "write the page of the booklet of this person's ancestors (\"I1\") to -out, to be printed to PDF: what is known, the tree at a glance, their stories, a dictionary, the register and the open questions to the family")
-	ahnenPoster := flag.String("ahnen-poster", "", "write the page of the poster of this person's ancestors (\"I1\") to -out, to be printed to PDF: every generation on one large page")
-	uebersetzungStand := flag.String("uebersetzung-stand", "", "print the state of this story's words (schluessel), which a translation names as stand.original")
-	standAlt := flag.String("stand-alt", "", "after a rebase: the commit the stories' stand.ged names; with -stand-neu")
-	standNeu := flag.String("stand-neu", "", "after a rebase: the commit that replaced -stand-alt; the stories are switched to it if the tree and the chains are the same at both")
+	ahnen := flag.String("booklet", "", "write the page of the booklet of this person's ancestors (\"I1\") to -out, to be printed to PDF: what is known, the tree at a glance, their stories, a dictionary, the register and the open questions to the family")
+	ahnenPoster := flag.String("poster", "", "write the page of the poster of this person's ancestors (\"I1\") to -out, to be printed to PDF: every generation on one large page")
+	uebersetzungStand := flag.String("translation-state", "", "print the state of this story's words (schluessel), which a translation names as stand.original")
+	standAlt := flag.String("state-old", "", "after a rebase: the commit the stories' stand.ged names; with -state-new")
+	standNeu := flag.String("state-new", "", "after a rebase: the commit that replaced -state-old; the stories are switched to it if the tree and the chains are the same at both")
+	readerLang := flag.String("reader-lang", "", "with -booklet or -poster: the language of its readers, the code of a pack: the page's own words are that pack's, and a story is taken in its finished translation into that language where there is one")
 	language := flag.String("lang", defaultLanguage, "the language the stories are written in: the code of a pack in tools/lang ("+strings.Join(languageCodes(), ", ")+")")
 	flag.Parse()
 	l, err := loadLanguage(*language)
@@ -61,13 +62,16 @@ func main() {
 
 	if *ahnen != "" || *ahnenPoster != "" {
 		if *out == "" {
-			fail(fmt.Errorf("-ahnen and -ahnen-poster need -out <file.html>"))
+			fail(fmt.Errorf("-booklet and -poster need -out <file.html>"))
 		}
-		var err error
+		reader, err := readerPack(*readerLang)
+		if err != nil {
+			fail(err)
+		}
 		if *ahnen != "" {
-			err = writeAhnen(si, *geschichtenDir, *lexikon, strings.Trim(*ahnen, "@"), *out)
+			err = writeAhnen(si, *geschichtenDir, *lexikon, strings.Trim(*ahnen, "@"), *out, *readerLang, reader)
 		} else {
-			err = writePoster(si, strings.Trim(*ahnenPoster, "@"), *out)
+			err = writePoster(si, strings.Trim(*ahnenPoster, "@"), *out, reader)
 		}
 		if err != nil {
 			fail(err)
@@ -177,17 +181,17 @@ const usage = `usage: tools <mode> [flags]
 
 modes:
   -list                    list everyone in the GEDCOM with their id
-  -quellen <ged>           check that every person and every shown claim has a SOUR
-  -geschichten-check       check the stories and the lexicon against the tree
-  -geschichten-out <dir>   check the stories and write them for the app into <dir>
+  -sources <ged>           check that every person and every shown claim has a SOUR
+  -stories-check       check the stories and the lexicon against the tree
+  -stories-out <dir>   check the stories and write them for the app into <dir>
   -material "I2 I3"        write the material package of a story for these people (needs -out <dir>)
-  -webtrees <file>         write the import file for the app
-  -ortsdaten <file>        write the app's geographic data as GeoJSON
-  -vorschlaege <file>      write the family's open suggestions from the app's pending JSON
-  -ahnen I1 -out <file>    write the booklet of a person's ancestors (HTML, for print)
-  -ahnen-poster I1 -out <file>  write the poster of a person's ancestors (HTML, one large page)
-  -stand-alt <c> -stand-neu <c>  after a rebase: switch the stories' stand.ged from one commit to the other
-  -uebersetzung-stand <schluessel>  print the state of a story's words, which a translation names as stand.original
+  -import-file <file>         write the import file for the app
+  -places-file <file>        write the app's geographic data as GeoJSON
+  -suggestions <file>      write the family's open suggestions from the app's pending JSON
+  -booklet I1 -out <file>    write the booklet of a person's ancestors (HTML, for print); -reader-lang <code> for readers of another language
+  -poster I1 -out <file>  write the poster of a person's ancestors (HTML, one large page)
+  -state-old <c> -state-new <c>  after a rebase: switch the stories' stand.ged from one commit to the other
+  -translation-state <schluessel>  print the state of a story's words, which a translation names as stand.original
 
 every mode takes -lang <code>, the language the stories are written in (a pack in tools/lang, default de)
 all flags: tools -h
@@ -606,7 +610,7 @@ func loadCheckedLexicon(w *StoryWorld, dir string, stories []*Story) ([]*LexEntr
 // after a rebase (stand.go), both resolved in the repo.
 func switchStand(repo, dir, oldC, newC string) error {
 	if oldC == "" || newC == "" {
-		return errors.New("-stand-alt and -stand-neu belong together: make stand-umstellen ALT=<old commit> NEU=<new commit>")
+		return errors.New("-state-old and -state-new belong together: make state-switch OLD=<old commit> NEW=<new commit>")
 	}
 	oldFull, err := gitRevParse(repo, oldC)
 	if err != nil {
@@ -643,6 +647,19 @@ func gitRevParse(repo string, args ...string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
+// readerPack is the language pack of a booklet's or poster's readers: nil when they read the
+// language the stories are written in (no code, or that language's own).
+func readerPack(code string) (*Language, error) {
+	if code == "" || code == lang.Code {
+		return nil, nil
+	}
+	pack, err := packFor(code)
+	if err != nil {
+		return nil, fmt.Errorf("no language pack tools/lang/%s.md for the readers' language (packs: %s)", code, strings.Join(languageCodes(), ", "))
+	}
+	return pack, nil
+}
+
 // ahnenPage reads the tree and builds the page of root's ancestors, dated
 // today, with a store for the pictures next to out (<root>-bilder/).
 func ahnenPage(si storySources, root, out string) (*AhnenPage, pictureStore, error) {
@@ -674,21 +691,38 @@ func writePage(out string, render func(io.Writer) error) error {
 
 // writeAhnen writes the booklet of root's ancestors: the stories checked as
 // for the app, those of root's own people in the order of the reading mode.
-func writeAhnen(si storySources, storiesDir, lexDir, root, out string) error {
+//
+// With `reader` (the pack of the readers' language, `readerCode` its code) the booklet is made
+// for readers of another language than the one the stories are written in: the page's own words
+// are that pack's, and each story is taken in its finished translation where there is one. The
+// stories and the lexicon are still read, checked and linked in their own language.
+func writeAhnen(si storySources, storiesDir, lexDir, root, out, readerCode string, reader *Language) error {
+	own := lang
+	if reader != nil {
+		lang = reader
+		defer func() { lang = own }()
+	}
 	page, ps, err := ahnenPage(si, root, out)
 	if err != nil {
 		return err
 	}
-	w, stories, err := loadCheckedStories(si, storiesDir, "")
+	withLanguage(own, func() {
+		var w *StoryWorld
+		var stories []*Story
+		var lex []*LexEntry
+		if w, stories, err = loadCheckedStories(si, storiesDir, ""); err != nil {
+			return
+		}
+		if lex, err = loadCheckedLexicon(w, lexDir, stories); err != nil {
+			return
+		}
+		if reader != nil {
+			stories = w.forReader(stories, readerCode, reader)
+		}
+		hb := heftBuilder{lex: lex, names: w.names, herkunft: w.Herkunft, place: w.placeName, picture: ps.get}
+		page.Stories, page.Words, err = hb.build(readingOrder(stories, w.tree.OwnPeople(root)), stories)
+	})
 	if err != nil {
-		return err
-	}
-	lex, err := loadCheckedLexicon(w, lexDir, stories)
-	if err != nil {
-		return err
-	}
-	hb := heftBuilder{lex: lex, names: w.names, herkunft: w.Herkunft, place: w.placeName, picture: ps.get}
-	if page.Stories, page.Words, err = hb.build(readingOrder(stories, w.tree.OwnPeople(root)), stories); err != nil {
 		return err
 	}
 	page.Tree = LayoutPedigree(page, overviewOptions(page))
@@ -702,7 +736,12 @@ func writeAhnen(si storySources, storiesDir, lexDir, root, out string) error {
 
 // writePoster writes the poster of root's ancestors, with the epochs over it
 // and the portraits on the cards.
-func writePoster(si storySources, root, out string) error {
+func writePoster(si storySources, root, out string, reader *Language) error {
+	if reader != nil {
+		own := lang
+		lang = reader
+		defer func() { lang = own }()
+	}
 	page, ps, err := ahnenPage(si, root, out)
 	if err != nil {
 		return err

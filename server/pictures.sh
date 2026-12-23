@@ -1,10 +1,10 @@
 #!/bin/sh
 # Crop, straighten and make phone photos of book pages and documents more legible. Runs in the
-# ImageMagick container (make bilder), never on the host. Two steps, so that every result is looked at
+# ImageMagick container (make pictures), never on the host. Two steps, so that every result is looked at
 # first:
-#   bilder.sh <list>            processes into build/bilder/neu/<path>, plus a before/after pair
+#   pictures.sh <list>            processes into build/bilder/neu/<path>, plus a before/after pair
 #                                into build/bilder/paare/; replaces nothing. What is already there stays.
-#   bilder.sh ersetzen <list>   copies the versions from neu/ over the photos (the repo should stay
+#   pictures.sh replace <list>   copies the versions from neu/ over the photos (the repo should stay
 #                                small); the original goes to build/bilder/original/ first.
 # <list> is a file with one path per line, relative to scratchpad/urkunden. A replaced picture
 # carries the JPEG comment "bereinigt" and is never processed a second time.
@@ -23,7 +23,7 @@ set -eu
 SRC=${SRC:-/u}
 B=${B:-/b}
 ANGABEN=${ANGABEN:-/s/bilder.txt}
-MARKE="bereinigt (make bilder)"   # marker in the JPEG comment, also read by bilder-klein.sh: stays as it is
+MARKE="bereinigt (make pictures)"   # marker in the JPEG comment, also read by pictures-small.sh: stays as it is
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 
@@ -169,7 +169,7 @@ eins() {
       magick "$T/b.png" -contrast-stretch 0.3%x0.3% "$T/c.png" ;;
     *) echo "ERROR    $rel: unknown art=$art" >&2; exit 1 ;;
   esac
-  # PNG=1: keep the lossless version, as input for dewarp/glatt.sh
+  # PNG=1: keep the lossless version, as input for dewarp/flatten.sh
   if [ -n "${PNG:-}" ]; then mkdir -p "$(dirname "$B/png/$rel")"; cp "$T/c.png" "$B/png/$rel.png"; fi
   # at most 2400 px, quality 85; never larger than the original
   vorher=$(wc -c < "$in"); nachher=$((vorher + 1))
@@ -199,5 +199,5 @@ ersetzen() {
 }
 
 tun=eins
-if [ "${1:-}" = ersetzen ]; then tun=ersetzen; shift; fi
+if [ "${1:-}" = replace ]; then tun=ersetzen; shift; fi
 while IFS= read -r rel; do [ -n "$rel" ] && $tun "$rel"; done < "$1"

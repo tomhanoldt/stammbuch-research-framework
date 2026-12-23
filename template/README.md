@@ -26,14 +26,14 @@ What relatives change in the app stays there as open suggestions: `make suggesti
 
 | Command | What it does |
 |---|---|
-| `cd tools && make personen` | everyone in the tree with their id |
+| `cd tools && make people` | everyone in the tree with their id |
 | `cd tools && make check` | format, vet and tests of the tools |
-| `cd server && make quellen` | every person and every shown statement needs a source: lists the gaps |
-| `cd server && make geschichten-check` | every story against the tree |
-| `cd server && make geschichte SCHLUESSEL=… IDS="…" AUFTRAG="…"` | one model run writes one story |
-| `cd server && make bilder` | crop and straighten phone photos (look at every pair, then `make bilder-ersetzen`) |
-| `cd tools && make ahnen ROOT=I12` / `make ahnen-poster ROOT=I12` | booklet and poster (PDF) of a person's ancestors for relatives without the app (`build/export/`) |
-| `cd tools && make stand-umstellen ALT=… NEU=…` | after a rebase: the stories' `stand.ged` to the new commit, if the tree is the same |
+| `cd server && make sources` | every person and every shown statement needs a source: lists the gaps |
+| `cd server && make stories-check` | every story against the tree |
+| `cd server && make story KEY=… IDS="…" TASK="…"` | one model run writes one story |
+| `cd server && make pictures` | crop and straighten phone photos (look at every pair, then `make pictures-replace`) |
+| `cd tools && make booklet ROOT=I12` / `make poster ROOT=I12` | booklet and poster (PDF) of a person's ancestors for relatives without the app (`build/export/`) |
+| `cd tools && make state-switch OLD=… NEW=…` | after a rebase: the stories' `stand.ged` to the new commit, if the tree is the same |
 | `cd server && make help` | everything else |
 
 Everything except Go runs in Docker.
