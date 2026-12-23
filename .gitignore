@@ -1,0 +1,6 @@
+# Built by `make example` and by the tools
+build/
+tools/tools
+nara-scrape/nara-scrape
+nara-scrape/out/
+.DS_Store

@@ -1,0 +1,817 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// An invented family for the stories (no real data, AGENTS.md):
+//
+//	I4 Otto Neumann == I8 Hilde Sommer            (F2, Heirat 1921)
+//	        |
+//	I2 Karl Neumann == I3 Berta Kraus            (F1, Heirat 12 JUN 1985)
+//	        |                  \ claims I5 Fritz Falsch as father (F9, DISPROVEN)
+//	I1 Anna Neumann                               (Geburt 1990, only the family's word)
+//
+// I6 Hugo Lindner lives in the same village and is in no story. @S2@ is the
+// family's word (REFN FAMILIENANGABE), @S3@ the researcher's own (REFN EIGENE-ANGABE),
+// @S1@ a church book.
+const storyGed = `0 HEAD
+0 @I1@ INDI
+1 NAME Anna /Neumann/
+1 SEX F
+1 BIRT
+2 DATE 3 MAR 1990
+2 PLAC Lindenau, Musterkreis, Sachsen, Deutschland
+2 SOUR @S2@
+3 QUAY 1
+1 FAMC @F1@
+0 @I2@ INDI
+1 NAME Karl /Neumann/
+1 SEX M
+1 BIRT
+2 DATE ABT 1960
+2 SOUR @S1@
+3 QUAY 3
+1 OCCU Töpfer
+2 DATE BET 1985 AND 1987
+2 SOUR @S1@
+1 FAMC @F2@
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Berta /Kraus/
+1 NAME Berta /Neumann/
+2 TYPE married
+1 SEX F
+1 DEAT
+2 DATE 2001
+2 SOUR @S3@
+1 FAMC @F9@
+2 STAT DISPROVEN
+1 FAMS @F1@
+0 @I4@ INDI
+1 NAME Otto /Neumann/
+1 SEX M
+1 DEAT
+2 DATE BEF 1940
+2 SOUR @S1@
+1 FAMS @F2@
+0 @I5@ INDI
+1 NAME Fritz /Falsch/
+1 SEX M
+1 REFN WIDERLEGT
+1 FAMS @F9@
+0 @I6@ INDI
+1 NAME Hugo /Lindner/
+1 SEX M
+1 RESI
+2 PLAC Altstadt, Musterkreis, Sachsen, Deutschland
+0 @I8@ INDI
+1 NAME Hilde /Sommer/
+1 SEX F
+1 FAMS @F2@
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 CHIL @I1@
+1 MARR
+2 DATE 12 JUN 1985
+2 SOUR @S1@
+0 @F2@ FAM
+1 HUSB @I4@
+1 WIFE @I8@
+1 CHIL @I2@
+1 MARR
+2 DATE 1921
+2 SOUR @S1@
+0 @F9@ FAM
+1 HUSB @I5@
+1 CHIL @I3@
+0 @S1@ SOUR
+1 TITL Kirchenbuch Lindenau
+0 @S2@ SOUR
+1 TITL Angaben von Anna Neumann, 2026
+1 AUTH Anna Neumann
+1 REFN FAMILIENANGABE
+2 TYPE Quellenart
+0 @S3@ SOUR
+1 TITL Angaben der forschenden Person, 2026
+1 AUTH Die forschende Person
+1 REFN EIGENE-ANGABE
+2 TYPE Quellenart
+0 TRLR
+`
+
+const storyChains = `# Beweisketten
+
+## K1. Karl ist Ottos Sohn.
+Status: BELEG
+Personen: Karl @I2@, Otto @I4@
+Die Töpferei brannte 1932 ab.
+`
+
+const storyZeitbilder = `# Zeitbilder
+
+## Dorf
+
+### Warum die Töpfereien verschwanden
+Zwischen 1870 und 1914 gaben Tausende Töpfereien auf.
+`
+
+const storyPrompt = `# Geschichten
+
+## Verbotene Wörter
+
+- Texterkennung
+- Kette*
+- Quelle*
+- wir fanden
+
+## Wörter, die auch Nachnamen sind
+
+- Töpfer
+- Sommer
+
+## Erzählwörter
+
+- erzähl*
+- erinner*
+- in der Familie
+`
+
+var storyPlaces = []PlaceFeature{
+	{ID: "lindenau", Name: "Lindenau (Musterkreis)", Today: "Lindenau, Musterkreis", Lat: 51.4, Lon: 11.4},
+	{ID: "bahnhof", Name: "Bahnhof Brückstadt", Today: "Brückstadt, Bahnhof", Status: "NEBENWEG", Lat: 52, Lon: 12,
+		Land: "Deutschland", Region: "Sachsen-Anhalt"},
+	{ID: "lindenau_kirche", Name: "Kirche Lindenau (Musterkreis)", Today: "Kirche, Dorfstraße, Lindenau", Lat: 51.41, Lon: 11.41},
+	{ID: "lindenau_kapelle", Name: "Kapelle Lindenau (Tochterkirche von Altstadt)", Lat: 51.42, Lon: 11.42},
+	{ID: "irgendwo", Name: "Irgendwo", Lat: 50, Lon: 10},
+}
+
+// a good story: every year and every name hangs on an anchor
+const goodStory = `---
+schluessel: die-toepferei
+titel: Die Töpferei
+untertitel: Ein Töpfer und sein Vater
+art: muster
+warum: [MUSTER, WENDE]
+grundlage: belegt
+erinnert_von: []
+personen:
+  - {id: "@I2@", rolle: haupt}
+  - {id: "@I4@", rolle: haupt}
+  - {id: "@I3@", rolle: neben}
+kanten: ["@I4@>@I2@", "@I2@=@I3@"]
+linien: [Neumann]
+orte:
+  - {ort: lindenau, jahr: 1985, text: "Karl übernimmt die Töpferei."}
+zeit: {von: 1921, bis: 1987}
+epochen: [Weimarer Republik]
+belege: [K1, "@S1@"]
+zeitbilder: [Warum die Töpfereien verschwanden]
+bilder:
+  - datei: fotos/toepferei-1985.jpg
+    text: Die Töpferei 1985.
+gewicht: 2
+kurz: Karl Neumann wird Töpfer wie sein Vater Otto.
+stand: {ged: alt, geprueft: 2026-12-22}
+status: fertig
+---
+
+Otto Neumann heiratete 1921. Die Töpferei brannte 1932 ab, und zwischen 1870 und 1914
+gaben viele auf. Sein Sohn Karl kam um 1960 zur Welt, und „du sollst Töpfer werden“,
+soll Otto gesagt haben.
+
+![Die Töpferei 1985.](bilder/toepferei-1985.jpg)
+
+1985 heiratete Karl Berta Kraus, und die Neumanns blieben Töpfer.
+`
+
+func storyWorld(t *testing.T) *StoryWorld {
+	t.Helper()
+	dir := t.TempDir()
+	urk := filepath.Join(dir, "urkunden")
+	if err := os.MkdirAll(filepath.Join(urk, "fotos"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(urk, "fotos", "toepferei-1985.jpg"), []byte("bild"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	w, err := NewStoryWorld(StoryInputs{GED: storyGed, Chains: storyChains, Zeitbilder: storyZeitbilder,
+		Prompt: storyPrompt, Epochen: testEpochen, Places: storyPlaces, Urkunden: urk,
+		Old: func(commit, file string) (string, error) {
+			switch file {
+			case "stammbaum/familie.ged":
+				return storyGed, nil
+			case "BEWEISKETTEN.md":
+				return storyChains, nil
+			}
+			return "", os.ErrNotExist
+		}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return w
+}
+
+func checkOne(t *testing.T, w *StoryWorld, src string) (*Story, []Finding) {
+	t.Helper()
+	file := "die-toepferei.md"
+	if strings.Contains(src, "schluessel: annas-garten") {
+		file = "annas-garten.md"
+	}
+	s, fs := ParseStory(file, src)
+	if s == nil {
+		return nil, fs
+	}
+	return s, append(fs, w.Check(s)...)
+}
+
+func findingTexts(fs []Finding, kind string) string {
+	var out []string
+	for _, f := range fs {
+		if f.Kind == kind {
+			out = append(out, f.String())
+		}
+	}
+	return strings.Join(out, "\n")
+}
+
+// The three kinds of a finding and its line are what scripts and prompts match on.
+func TestFindingNamesItsKindInEnglish(t *testing.T) {
+	for kind, want := range map[string]string{
+		kindError:   "ERROR die-toepferei.md:36: text",
+		kindWarning: "WARNING die-toepferei.md:36: text",
+		kindStale:   "STALE die-toepferei.md:36: text",
+	} {
+		if got := (Finding{File: "die-toepferei.md", Line: 36, Kind: kind, Text: "text"}).String(); got != want {
+			t.Errorf("finding = %q, want %q", got, want)
+		}
+	}
+	if got := (Finding{File: "die-toepferei.md", Kind: kindError, Text: "text"}).String(); got != "ERROR die-toepferei.md: text" {
+		t.Errorf("a finding without a line = %q", got)
+	}
+}
+
+func TestParseStoryReadsTheHead(t *testing.T) {
+	s, fs := ParseStory("die-toepferei.md", goodStory)
+	if len(fs) > 0 {
+		t.Fatalf("findings: %v", fs)
+	}
+	if s.Schluessel != "die-toepferei" || s.Art != "muster" || s.Gewicht != 2 || s.Grundlage != "belegt" {
+		t.Errorf("story = %+v", s)
+	}
+	if len(s.Personen) != 3 || s.Personen[1].ID != "I4" || s.Personen[1].Rolle != "haupt" {
+		t.Errorf("personen = %+v", s.Personen)
+	}
+	if strings.Join(s.Kanten, " ") != "I4>I2 I2=I3" || strings.Join(s.Belege, " ") != "K1 S1" {
+		t.Errorf("kanten %v belege %v", s.Kanten, s.Belege)
+	}
+	if len(s.Orte) != 1 || s.Orte[0].Ort != "lindenau" || s.Orte[0].Jahr != 1985 {
+		t.Errorf("orte = %+v", s.Orte)
+	}
+	if s.Von != "1921" || s.Bis != "1987" || s.StandGed != "alt" || s.BodyLine != 29 {
+		t.Errorf("zeit %s-%s stand %s body line %d", s.Von, s.Bis, s.StandGed, s.BodyLine)
+	}
+	if len(s.Bilder) != 1 || s.Bilder[0].Datei != "fotos/toepferei-1985.jpg" {
+		t.Errorf("bilder = %+v", s.Bilder)
+	}
+}
+
+func TestParseStoryRefusesABadHead(t *testing.T) {
+	bad := strings.NewReplacer(
+		"art: muster", "art: roman",
+		"gewicht: 2", "gewicht: 5",
+		"warum: [MUSTER, WENDE]", "warum: [SPANNEND]",
+		"grundlage: belegt", "grundlage: geraten",
+		"status: fertig", "status: halb",
+		"rolle: neben}", "rolle: zuschauer}",
+		"zeit: {von: 1921, bis: 1987}", "zeit: {von: um 1921}",
+		"titel: Die Töpferei\n", "titel: Die Töpferei\nfarbe: rot\n",
+		"kurz: Karl Neumann wird Töpfer wie sein Vater Otto.\n", "",
+	).Replace(goodStory)
+	_, fs := ParseStory("anders.md", bad)
+	got := findingTexts(fs, kindError)
+	for _, want := range []string{"schluessel die-toepferei does not match the file name anders.md", "art roman", "gewicht 5",
+		"warum SPANNEND", "grundlage geraten", "status halb", "rolle zuschauer", "zeit.von \"um 1921\"", "farbe", "kurz is missing"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("no finding with %q in:\n%s", want, got)
+		}
+	}
+}
+
+func TestCheckPassesAGoodStory(t *testing.T) {
+	w := storyWorld(t)
+	_, fs := checkOne(t, w, goodStory)
+	if len(fs) > 0 {
+		t.Errorf("findings for a good story:\n%s", findingTexts(fs, kindError)+findingTexts(fs, kindWarning)+findingTexts(fs, kindStale))
+	}
+}
+
+func TestCheckAnchorsExist(t *testing.T) {
+	w := storyWorld(t)
+	src := strings.NewReplacer(
+		`{id: "@I3@", rolle: neben}`, `{id: "@I99@", rolle: neben}`,
+		`"@I2@=@I3@"`, `"@I4@=@I3@"`,
+		"linien: [Neumann]", "linien: [Neumann, Zwerg, \"@F7@\"]",
+		"ort: lindenau", "ort: atlantis",
+		`belege: [K1, "@S1@"]`, `belege: [K1, K9, "@S9@"]`,
+		"zeitbilder: [Warum die Töpfereien verschwanden]", "zeitbilder: [Warum der Mond]",
+		"datei: fotos/toepferei-1985.jpg", "datei: fotos/fehlt.jpg",
+	).Replace(goodStory)
+	_, fs := checkOne(t, w, src)
+	got := findingTexts(fs, kindError)
+	for _, want := range []string{"@I99@", "edge @I4@=@I3@", "line Zwerg", "@F7@", "place atlantis", "K9", "@S9@",
+		"time picture \"Warum der Mond\"", "fotos/fehlt.jpg", "bilder/toepferei-1985.jpg"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("no finding with %q in:\n%s", want, got)
+		}
+	}
+}
+
+func TestCheckRefusesCounterEvidenceOutsideLegends(t *testing.T) {
+	w := storyWorld(t)
+	src := strings.NewReplacer(`{id: "@I3@", rolle: neben}`, `{id: "@I5@", rolle: neben}`,
+		`"@I2@=@I3@"`, `"@I5@>@I3@"`).Replace(goodStory)
+	_, fs := checkOne(t, w, src)
+	got := findingTexts(fs, kindError)
+	if !strings.Contains(got, "@I5@ is refuted") || !strings.Contains(got, "edge @I5@>@I3@ is refuted") {
+		t.Errorf("findings:\n%s", got)
+	}
+	legend := strings.Replace(src, "art: muster", "art: legende", 1)
+	_, fs = checkOne(t, w, legend)
+	if got := findingTexts(fs, kindError); strings.Contains(got, "refuted") {
+		t.Errorf("a legend may tell the refuted:\n%s", got)
+	}
+}
+
+func TestCheckYears(t *testing.T) {
+	w := storyWorld(t)
+	src := strings.Replace(goodStory, "1985 heiratete Karl", "1977 kaufte er ein Pferd. 1985 heiratete Karl", 1)
+	_, fs := checkOne(t, w, src)
+	got := findingTexts(fs, kindError)
+	if !strings.Contains(got, "die-toepferei.md:36: year 1977") || strings.Contains(got, "1985") {
+		t.Errorf("findings:\n%s", got)
+	}
+	// without the time picture its years hang on nothing
+	src = strings.Replace(goodStory, "zeitbilder: [Warum die Töpfereien verschwanden]\n", "", 1)
+	_, fs = checkOne(t, w, src)
+	if got := findingTexts(fs, kindError); !strings.Contains(got, "year 1870") || !strings.Contains(got, "year 1914") {
+		t.Errorf("findings:\n%s", got)
+	}
+}
+
+func TestCheckNames(t *testing.T) {
+	w := storyWorld(t)
+	src := strings.Replace(goodStory, "1985 heiratete Karl", "Der Nachbar Lindner und Frau Sommer halfen. 1985 heiratete Karl", 1)
+	_, fs := checkOne(t, w, src)
+	got := findingTexts(fs, kindError)
+	if !strings.Contains(got, "name Lindner") {
+		t.Errorf("Lindner is a surname of the tree but no anchor:\n%s", got)
+	}
+	if strings.Contains(got, "Sommer") || strings.Contains(got, "Töpfer") {
+		t.Errorf("Sommer and Töpfer are listed as ordinary words:\n%s", got)
+	}
+}
+
+func TestCheckWords(t *testing.T) {
+	w := storyWorld(t)
+	src := strings.Replace(goodStory, "1985 heiratete Karl",
+		"Wir fanden das in einer Quelle, die Kette ist lang, und dein Urgroßvater. „Dein Brief kam“, schrieb er. 1985 heiratete Karl", 1)
+	_, fs := checkOne(t, w, src)
+	got := findingTexts(fs, kindError)
+	for _, want := range []string{"\"wir fanden\"", "\"Quelle*\"", "\"Kette*\"", "address \"dein\""} {
+		if !strings.Contains(got, want) {
+			t.Errorf("no finding with %s in:\n%s", want, got)
+		}
+	}
+	if strings.Count(got, "address") != 1 {
+		t.Errorf("„Dein Brief kam“ is a quotation, not an address:\n%s", got)
+	}
+	quoted := strings.Replace(goodStory, "1985 heiratete Karl", "> Wir grüßen Euch, unsere Lieben!\n> Dein Otto\n\n1985 heiratete Karl", 1)
+	_, fs = checkOne(t, w, quoted)
+	if got := findingTexts(fs, kindError); strings.Contains(got, "address") {
+		t.Errorf("a quoted letter (blockquote) may address its reader:\n%s", got)
+	}
+}
+
+func TestCheckLength(t *testing.T) {
+	w := storyWorld(t)
+	long := strings.Replace(goodStory, "art: muster", "art: legende", 1) + strings.Repeat("Wort ", 700)
+	_, fs := checkOne(t, w, long)
+	if got := findingTexts(fs, kindWarning); !strings.Contains(got, "words, for legende at most 600") {
+		t.Errorf("warnings:\n%s", got)
+	}
+	tooLong := goodStory + strings.Repeat("Wort ", 1600)
+	_, fs = checkOne(t, w, tooLong)
+	if got := findingTexts(fs, kindError); !strings.Contains(got, "more than 1500") {
+		t.Errorf("errors:\n%s", got)
+	}
+}
+
+func TestCheckBasisBelegt(t *testing.T) {
+	w := storyWorld(t)
+	// Bertas death year hangs only on the reader's own word
+	src := strings.Replace(goodStory, "1985 heiratete Karl", "Berta starb 2001. 1985 heiratete Karl", 1)
+	_, fs := checkOne(t, w, src)
+	if got := findingTexts(fs, kindError); !strings.Contains(got, "2001") || !strings.Contains(got, "remembered, not documented") {
+		t.Errorf("errors:\n%s", got)
+	}
+}
+
+const rememberedStory = `---
+schluessel: annas-garten
+titel: Annas Garten
+untertitel: Was Anna erzählt
+art: leben
+warum: [MENSCH]
+grundlage: erinnert
+erinnert_von: ["@S2@"]
+personen:
+  - {id: "@I1@", rolle: haupt}
+kanten: []
+linien: [Neumann]
+orte: []
+zeit: {von: 1990, bis: 2020}
+epochen: []
+belege: []
+bilder: []
+gewicht: 1
+kurz: Anna erzählt von ihrem Garten.
+stand: {ged: alt, geprueft: 2026-12-22}
+status: entwurf
+---
+
+Anna erzählt, sie sei 1990 im Frühling geboren.
+
+Im Garten wuchsen Bohnen.
+`
+
+func TestCheckBasisRemembered(t *testing.T) {
+	w := storyWorld(t)
+	_, fs := checkOne(t, w, rememberedStory)
+	got := findingTexts(fs, kindError)
+	if !strings.Contains(got, "annas-garten.md:26: a paragraph without evidence needs a narrative word") || strings.Contains(got, ":24:") {
+		t.Errorf("errors:\n%s", got)
+	}
+	_, fs = checkOne(t, w, strings.Replace(rememberedStory, `erinnert_von: ["@S2@"]`, "erinnert_von: []", 1))
+	if got := findingTexts(fs, kindError); !strings.Contains(got, "erinnert_von is missing") {
+		t.Errorf("errors:\n%s", got)
+	}
+	_, fs = checkOne(t, w, strings.Replace(rememberedStory, `erinnert_von: ["@S2@"]`, `erinnert_von: ["@S1@"]`, 1))
+	if got := findingTexts(fs, kindError); !strings.Contains(got, "@S1@ is no family source") {
+		t.Errorf("errors:\n%s", got)
+	}
+}
+
+func TestHerkunft(t *testing.T) {
+	w := storyWorld(t)
+	s, _ := ParseStory("annas-garten.md", rememberedStory)
+	if got := w.Herkunft(s); got != "So erinnert es Anna Neumann, 2026." {
+		t.Errorf("herkunft = %q", got)
+	}
+	s.Grundlage = "ueberliefert"
+	if got := w.Herkunft(s); got != "So erzählt man es in der Familie." {
+		t.Errorf("herkunft = %q", got)
+	}
+	s.Herkunft = "Den Garten beschrieb Anna 2026."
+	if got := w.Herkunft(s); got != s.Herkunft {
+		t.Errorf("a written herkunft wins: %q", got)
+	}
+	g, _ := ParseStory("die-toepferei.md", goodStory)
+	if got := w.Herkunft(g); got != "" {
+		t.Errorf("a documented story has no note: %q", got)
+	}
+}
+
+func TestCheckStaleness(t *testing.T) {
+	w := storyWorld(t)
+	changed := strings.Replace(storyGed, "1 OCCU Töpfer\n2 DATE BET 1985 AND 1987", "1 OCCU Töpfermeister\n2 DATE BET 1985 AND 1987", 1)
+	w2, err := NewStoryWorld(StoryInputs{GED: changed, Chains: storyChains, Zeitbilder: storyZeitbilder, Prompt: storyPrompt, Epochen: testEpochen,
+		Places: storyPlaces, Urkunden: w.urkunden, Old: w.old})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, fs := checkOne(t, w2, goodStory)
+	if got := findingTexts(fs, kindStale); !strings.Contains(got, "@I2@ changed since alt (OCCU)") {
+		t.Errorf("stale findings:\n%s", got)
+	}
+	if !s.Stale || len(findingTexts(fs, kindError)) > 0 {
+		t.Errorf("stale %v, errors %s", s.Stale, findingTexts(fs, kindError))
+	}
+	// the researcher's own memory: clear it up, never keep it as a legend
+	own := strings.NewReplacer(`erinnert_von: ["@S2@"]`, `erinnert_von: ["@S3@"]`,
+		`{id: "@I1@", rolle: haupt}`, `{id: "@I2@", rolle: haupt}`, "1990", "1960").Replace(rememberedStory)
+	own = strings.Replace(own, "Im Garten wuchsen Bohnen.", "Im Garten, erzählt sie, wuchsen Bohnen.", 1)
+	_, fs = checkOne(t, w2, own)
+	if got := findingTexts(fs, kindStale); !strings.Contains(got, "the researcher's own memory (@S3@): once it is settled, delete it or rewrite it as belegt, not as a legend") {
+		t.Errorf("stale findings:\n%s", got)
+	}
+	// a research task is no fact the story tells: adding one keeps the story current
+	task := strings.Replace(storyGed, "1 OCCU Töpfer\n2 DATE BET 1985 AND 1987", "1 _TODO Lebenslauf aufschreiben\n2 _CAT ask\n1 OCCU Töpfer\n2 DATE BET 1985 AND 1987", 1)
+	w4, err := NewStoryWorld(StoryInputs{GED: task, Chains: storyChains, Zeitbilder: storyZeitbilder, Prompt: storyPrompt, Epochen: testEpochen,
+		Places: storyPlaces, Urkunden: w.urkunden, Old: w.old})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s, fs := checkOne(t, w4, goodStory); s.Stale || findingTexts(fs, kindStale) != "" {
+		t.Errorf("a new _TODO made the story stale:\n%s", findingTexts(fs, kindStale))
+	}
+	// a commit git does not know is an error, not a silent pass
+	w3, _ := NewStoryWorld(StoryInputs{GED: storyGed, Chains: storyChains, Zeitbilder: storyZeitbilder, Prompt: storyPrompt, Epochen: testEpochen,
+		Places: storyPlaces, Urkunden: w.urkunden, Old: func(string, string) (string, error) { return "", os.ErrNotExist }})
+	_, fs = checkOne(t, w3, goodStory)
+	if got := findingTexts(fs, kindError); !strings.Contains(got, "stand.ged alt") {
+		t.Errorf("errors:\n%s", got)
+	}
+}
+
+func TestWriteStoriesForWebtrees(t *testing.T) {
+	w := storyWorld(t)
+	dir := t.TempDir()
+	src := filepath.Join(dir, "geschichten")
+	if err := os.MkdirAll(src, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(src, "die-toepferei.md"), []byte(goodStory), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	stories, fs, err := LoadStories(src, w)
+	if err != nil || len(fs) > 0 || len(stories) != 1 {
+		t.Fatalf("load: %v %v %d", err, fs, len(stories))
+	}
+	out := filepath.Join(dir, "build")
+	if err := w.WriteStories(stories, nil, out); err != nil {
+		t.Fatal(err)
+	}
+	var entries []map[string]any
+	if err := json.Unmarshal([]byte(readFile(t, filepath.Join(out, "geschichten.json"))), &entries); err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 {
+		t.Fatalf("entries = %v", entries)
+	}
+	e := entries[0]
+	want := map[string]string{
+		"schluessel": "die-toepferei", "art": "muster", "grundlage": "belegt", "herkunft": "", "status": "fertig",
+		"stand": "alt", "text": "texte/die-toepferei.html", "kurz": "Karl Neumann wird Töpfer wie sein Vater Otto.",
+	}
+	for k, v := range want {
+		if e[k] != v {
+			t.Errorf("%s = %v, want %q", k, e[k], v)
+		}
+	}
+	js := func(v any) string {
+		var b strings.Builder
+		enc := json.NewEncoder(&b)
+		enc.SetEscapeHTML(false)
+		_ = enc.Encode(v)
+		return strings.TrimSpace(b.String())
+	}
+	checks := map[string]string{
+		"personen": `[{"id":"I2","rolle":"haupt"},{"id":"I4","rolle":"haupt"},{"id":"I3","rolle":"neben"}]`,
+		"kanten":   `["I4>I2","I2=I3"]`,
+		"familien": `["F2","F1"]`,
+		"orte":     `[{"jahr":1985,"land":"Deutschland","lat":51.4,"lon":11.4,"name":"Lindenau","ort":"lindenau","region":"Sachsen","text":"Karl übernimmt die Töpferei."}]`,
+		"zeit":     `{"bis":"1987","bis_jahr":1987,"von":"1921","von_jahr":1921}`,
+		"belege":   `["K1","S1"]`,
+		"bild":     `{"datei":"bilder/toepferei-1985.jpg","text":"Die Töpferei 1985."}`,
+		"gewicht":  `2`,
+	}
+	for k, v := range checks {
+		if got := js(e[k]); got != v {
+			t.Errorf("%s = %s, want %s", k, got, v)
+		}
+	}
+	if n, _ := e["woerter"].(float64); n < 40 || n > 50 {
+		t.Errorf("woerter = %v", e["woerter"])
+	}
+	html := readFile(t, filepath.Join(out, "texte", "die-toepferei.html"))
+	for _, want := range []string{"<p>Otto Neumann heiratete 1921.", "„du sollst Töpfer werden“",
+		`<figure><img src="bilder/toepferei-1985.jpg" alt="Die Töpferei 1985."><figcaption>Die Töpferei 1985.</figcaption></figure>`} {
+		if !strings.Contains(html, want) {
+			t.Errorf("html lacks %q:\n%s", want, html)
+		}
+	}
+	if readFile(t, filepath.Join(out, "bilder", "toepferei-1985.jpg")) != "bild" {
+		t.Error("picture not copied")
+	}
+}
+
+func TestStoryNotesForTheImport(t *testing.T) {
+	w := storyWorld(t)
+	s, _ := ParseStory("die-toepferei.md", goodStory)
+	n := w.StoryNote(s)
+	if !strings.HasPrefix(n.ID, "NG") || len(n.ID) > 20 || n.Refn != "G:die-toepferei" || n.Type != "Geschichte" {
+		t.Errorf("note = %+v", n)
+	}
+	if strings.Join(n.People, " ") != "I2 I4 I3" || strings.Join(n.Families, " ") != "F2 F1" {
+		t.Errorf("people = %v, families = %v", n.People, n.Families)
+	}
+	if !strings.HasPrefix(n.Text, "# Die Töpferei\n\n*Ein Töpfer und sein Vater*\n\n") || strings.Contains(n.Text, "](bilder/") ||
+		!strings.Contains(n.Text, "*Bild: Die Töpferei 1985.*") {
+		t.Errorf("text = %q", n.Text)
+	}
+	other, _ := ParseStory("annas-garten.md", rememberedStory)
+	if w.StoryNote(other).ID == n.ID {
+		t.Error("two stories, one id")
+	}
+	if !strings.Contains(w.StoryNote(other).Text, "*So erinnert es Anna Neumann, 2026.*") {
+		t.Errorf("text = %q", w.StoryNote(other).Text)
+	}
+}
+
+// webtrees finds a story on a place page by the first part of the PLAC, so a
+// place's name is the one the tree writes, not the description of orte.geojson.
+func TestPlaceNameIsThePlaceOfTheTree(t *testing.T) {
+	w := storyWorld(t)
+	for id, want := range map[string]string{
+		"lindenau":        "Lindenau", // a PLAC matches the place
+		"lindenau_kirche": "Lindenau", // no PLAC of its own: the tree's place its name contains
+		"bahnhof":         "Bahnhof Brückstadt",
+	} {
+		if got := w.placeName(id); got != want {
+			t.Errorf("placeName(%s) = %q, want %q", id, got, want)
+		}
+	}
+}
+
+// Pictures make a story lively, up to five (GESCHICHTEN-PROMPT.md, Format).
+func TestCheckWarnsAboutTooManyPictures(t *testing.T) {
+	w := storyWorld(t)
+	for i := 1; i <= 6; i++ {
+		name := filepath.Join(w.urkunden, "fotos", "bild-"+string(rune('0'+i))+".jpg")
+		if err := os.WriteFile(name, []byte("bild"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pictures := func(n int) string {
+		var head, body strings.Builder
+		for i := 1; i <= n; i++ {
+			d := "bild-" + string(rune('0'+i)) + ".jpg"
+			head.WriteString("  - {datei: fotos/" + d + ", text: \"Bild.\"}\n")
+			body.WriteString("![Bild.](bilder/" + d + ")\n\n")
+		}
+		return strings.Replace(strings.Replace(goodStory, "bilder:\n", "bilder:\n"+head.String(), 1),
+			"1985 heiratete Karl", body.String()+"1985 heiratete Karl", 1)
+	}
+	_, fs := checkOne(t, w, pictures(4))
+	if got := findingTexts(fs, kindWarning) + findingTexts(fs, kindError); got != "" {
+		t.Errorf("five pictures are fine:\n%s", got)
+	}
+	_, fs = checkOne(t, w, pictures(5))
+	if got := findingTexts(fs, kindWarning); !strings.Contains(got, "6 pictures: at most five") {
+		t.Errorf("warnings:\n%s", got)
+	}
+}
+
+// storySrc writes a small story for the invented family of this file.
+func storySrc(key, art string, gewicht int, von, personen, extra, body string) string {
+	return "---\nschluessel: " + key + "\ntitel: Titel " + key + "\nuntertitel: Untertitel " + key + "\nart: " + art +
+		"\nwarum: [MENSCH]\ngrundlage: belegt\npersonen:\n" + personen + extra +
+		"zeit: {von: " + von + "}\ngewicht: " + string(rune('0'+gewicht)) + "\nkurz: Kurz " + key +
+		".\nstand: {ged: alt, geprueft: 2026-12-22}\nstatus: entwurf\n---\n\n" + body + "\n"
+}
+
+// bedingung chose the books a story went into; without books it is no field.
+func TestBedingungIsNoFieldAnyMore(t *testing.T) {
+	src := storySrc("zwei-linien", "muster", 2, "1940", "  - {id: \"@I2@\", rolle: haupt}\n", "bedingung: alle-haupt\n", "Zwei Linien.")
+	_, fs := ParseStory("zwei-linien.md", src)
+	if !strings.Contains(fmt.Sprint(fs), "unknown field bedingung") {
+		t.Errorf("bedingung must be refused: %v", fs)
+	}
+}
+
+// a time picture: the world around the family, the family only named
+const zeitStory = `---
+schluessel: toepfereien-im-kaiserreich
+titel: Töpfereien im Kaiserreich
+untertitel: Warum die kleinen Töpfereien aufgaben
+art: zeit
+warum: [WELT]
+grundlage: belegt
+personen:
+  - {id: "@I2@", rolle: genannt}
+zeit: {von: 1871, bis: 1918}
+epochen: [Kaiserreich]
+quellen:
+  - {titel: "Töpferscheibe", url: "https://de.wikipedia.org/wiki/Töpferscheibe"}
+  - titel: Töpfersterben
+    url: https://de.wikipedia.org/wiki/Töpfersterben
+gewicht: 2
+kurz: Wie Fabriken die Dorftöpfereien verdrängten.
+stand: {ged: alt, geprueft: 2026-12-22}
+status: fertig
+---
+
+Um 1880 brannten Fabriken in den Städten billiger als jede Dorftöpferei. Lange danach, um 1960,
+kam Karl Neumann zur Welt, dessen Familie noch immer Töpfer war.
+`
+
+func TestParseStoryReadsQuellen(t *testing.T) {
+	s, fs := ParseStory("toepfereien-im-kaiserreich.md", zeitStory)
+	if len(fs) > 0 {
+		t.Fatalf("findings: %v", fs)
+	}
+	if len(s.Quellen) != 2 || s.Quellen[0].Titel != "Töpferscheibe" || s.Quellen[1].URL != "https://de.wikipedia.org/wiki/Töpfersterben" {
+		t.Errorf("quellen = %+v", s.Quellen)
+	}
+	for name, q := range map[string]string{
+		"no url":    `  - {titel: "Töpferscheibe"}`,
+		"bad url":   `  - {titel: "Töpferscheibe", url: "de.wikipedia.org"}`,
+		"no titel":  `  - {url: "https://de.wikipedia.org/wiki/Töpferscheibe"}`,
+		"other key": `  - {titel: "Töpferscheibe", url: "https://x.de", seite: 4}`,
+	} {
+		src := strings.Replace(zeitStory, `  - {titel: "Töpferscheibe", url: "https://de.wikipedia.org/wiki/Töpferscheibe"}`, q, 1)
+		if _, fs := ParseStory("toepfereien-im-kaiserreich.md", src); len(fs) == 0 {
+			t.Errorf("%s: no finding", name)
+		}
+	}
+}
+
+func checkZeit(t *testing.T, src string) []Finding {
+	t.Helper()
+	w := storyWorld(t)
+	s, fs := ParseStory("toepfereien-im-kaiserreich.md", src)
+	if s == nil {
+		t.Fatalf("parse: %v", fs)
+	}
+	return append(fs, w.Check(s)...)
+}
+
+func TestZeitbildIsFine(t *testing.T) {
+	if fs := checkZeit(t, zeitStory); len(fs) > 0 {
+		t.Errorf("a good time picture: %v", fs)
+	}
+}
+
+func TestZeitbildNeedsEpochsAndSources(t *testing.T) {
+	src := strings.Replace(zeitStory, "epochen: [Kaiserreich]\n", "", 1)
+	if got := findingTexts(checkZeit(t, src), kindError); !strings.Contains(got, "art zeit needs epochen") {
+		t.Errorf("missing epochs not reported:\n%s", got)
+	}
+	src = strings.Replace(zeitStory, "quellen:\n  - {titel: \"Töpferscheibe\", url: \"https://de.wikipedia.org/wiki/Töpferscheibe\"}\n  - titel: Töpfersterben\n    url: https://de.wikipedia.org/wiki/Töpfersterben\n", "", 1)
+	if got := findingTexts(checkZeit(t, src), kindError); !strings.Contains(got, "art zeit needs quellen") {
+		t.Errorf("missing sources not reported:\n%s", got)
+	}
+}
+
+func TestZeitbildNamesTheFamilyOnly(t *testing.T) {
+	src := strings.Replace(zeitStory, `rolle: genannt}`, `rolle: haupt}`, 1)
+	if got := findingTexts(checkZeit(t, src), kindError); !strings.Contains(got, "art zeit: @I2@ only with rolle genannt") {
+		t.Errorf("a main person in a time picture not reported:\n%s", got)
+	}
+	src = strings.Replace(zeitStory, "zeit: {von: 1871", "kanten: [\"@I4@>@I2@\"]\nzeit: {von: 1871", 1)
+	if got := findingTexts(checkZeit(t, src), kindError); !strings.Contains(got, "art zeit: no kanten") {
+		t.Errorf("edges in a time picture not reported:\n%s", got)
+	}
+}
+
+func TestZeitbildYearsHangOnTheEpoch(t *testing.T) {
+	src := strings.Replace(zeitStory, "Um 1880 brannten", "Um 1880 und noch 1931 brannten", 1)
+	got := findingTexts(checkZeit(t, src), kindError)
+	if strings.Contains(got, "year 1880") {
+		t.Errorf("1880 lies in the Kaiserreich:\n%s", got)
+	}
+	if !strings.Contains(got, "year 1931") {
+		t.Errorf("1931 lies outside every epoch, the time span and the family's dates:\n%s", got)
+	}
+}
+
+func TestZeitbildLength(t *testing.T) {
+	src := strings.Replace(zeitStory, "kam Karl Neumann", strings.Repeat("Wort ", 480)+"kam Karl Neumann", 1)
+	if got := findingTexts(checkZeit(t, src), kindWarning); !strings.Contains(got, "for zeit at most 500") {
+		t.Errorf("a long time picture is not reported:\n%s", got)
+	}
+}
+
+func TestOtherStoriesStillNeedAMainPerson(t *testing.T) {
+	src := strings.Replace(strings.Replace(zeitStory, "art: zeit", "art: szene", 1), "schluessel: toepfereien-im-kaiserreich", "schluessel: toepfereien-im-kaiserreich", 1)
+	if got := findingTexts(checkZeit(t, src), kindError); !strings.Contains(got, "none with rolle haupt") {
+		t.Errorf("a scene without a main person:\n%s", got)
+	}
+}
+
+func TestStoryEntryCarriesQuellen(t *testing.T) {
+	w := storyWorld(t)
+	s, fs := ParseStory("toepfereien-im-kaiserreich.md", zeitStory)
+	if s == nil {
+		t.Fatal(fs)
+	}
+	e := w.entry(s, nil)
+	if len(e.Quellen) != 2 || e.Quellen[0].Titel != "Töpferscheibe" || e.Quellen[0].URL != "https://de.wikipedia.org/wiki/Töpferscheibe" {
+		t.Errorf("entry quellen = %+v", e.Quellen)
+	}
+	g, _ := ParseStory("die-toepferei.md", goodStory)
+	if e := w.entry(g, nil); e.Quellen == nil {
+		t.Error("quellen is an empty list, not null, for stories without")
+	}
+	b, _ := json.Marshal(e)
+	if !strings.Contains(string(b), `"quellen":[{"titel":"Töpferscheibe","url":"https://de.wikipedia.org/wiki/Töpferscheibe"}`) {
+		t.Errorf("json: %s", b)
+	}
+}

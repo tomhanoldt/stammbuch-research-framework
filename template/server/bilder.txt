@@ -1,0 +1,10 @@
+# Notes per photo for `make bilder` (server/bilder.sh). One line each: <path under scratchpad/urkunden> <notes ...>
+#   aus            do not process (give the reason as a comment behind it)
+#   ersetzen       process and replace a photo that is already committed anyway (only if it becomes clearly better)
+#   drehen=90      rotate clockwise before anything else (90, 180, 270)
+#   art=text|bild|farbe   instead of the detected kind
+#   rand=kein      do not crop and do not straighten
+
+# Example (a line without the # in front):
+# von-oma/geburtsurkunde-1931.jpeg ersetzen drehen=90   # taken sideways
+# buch-chronik/s012-fotoseite.jpeg aus                 # already a tight crop

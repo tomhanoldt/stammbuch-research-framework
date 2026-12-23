@@ -1,0 +1,154 @@
+0 HEAD
+1 SOUR stammbuch-research-framework
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 LANG German
+0 @I1@ INDI
+1 NAME Johann /Muster/
+1 SEX M
+1 BIRT
+2 DATE 12 MAY 1857
+2 PLAC Lindenau, Brückstadt, Sachsen-Anhalt, Deutschland
+3 MAP
+4 LATI N51.4000
+4 LONG E11.4000
+2 SOUR @S2@
+3 PAGE Taufen 1857, Nr. 9
+3 QUAY 3
+1 OCCU Schmiedemeister
+2 SOUR @S1@
+3 PAGE S. 41
+3 QUAY 3
+1 EVEN
+2 TYPE Brand der Schmiede
+2 DATE 2 AUG 1893
+2 PLAC Lindenau, Brückstadt, Sachsen-Anhalt, Deutschland
+3 MAP
+4 LATI N51.4000
+4 LONG E11.4000
+2 NOTE In der Nacht brannte die Schmiede bis auf die Grundmauern nieder; das Wohnhaus blieb verschont.
+2 SOUR @S1@
+3 PAGE S. 41
+3 QUAY 3
+1 EVEN
+2 TYPE Neubau der Schmiede
+2 DATE 1894
+2 PLAC Lindenau, Brückstadt, Sachsen-Anhalt, Deutschland
+3 MAP
+4 LATI N51.4000
+4 LONG E11.4000
+2 NOTE Türsturz aus Sandstein mit den Buchstaben J M und der Zahl 1894.
+2 SOUR @S1@
+3 PAGE S. 43
+3 QUAY 3
+1 DEAT Y
+2 SOUR @S4@
+3 QUAY 1
+1 FAMC @F2@
+2 STAT PROVEN
+1 FAMS @F1@
+1 SOUR @S2@
+2 QUAY 3
+0 @I2@ INDI
+1 NAME Anna /Brandt/
+1 NAME Anna /Muster/
+2 TYPE married
+1 SEX F
+1 DEAT Y
+2 SOUR @S4@
+3 QUAY 1
+1 FAMS @F1@
+1 SOUR @S2@
+2 PAGE Trauungen 1885, Nr. 4
+2 QUAY 3
+0 @I3@ INDI
+1 NAME Karl /Muster/
+1 SEX M
+1 BIRT
+2 DATE 3 APR 1887
+2 PLAC Lindenau, Brückstadt, Sachsen-Anhalt, Deutschland
+3 MAP
+4 LATI N51.4000
+4 LONG E11.4000
+2 SOUR @S2@
+3 PAGE Taufen 1887, Nr. 11
+3 QUAY 3
+1 DEAT Y
+2 SOUR @S4@
+3 QUAY 1
+1 FAMC @F1@
+2 STAT PROVEN
+1 SOUR @S2@
+2 QUAY 3
+0 @I4@ INDI
+1 NAME Marie /Muster/
+1 SEX F
+1 BIRT
+2 DATE 8 NOV 1890
+2 PLAC Lindenau, Brückstadt, Sachsen-Anhalt, Deutschland
+3 MAP
+4 LATI N51.4000
+4 LONG E11.4000
+2 SOUR @S2@
+3 PAGE Taufen 1890, Nr. 23
+3 QUAY 3
+1 DEAT Y
+2 SOUR @S4@
+3 QUAY 1
+1 FAMC @F1@
+2 STAT PROVEN
+1 SOUR @S2@
+2 QUAY 3
+0 @I5@ INDI
+1 NAME Georg /Muster/
+1 SEX M
+1 OCCU Schmiedemeister
+2 SOUR @S2@
+3 PAGE Taufen 1857, Nr. 9
+3 QUAY 3
+1 DEAT
+2 DATE 14 FEB 1888
+2 PLAC Lindenau, Brückstadt, Sachsen-Anhalt, Deutschland
+3 MAP
+4 LATI N51.4000
+4 LONG E11.4000
+2 SOUR @S2@
+3 PAGE Begräbnisse 1888, Nr. 3
+3 QUAY 3
+1 FAMS @F2@
+1 SOUR @S2@
+2 QUAY 3
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I3@
+1 CHIL @I4@
+1 MARR
+2 DATE 3 MAY 1885
+2 PLAC Lindenau, Brückstadt, Sachsen-Anhalt, Deutschland
+3 MAP
+4 LATI N51.4000
+4 LONG E11.4000
+2 SOUR @S2@
+3 PAGE Trauungen 1885, Nr. 4
+3 QUAY 3
+0 @F2@ FAM
+1 HUSB @I5@
+1 CHIL @I1@
+0 @S1@ SOUR
+1 TITL Schulchronik Lindenau 1870–1910
+1 PUBL Erfundene Quelle des Beispiels
+0 @S2@ SOUR
+1 TITL Kirchenbuch Lindenau: Taufen, Trauungen, Begräbnisse 1850–1900
+1 PUBL Erfundene Quelle des Beispiels
+0 @S3@ SOUR
+1 TITL Brandkasse des Kreises Brückstadt, Akte Lindenau 1893
+1 PUBL Erfundene Quelle des Beispiels
+0 @S4@ SOUR
+1 TITL Angaben von Erika Beispiel, mündlich, 2026
+1 AUTH Erika Beispiel
+1 REFN FAMILIENANGABE
+2 TYPE Quellenart
+0 TRLR

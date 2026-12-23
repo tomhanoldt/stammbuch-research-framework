@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{t "ahnen.title" "name" .Name}}</title>
+<style>
+/* The poster looks like the app: the tokens of its theme under their names, the light ones (it is paper), and its
+   system fonts; nothing is fetched. The sizes are steps of the app's scale (12, 13, 14, 20 px) at a third of a
+   millimetre for a pixel, for a sheet that hangs on a wall; the title is the sheet's own. */
+:root {
+  --fb-surface: #ffffff;
+  --fb-text: #1c2330;
+  --fb-muted: #5c6675;
+  --fb-outline-strong: #cdd2da;
+  --fb-primary: #1f5e74;
+  --fb-neutral: #8a919c;
+  --fb-danger: #c62828;
+  --fb-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fb-title-size: 24mm;
+  --fb-text-xs: 4mm;
+  --fb-text-sm: 4.33mm;
+  --fb-text-md: 4.67mm;
+  --fb-text-xl: 6.67mm;
+}
+@page { size: {{printf "%.0f" .Ped.W}}mm {{printf "%.0f" .Ped.H}}mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--fb-surface); color: var(--fb-text); font-family: var(--fb-font);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sheet { position: relative; width: {{printf "%.0f" .Ped.W}}mm; height: {{printf "%.0f" .Ped.H}}mm; overflow: hidden; }
+.sheet > svg { position: absolute; left: 0; top: 0; display: block; }
+/* Title and legend share the top of the sheet. A tree of few generations makes a sheet too narrow for the two
+   side by side: there both shrink by what is missing (the legend takes 270 mm, a letter of the title up to
+   13.5 mm, the rest is margin). */
+.title, .legend { scale: min(1, calc({{printf "%.0f" .Ped.W}} / (342 + 13.5 * {{len (t "ahnen.title" "name" .Name)}}))); }
+.title { position: absolute; left: 16mm; top: 14mm; transform-origin: left top; }
+.title .eyebrow { font-size: var(--fb-text-md); font-weight: 600; color: var(--fb-muted); }
+.title h1 { font: 700 var(--fb-title-size)/1.1 var(--fb-font); margin: 2mm 0 5mm; letter-spacing: -.02em; }
+.title .rule { width: 60mm; height: 2mm; border-radius: 999px; background: var(--fb-primary); margin-bottom: 5mm; }
+.title p { margin: 0; font-size: var(--fb-text-xl); }
+.title p .stand { font-size: var(--fb-text-md); color: var(--fb-muted); margin-left: 6mm; font-variant-numeric: tabular-nums; }
+.legend { position: absolute; right: 16mm; top: 16mm; width: 270mm; transform-origin: right top; display: grid; grid-template-columns: 22mm 1fr 22mm 1fr; gap: 3mm 5mm;
+  align-items: center; font-size: var(--fb-text-sm); line-height: 1.3; }
+/* the signs of the tree, drawn as the tree draws them */
+.legend svg { display: block; fill: none; }
+.legend .person { fill: var(--fb-surface); stroke: var(--fb-outline-strong); stroke-width: .3; }
+.legend .known { stroke: var(--fb-neutral); stroke-width: .5; }
+.legend .unknown { fill: var(--fb-surface); stroke: var(--fb-outline-strong); stroke-width: .3; stroke-dasharray: .9 .9; }
+.legend .supposed { stroke: var(--fb-danger); stroke-width: .6; stroke-dasharray: 1.6 1.1; }
+.legend .note { grid-column: 1 / -1; color: var(--fb-muted); font-size: var(--fb-text-xs); margin-top: 1.5mm; }
+</style>
+</head>
+<body>
+<div class="sheet">
+{{template "pedigree" .Ped}}
+<header class="title">
+  <div class="eyebrow">{{t "ahnen.eyebrow"}}</div>
+  <h1>{{t "ahnen.title" "name" .Name}}</h1>
+  <div class="rule"></div>
+  <p>{{t "ahnen.poster.summary" "known" (n .Known) "generations" (n .Generations)}}{{if .Oldest}}{{t "ahnen.poster.oldest" "year" (n .Oldest)}}{{end}}<span class="stand">{{t "ahnen.stand" "date" .Stand}}</span></p>
+</header>
+<aside class="legend">
+  <svg viewBox="0 0 22 8" width="22mm" height="8mm"><rect class="person" x=".2" y=".2" width="21.6" height="7.6" rx="2.4"/></svg>
+  <div>{{t "ahnen.legend.person"}}</div>
+  <svg viewBox="0 0 22 8" width="22mm" height="8mm"><path class="known" d="M1 4 H21"/></svg>
+  <div>{{t "ahnen.legend.proven"}}</div>
+  <svg viewBox="0 0 22 8" width="22mm" height="8mm"><rect class="unknown" x=".2" y="1.5" width="21.6" height="5" rx="1"/></svg>
+  <div>{{t "ahnen.legend.unknown"}}</div>
+  <svg viewBox="0 0 22 8" width="22mm" height="8mm"><path class="supposed" d="M1 4 H21"/></svg>
+  <div>{{tm "ahnen.legend.supposed"}}</div>
+  <div class="note">{{t "ahnen.legend.note"}}</div>
+</aside>
+</div>
+</body>
+</html>

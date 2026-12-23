@@ -1,0 +1,13 @@
+# Exceptions checked by hand for `make bilder-klein` (server/bilder-klein.sh).
+# One line each: <path under scratchpad/urkunden, as ./…, or a shell pattern> <words>   # reason
+#   grau    PNG in greyscale, although the measurement finds colour: the colour comes only from controls
+#           of the viewer (slider, magnifier, plus) or from own labels, the document itself is grey
+#   farbig  PNG left in colour, although the measurement says sepia: the colour carries information
+#   voll    keep the size: cut-outs of film exposures and scans are cropped, never shrunk below the
+#           resolution they were cut at, or the handwriting becomes unreadable. A PNG is still made 8 bit
+#           and compressed (lossless); a JPEG or PDF stays as it is. Enter it before the first run: what
+#           was shrunk once cannot be enlarged again.
+
+# Examples (a line without the # in front):
+# ./archion/bilder/lindenau-taufen-1850-1870-bild104.png grau   # microfilm grey; colour only from controls of the viewer
+# ./familysearch/*-ausschnitt.png voll                          # cut-outs of film exposures: keep their resolution

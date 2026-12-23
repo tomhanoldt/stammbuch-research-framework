@@ -1,0 +1,27 @@
+# Facsimiles
+
+Every picture of a record the research rests on, one folder per source:
+
+| Folder | What |
+|---|---|
+| `archion/bilder/`, `ancestry/`, `familysearch/`, `myheritage/`, `arolsen/`, … | screenshots and downloads from a portal |
+| `zeitungen/<title-or-region>/` | newspaper pages (the page that was used; whole issues stay in `lokal/`) |
+| `adressbuecher/`, `verlustlisten/`, `volkszaehlung/`, … | by kind of record |
+| `von-<who>/` | what a relative brings: photos of certificates, letters, albums |
+| `buch-<short-title>/` | pages of a printed book, photographed |
+| `uploads/` | what the family uploads in the app (mirrored by `make media`; never rename) |
+
+**File names say what the picture shows**, so that a search over names finds it: place, kind and years of the book,
+image or page, year and number of the entry, the people, what it is.
+`lindenau-taufen-1850-1870-bild104-1851-nr14-karl-muster.png`. If a later reading differs from the name, the
+picture decides: note the difference at the media object in the tree, do not trust the name.
+
+Rules:
+- A `1 FILE` line in the tree is the path of the file below this folder. `make media` copies exactly those files
+  into the import and stops when one is missing.
+- Never delete a facsimile. Replace one only with a better picture of the same entry (sharper, complete, with the
+  page head), then change every reference (tree, reports, chains).
+- Phone photos: crop and straighten with `cd server && make bilder` before the commit (look at every before/after
+  pair). Shrink screenshots with `make bilder-klein`; a cut-out of a film exposure is cropped, not shrunk: mark
+  it `voll` in `server/bilder-klein.txt` before the run.
+- A downloaded file is not trusted: a file ending in `.jpg` can be an error page. Check with `file`.

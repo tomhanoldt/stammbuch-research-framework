@@ -1,0 +1,15 @@
+package main
+
+import "testing"
+
+func TestRenderMarkdown(t *testing.T) {
+	md := "Erste Zeile mit *kursiv* und **fett**,\nzweite Zeile <b>.\n\n## Ein Abschnitt\n\n> „Zitat“\n> weiter\n\n![Bild & Text.](bilder/a.jpg)\n\n#Kein Titel\n"
+	want := "<p>Erste Zeile mit <em>kursiv</em> und <strong>fett</strong>,\nzweite Zeile &lt;b&gt;.</p>\n" +
+		"<h2>Ein Abschnitt</h2>\n" +
+		"<blockquote><p>„Zitat“\nweiter</p></blockquote>\n" +
+		`<figure><img src="bilder/a.jpg" alt="Bild &amp; Text."><figcaption>Bild &amp; Text.</figcaption></figure>` + "\n" +
+		"<p>#Kein Titel</p>\n"
+	if got := renderMarkdown(md); got != want {
+		t.Errorf("got\n%s\nwant\n%s", got, want)
+	}
+}

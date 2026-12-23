@@ -1,0 +1,69 @@
+[
+  {
+    "schluessel": "bahnhof",
+    "kurzname": "Brückstadt",
+    "name": "Bahnhof Brückstadt",
+    "name_heute": "Brückstadt, Bahnhof",
+    "status": "NEBENWEG",
+    "lat": 52,
+    "lon": 12,
+    "koordinaten_quelle": "orte.geojson",
+    "personen": [
+      "@I4@"
+    ],
+    "jahre": [],
+    "ereignisse": [],
+    "aus_orte_geojson": [
+      "Hier fuhren die Züge"
+    ],
+    "text": "Hier fuhren die Züge"
+  },
+  {
+    "schluessel": "brueckstadt",
+    "kurzname": "Brückstadt",
+    "name": "Brückstadt, Musterkreis, Deutschland",
+    "lat": 0,
+    "lon": 0,
+    "koordinaten_quelle": "",
+    "personen": [
+      "@I4@"
+    ],
+    "jahre": [
+      "1940"
+    ],
+    "ereignisse": [
+      "Tod Otto Neumann (@I4@) vor 1940"
+    ],
+    "text": "Tod Otto Neumann (@I4@) vor 1940"
+  },
+  {
+    "schluessel": "lindenau",
+    "kurzname": "Lindenau",
+    "name": "Lindenau (Musterkreis)",
+    "name_heute": "Lindenau, Musterkreis",
+    "gebiet": "Mitte",
+    "status": "BELEG",
+    "lat": 51.4,
+    "lon": 11.4,
+    "koordinaten_quelle": "orte.geojson",
+    "personen": [
+      "@I1@",
+      "@I2@",
+      "@I3@"
+    ],
+    "jahre": [
+      "1960",
+      "1985",
+      "1990"
+    ],
+    "ereignisse": [
+      "Geburt Anna Neumann (@I1@) 3. März 1990",
+      "Geburt Karl Neumann (@I2@) ca. 1960",
+      "Heirat Karl Neumann (@I2@) und Berta Kraus (@I3@) 12. Juni 1985"
+    ],
+    "aus_orte_geojson": [
+      "Karl Neumann * um 1960"
+    ],
+    "text": "Geburt Anna Neumann (@I1@) 3. März 1990; Geburt Karl Neumann (@I2@) ca. 1960; Heirat Karl Neumann (@I2@) und Berta Kraus (@I3@) 12. Juni 1985"
+  }
+]

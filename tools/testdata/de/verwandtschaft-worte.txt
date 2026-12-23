@@ -1,0 +1,320 @@
+blood 0/0: du selbst | du selbst | du selbst
+blood 0/1: Sohn | Tochter | Kind
+blood 0/2: Enkel | Enkelin | Enkelkind
+blood 0/3: Urenkel | Urenkelin | Urenkelkind
+blood 0/4: Ururenkel | Ururenkelin | Ururenkelkind
+blood 0/5: Urururenkel | Urururenkelin | Urururenkelkind
+blood 0/6: Ururururenkel | Ururururenkelin | Ururururenkelkind
+blood 0/7: Urururururenkel | Urururururenkelin | Urururururenkelkind
+blood 1/0: Vater | Mutter | Elternteil
+blood 1/1: Bruder | Schwester | Geschwister
+blood 1/2: Neffe | Nichte | Geschwisterkind
+blood 1/3: Großneffe | Großnichte | Großneffe oder nichte
+blood 1/4: Urgroßneffe | Urgroßnichte | Urgroßneffe oder nichte
+blood 1/5: Ururgroßneffe | Ururgroßnichte | Ururgroßneffe oder nichte
+blood 1/6: Urururgroßneffe | Urururgroßnichte | Urururgroßneffe oder nichte
+blood 1/7: Ururururgroßneffe | Ururururgroßnichte | Ururururgroßneffe oder nichte
+blood 2/0: Großvater | Großmutter | Großelternteil
+blood 2/1: Onkel | Tante | Onkel oder Tante
+blood 2/2: Cousin | Cousine | Cousin oder Cousine
+blood 2/3: Cousin, 1 Generation versetzt | Cousine, 1 Generation versetzt | Cousin oder Cousine, 1 Generation versetzt
+blood 2/4: Cousin, 2 Generationen versetzt | Cousine, 2 Generationen versetzt | Cousin oder Cousine, 2 Generationen versetzt
+blood 2/5: Cousin, 3 Generationen versetzt | Cousine, 3 Generationen versetzt | Cousin oder Cousine, 3 Generationen versetzt
+blood 2/6: Cousin, 4 Generationen versetzt | Cousine, 4 Generationen versetzt | Cousin oder Cousine, 4 Generationen versetzt
+blood 2/7: Cousin, 5 Generationen versetzt | Cousine, 5 Generationen versetzt | Cousin oder Cousine, 5 Generationen versetzt
+blood 3/0: Urgroßvater | Urgroßmutter | Urgroßelternteil
+blood 3/1: Großonkel | Großtante | Großonkel oder tante
+blood 3/2: Cousin, 1 Generation versetzt | Cousine, 1 Generation versetzt | Cousin oder Cousine, 1 Generation versetzt
+blood 3/3: Cousin zweiten Grades | Cousine zweiten Grades | Cousin oder Cousine zweiten Grades
+blood 3/4: Cousin zweiten Grades, 1 Generation versetzt | Cousine zweiten Grades, 1 Generation versetzt | Cousin oder Cousine zweiten Grades, 1 Generation versetzt
+blood 3/5: Cousin zweiten Grades, 2 Generationen versetzt | Cousine zweiten Grades, 2 Generationen versetzt | Cousin oder Cousine zweiten Grades, 2 Generationen versetzt
+blood 3/6: Cousin zweiten Grades, 3 Generationen versetzt | Cousine zweiten Grades, 3 Generationen versetzt | Cousin oder Cousine zweiten Grades, 3 Generationen versetzt
+blood 3/7: Cousin zweiten Grades, 4 Generationen versetzt | Cousine zweiten Grades, 4 Generationen versetzt | Cousin oder Cousine zweiten Grades, 4 Generationen versetzt
+blood 4/0: Ururgroßvater | Ururgroßmutter | Ururgroßelternteil
+blood 4/1: Urgroßonkel | Urgroßtante | Urgroßonkel oder tante
+blood 4/2: Cousin, 2 Generationen versetzt | Cousine, 2 Generationen versetzt | Cousin oder Cousine, 2 Generationen versetzt
+blood 4/3: Cousin zweiten Grades, 1 Generation versetzt | Cousine zweiten Grades, 1 Generation versetzt | Cousin oder Cousine zweiten Grades, 1 Generation versetzt
+blood 4/4: Cousin dritten Grades | Cousine dritten Grades | Cousin oder Cousine dritten Grades
+blood 4/5: Cousin dritten Grades, 1 Generation versetzt | Cousine dritten Grades, 1 Generation versetzt | Cousin oder Cousine dritten Grades, 1 Generation versetzt
+blood 4/6: Cousin dritten Grades, 2 Generationen versetzt | Cousine dritten Grades, 2 Generationen versetzt | Cousin oder Cousine dritten Grades, 2 Generationen versetzt
+blood 4/7: Cousin dritten Grades, 3 Generationen versetzt | Cousine dritten Grades, 3 Generationen versetzt | Cousin oder Cousine dritten Grades, 3 Generationen versetzt
+blood 5/0: Urururgroßvater | Urururgroßmutter | Urururgroßelternteil
+blood 5/1: Ururgroßonkel | Ururgroßtante | Ururgroßonkel oder tante
+blood 5/2: Cousin, 3 Generationen versetzt | Cousine, 3 Generationen versetzt | Cousin oder Cousine, 3 Generationen versetzt
+blood 5/3: Cousin zweiten Grades, 2 Generationen versetzt | Cousine zweiten Grades, 2 Generationen versetzt | Cousin oder Cousine zweiten Grades, 2 Generationen versetzt
+blood 5/4: Cousin dritten Grades, 1 Generation versetzt | Cousine dritten Grades, 1 Generation versetzt | Cousin oder Cousine dritten Grades, 1 Generation versetzt
+blood 5/5: Cousin vierten Grades | Cousine vierten Grades | Cousin oder Cousine vierten Grades
+blood 5/6: Cousin vierten Grades, 1 Generation versetzt | Cousine vierten Grades, 1 Generation versetzt | Cousin oder Cousine vierten Grades, 1 Generation versetzt
+blood 5/7: Cousin vierten Grades, 2 Generationen versetzt | Cousine vierten Grades, 2 Generationen versetzt | Cousin oder Cousine vierten Grades, 2 Generationen versetzt
+blood 6/0: Ururururgroßvater | Ururururgroßmutter | Ururururgroßelternteil
+blood 6/1: Urururgroßonkel | Urururgroßtante | Urururgroßonkel oder tante
+blood 6/2: Cousin, 4 Generationen versetzt | Cousine, 4 Generationen versetzt | Cousin oder Cousine, 4 Generationen versetzt
+blood 6/3: Cousin zweiten Grades, 3 Generationen versetzt | Cousine zweiten Grades, 3 Generationen versetzt | Cousin oder Cousine zweiten Grades, 3 Generationen versetzt
+blood 6/4: Cousin dritten Grades, 2 Generationen versetzt | Cousine dritten Grades, 2 Generationen versetzt | Cousin oder Cousine dritten Grades, 2 Generationen versetzt
+blood 6/5: Cousin vierten Grades, 1 Generation versetzt | Cousine vierten Grades, 1 Generation versetzt | Cousin oder Cousine vierten Grades, 1 Generation versetzt
+blood 6/6: Cousin 5. Grades | Cousine 5. Grades | Cousin oder Cousine 5. Grades
+blood 6/7: Cousin 5. Grades, 1 Generation versetzt | Cousine 5. Grades, 1 Generation versetzt | Cousin oder Cousine 5. Grades, 1 Generation versetzt
+blood 7/0: Urururururgroßvater | Urururururgroßmutter | Urururururgroßelternteil
+blood 7/1: Ururururgroßonkel | Ururururgroßtante | Ururururgroßonkel oder tante
+blood 7/2: Cousin, 5 Generationen versetzt | Cousine, 5 Generationen versetzt | Cousin oder Cousine, 5 Generationen versetzt
+blood 7/3: Cousin zweiten Grades, 4 Generationen versetzt | Cousine zweiten Grades, 4 Generationen versetzt | Cousin oder Cousine zweiten Grades, 4 Generationen versetzt
+blood 7/4: Cousin dritten Grades, 3 Generationen versetzt | Cousine dritten Grades, 3 Generationen versetzt | Cousin oder Cousine dritten Grades, 3 Generationen versetzt
+blood 7/5: Cousin vierten Grades, 2 Generationen versetzt | Cousine vierten Grades, 2 Generationen versetzt | Cousin oder Cousine vierten Grades, 2 Generationen versetzt
+blood 7/6: Cousin 5. Grades, 1 Generation versetzt | Cousine 5. Grades, 1 Generation versetzt | Cousin oder Cousine 5. Grades, 1 Generation versetzt
+blood 7/7: Cousin 6. Grades | Cousine 6. Grades | Cousin oder Cousine 6. Grades
+inlaw 0/0: du selbst des Ehepartners | du selbst des Ehepartners | du selbst des Ehepartners
+inlaw 0/1: Stiefsohn | Stieftochter | Stiefkind
+inlaw 0/2: Stiefsohn | Stieftochter | Stiefkind
+inlaw 0/3: Stiefsohn | Stieftochter | Stiefkind
+inlaw 0/4: Stiefsohn | Stieftochter | Stiefkind
+inlaw 0/5: Stiefsohn | Stieftochter | Stiefkind
+inlaw 0/6: Stiefsohn | Stieftochter | Stiefkind
+inlaw 0/7: Stiefsohn | Stieftochter | Stiefkind
+inlaw 1/0: Schwiegervater | Schwiegermutter | Schwiegerelternteil
+inlaw 1/1: Schwager | Schwägerin | angeheiratetes Geschwister
+inlaw 1/2: Neffe des Ehepartners | Nichte des Ehepartners | Geschwisterkind des Ehepartners
+inlaw 1/3: Großneffe des Ehepartners | Großnichte des Ehepartners | Großneffe oder nichte des Ehepartners
+inlaw 1/4: Urgroßneffe des Ehepartners | Urgroßnichte des Ehepartners | Urgroßneffe oder nichte des Ehepartners
+inlaw 1/5: Ururgroßneffe des Ehepartners | Ururgroßnichte des Ehepartners | Ururgroßneffe oder nichte des Ehepartners
+inlaw 1/6: Urururgroßneffe des Ehepartners | Urururgroßnichte des Ehepartners | Urururgroßneffe oder nichte des Ehepartners
+inlaw 1/7: Ururururgroßneffe des Ehepartners | Ururururgroßnichte des Ehepartners | Ururururgroßneffe oder nichte des Ehepartners
+inlaw 2/0: Großvater des Ehepartners | Großmutter des Ehepartners | Großelternteil des Ehepartners
+inlaw 2/1: Onkel des Ehepartners | Tante des Ehepartners | Onkel oder Tante des Ehepartners
+inlaw 2/2: Cousin des Ehepartners | Cousine des Ehepartners | Cousin oder Cousine des Ehepartners
+inlaw 2/3: Cousin, 1 Generation versetzt des Ehepartners | Cousine, 1 Generation versetzt des Ehepartners | Cousin oder Cousine, 1 Generation versetzt des Ehepartners
+inlaw 2/4: Cousin, 2 Generationen versetzt des Ehepartners | Cousine, 2 Generationen versetzt des Ehepartners | Cousin oder Cousine, 2 Generationen versetzt des Ehepartners
+inlaw 2/5: Cousin, 3 Generationen versetzt des Ehepartners | Cousine, 3 Generationen versetzt des Ehepartners | Cousin oder Cousine, 3 Generationen versetzt des Ehepartners
+inlaw 2/6: Cousin, 4 Generationen versetzt des Ehepartners | Cousine, 4 Generationen versetzt des Ehepartners | Cousin oder Cousine, 4 Generationen versetzt des Ehepartners
+inlaw 2/7: Cousin, 5 Generationen versetzt des Ehepartners | Cousine, 5 Generationen versetzt des Ehepartners | Cousin oder Cousine, 5 Generationen versetzt des Ehepartners
+inlaw 3/0: Urgroßvater des Ehepartners | Urgroßmutter des Ehepartners | Urgroßelternteil des Ehepartners
+inlaw 3/1: Großonkel des Ehepartners | Großtante des Ehepartners | Großonkel oder tante des Ehepartners
+inlaw 3/2: Cousin, 1 Generation versetzt des Ehepartners | Cousine, 1 Generation versetzt des Ehepartners | Cousin oder Cousine, 1 Generation versetzt des Ehepartners
+inlaw 3/3: Cousin zweiten Grades des Ehepartners | Cousine zweiten Grades des Ehepartners | Cousin oder Cousine zweiten Grades des Ehepartners
+inlaw 3/4: Cousin zweiten Grades, 1 Generation versetzt des Ehepartners | Cousine zweiten Grades, 1 Generation versetzt des Ehepartners | Cousin oder Cousine zweiten Grades, 1 Generation versetzt des Ehepartners
+inlaw 3/5: Cousin zweiten Grades, 2 Generationen versetzt des Ehepartners | Cousine zweiten Grades, 2 Generationen versetzt des Ehepartners | Cousin oder Cousine zweiten Grades, 2 Generationen versetzt des Ehepartners
+inlaw 3/6: Cousin zweiten Grades, 3 Generationen versetzt des Ehepartners | Cousine zweiten Grades, 3 Generationen versetzt des Ehepartners | Cousin oder Cousine zweiten Grades, 3 Generationen versetzt des Ehepartners
+inlaw 3/7: Cousin zweiten Grades, 4 Generationen versetzt des Ehepartners | Cousine zweiten Grades, 4 Generationen versetzt des Ehepartners | Cousin oder Cousine zweiten Grades, 4 Generationen versetzt des Ehepartners
+inlaw 4/0: Ururgroßvater des Ehepartners | Ururgroßmutter des Ehepartners | Ururgroßelternteil des Ehepartners
+inlaw 4/1: Urgroßonkel des Ehepartners | Urgroßtante des Ehepartners | Urgroßonkel oder tante des Ehepartners
+inlaw 4/2: Cousin, 2 Generationen versetzt des Ehepartners | Cousine, 2 Generationen versetzt des Ehepartners | Cousin oder Cousine, 2 Generationen versetzt des Ehepartners
+inlaw 4/3: Cousin zweiten Grades, 1 Generation versetzt des Ehepartners | Cousine zweiten Grades, 1 Generation versetzt des Ehepartners | Cousin oder Cousine zweiten Grades, 1 Generation versetzt des Ehepartners
+inlaw 4/4: Cousin dritten Grades des Ehepartners | Cousine dritten Grades des Ehepartners | Cousin oder Cousine dritten Grades des Ehepartners
+inlaw 4/5: Cousin dritten Grades, 1 Generation versetzt des Ehepartners | Cousine dritten Grades, 1 Generation versetzt des Ehepartners | Cousin oder Cousine dritten Grades, 1 Generation versetzt des Ehepartners
+inlaw 4/6: Cousin dritten Grades, 2 Generationen versetzt des Ehepartners | Cousine dritten Grades, 2 Generationen versetzt des Ehepartners | Cousin oder Cousine dritten Grades, 2 Generationen versetzt des Ehepartners
+inlaw 4/7: Cousin dritten Grades, 3 Generationen versetzt des Ehepartners | Cousine dritten Grades, 3 Generationen versetzt des Ehepartners | Cousin oder Cousine dritten Grades, 3 Generationen versetzt des Ehepartners
+inlaw 5/0: Urururgroßvater des Ehepartners | Urururgroßmutter des Ehepartners | Urururgroßelternteil des Ehepartners
+inlaw 5/1: Ururgroßonkel des Ehepartners | Ururgroßtante des Ehepartners | Ururgroßonkel oder tante des Ehepartners
+inlaw 5/2: Cousin, 3 Generationen versetzt des Ehepartners | Cousine, 3 Generationen versetzt des Ehepartners | Cousin oder Cousine, 3 Generationen versetzt des Ehepartners
+inlaw 5/3: Cousin zweiten Grades, 2 Generationen versetzt des Ehepartners | Cousine zweiten Grades, 2 Generationen versetzt des Ehepartners | Cousin oder Cousine zweiten Grades, 2 Generationen versetzt des Ehepartners
+inlaw 5/4: Cousin dritten Grades, 1 Generation versetzt des Ehepartners | Cousine dritten Grades, 1 Generation versetzt des Ehepartners | Cousin oder Cousine dritten Grades, 1 Generation versetzt des Ehepartners
+inlaw 5/5: Cousin vierten Grades des Ehepartners | Cousine vierten Grades des Ehepartners | Cousin oder Cousine vierten Grades des Ehepartners
+inlaw 5/6: Cousin vierten Grades, 1 Generation versetzt des Ehepartners | Cousine vierten Grades, 1 Generation versetzt des Ehepartners | Cousin oder Cousine vierten Grades, 1 Generation versetzt des Ehepartners
+inlaw 5/7: Cousin vierten Grades, 2 Generationen versetzt des Ehepartners | Cousine vierten Grades, 2 Generationen versetzt des Ehepartners | Cousin oder Cousine vierten Grades, 2 Generationen versetzt des Ehepartners
+inlaw 6/0: Ururururgroßvater des Ehepartners | Ururururgroßmutter des Ehepartners | Ururururgroßelternteil des Ehepartners
+inlaw 6/1: Urururgroßonkel des Ehepartners | Urururgroßtante des Ehepartners | Urururgroßonkel oder tante des Ehepartners
+inlaw 6/2: Cousin, 4 Generationen versetzt des Ehepartners | Cousine, 4 Generationen versetzt des Ehepartners | Cousin oder Cousine, 4 Generationen versetzt des Ehepartners
+inlaw 6/3: Cousin zweiten Grades, 3 Generationen versetzt des Ehepartners | Cousine zweiten Grades, 3 Generationen versetzt des Ehepartners | Cousin oder Cousine zweiten Grades, 3 Generationen versetzt des Ehepartners
+inlaw 6/4: Cousin dritten Grades, 2 Generationen versetzt des Ehepartners | Cousine dritten Grades, 2 Generationen versetzt des Ehepartners | Cousin oder Cousine dritten Grades, 2 Generationen versetzt des Ehepartners
+inlaw 6/5: Cousin vierten Grades, 1 Generation versetzt des Ehepartners | Cousine vierten Grades, 1 Generation versetzt des Ehepartners | Cousin oder Cousine vierten Grades, 1 Generation versetzt des Ehepartners
+inlaw 6/6: Cousin 5. Grades des Ehepartners | Cousine 5. Grades des Ehepartners | Cousin oder Cousine 5. Grades des Ehepartners
+inlaw 6/7: Cousin 5. Grades, 1 Generation versetzt des Ehepartners | Cousine 5. Grades, 1 Generation versetzt des Ehepartners | Cousin oder Cousine 5. Grades, 1 Generation versetzt des Ehepartners
+inlaw 7/0: Urururururgroßvater des Ehepartners | Urururururgroßmutter des Ehepartners | Urururururgroßelternteil des Ehepartners
+inlaw 7/1: Ururururgroßonkel des Ehepartners | Ururururgroßtante des Ehepartners | Ururururgroßonkel oder tante des Ehepartners
+inlaw 7/2: Cousin, 5 Generationen versetzt des Ehepartners | Cousine, 5 Generationen versetzt des Ehepartners | Cousin oder Cousine, 5 Generationen versetzt des Ehepartners
+inlaw 7/3: Cousin zweiten Grades, 4 Generationen versetzt des Ehepartners | Cousine zweiten Grades, 4 Generationen versetzt des Ehepartners | Cousin oder Cousine zweiten Grades, 4 Generationen versetzt des Ehepartners
+inlaw 7/4: Cousin dritten Grades, 3 Generationen versetzt des Ehepartners | Cousine dritten Grades, 3 Generationen versetzt des Ehepartners | Cousin oder Cousine dritten Grades, 3 Generationen versetzt des Ehepartners
+inlaw 7/5: Cousin vierten Grades, 2 Generationen versetzt des Ehepartners | Cousine vierten Grades, 2 Generationen versetzt des Ehepartners | Cousin oder Cousine vierten Grades, 2 Generationen versetzt des Ehepartners
+inlaw 7/6: Cousin 5. Grades, 1 Generation versetzt des Ehepartners | Cousine 5. Grades, 1 Generation versetzt des Ehepartners | Cousin oder Cousine 5. Grades, 1 Generation versetzt des Ehepartners
+inlaw 7/7: Cousin 6. Grades des Ehepartners | Cousine 6. Grades des Ehepartners | Cousin oder Cousine 6. Grades des Ehepartners
+married-in 0/0: angeheiratet | angeheiratet | angeheiratet
+married-in 0/1: angeheiratet | angeheiratet | angeheiratet
+married-in 0/2: angeheiratet | angeheiratet | angeheiratet
+married-in 0/3: angeheiratet | angeheiratet | angeheiratet
+married-in 0/4: angeheiratet | angeheiratet | angeheiratet
+married-in 0/5: angeheiratet | angeheiratet | angeheiratet
+married-in 0/6: angeheiratet | angeheiratet | angeheiratet
+married-in 0/7: angeheiratet | angeheiratet | angeheiratet
+married-in 1/0: Stiefvater | Stiefmutter | Stiefelternteil
+married-in 1/1: Schwager | Schwägerin | angeheiratetes Geschwister
+married-in 1/2: angeheiratet | angeheiratet | angeheiratet
+married-in 1/3: angeheiratet | angeheiratet | angeheiratet
+married-in 1/4: angeheiratet | angeheiratet | angeheiratet
+married-in 1/5: angeheiratet | angeheiratet | angeheiratet
+married-in 1/6: angeheiratet | angeheiratet | angeheiratet
+married-in 1/7: angeheiratet | angeheiratet | angeheiratet
+married-in 2/0: angeheiratet | angeheiratet | angeheiratet
+married-in 2/1: angeheiratet | angeheiratet | angeheiratet
+married-in 2/2: angeheiratet | angeheiratet | angeheiratet
+married-in 2/3: angeheiratet | angeheiratet | angeheiratet
+married-in 2/4: angeheiratet | angeheiratet | angeheiratet
+married-in 2/5: angeheiratet | angeheiratet | angeheiratet
+married-in 2/6: angeheiratet | angeheiratet | angeheiratet
+married-in 2/7: angeheiratet | angeheiratet | angeheiratet
+married-in 3/0: angeheiratet | angeheiratet | angeheiratet
+married-in 3/1: angeheiratet | angeheiratet | angeheiratet
+married-in 3/2: angeheiratet | angeheiratet | angeheiratet
+married-in 3/3: angeheiratet | angeheiratet | angeheiratet
+married-in 3/4: angeheiratet | angeheiratet | angeheiratet
+married-in 3/5: angeheiratet | angeheiratet | angeheiratet
+married-in 3/6: angeheiratet | angeheiratet | angeheiratet
+married-in 3/7: angeheiratet | angeheiratet | angeheiratet
+married-in 4/0: angeheiratet | angeheiratet | angeheiratet
+married-in 4/1: angeheiratet | angeheiratet | angeheiratet
+married-in 4/2: angeheiratet | angeheiratet | angeheiratet
+married-in 4/3: angeheiratet | angeheiratet | angeheiratet
+married-in 4/4: angeheiratet | angeheiratet | angeheiratet
+married-in 4/5: angeheiratet | angeheiratet | angeheiratet
+married-in 4/6: angeheiratet | angeheiratet | angeheiratet
+married-in 4/7: angeheiratet | angeheiratet | angeheiratet
+married-in 5/0: angeheiratet | angeheiratet | angeheiratet
+married-in 5/1: angeheiratet | angeheiratet | angeheiratet
+married-in 5/2: angeheiratet | angeheiratet | angeheiratet
+married-in 5/3: angeheiratet | angeheiratet | angeheiratet
+married-in 5/4: angeheiratet | angeheiratet | angeheiratet
+married-in 5/5: angeheiratet | angeheiratet | angeheiratet
+married-in 5/6: angeheiratet | angeheiratet | angeheiratet
+married-in 5/7: angeheiratet | angeheiratet | angeheiratet
+married-in 6/0: angeheiratet | angeheiratet | angeheiratet
+married-in 6/1: angeheiratet | angeheiratet | angeheiratet
+married-in 6/2: angeheiratet | angeheiratet | angeheiratet
+married-in 6/3: angeheiratet | angeheiratet | angeheiratet
+married-in 6/4: angeheiratet | angeheiratet | angeheiratet
+married-in 6/5: angeheiratet | angeheiratet | angeheiratet
+married-in 6/6: angeheiratet | angeheiratet | angeheiratet
+married-in 6/7: angeheiratet | angeheiratet | angeheiratet
+married-in 7/0: angeheiratet | angeheiratet | angeheiratet
+married-in 7/1: angeheiratet | angeheiratet | angeheiratet
+married-in 7/2: angeheiratet | angeheiratet | angeheiratet
+married-in 7/3: angeheiratet | angeheiratet | angeheiratet
+married-in 7/4: angeheiratet | angeheiratet | angeheiratet
+married-in 7/5: angeheiratet | angeheiratet | angeheiratet
+married-in 7/6: angeheiratet | angeheiratet | angeheiratet
+married-in 7/7: angeheiratet | angeheiratet | angeheiratet
+self 0/0: du selbst | du selbst | du selbst
+self 0/1: du selbst | du selbst | du selbst
+self 0/2: du selbst | du selbst | du selbst
+self 0/3: du selbst | du selbst | du selbst
+self 0/4: du selbst | du selbst | du selbst
+self 0/5: du selbst | du selbst | du selbst
+self 0/6: du selbst | du selbst | du selbst
+self 0/7: du selbst | du selbst | du selbst
+self 1/0: du selbst | du selbst | du selbst
+self 1/1: du selbst | du selbst | du selbst
+self 1/2: du selbst | du selbst | du selbst
+self 1/3: du selbst | du selbst | du selbst
+self 1/4: du selbst | du selbst | du selbst
+self 1/5: du selbst | du selbst | du selbst
+self 1/6: du selbst | du selbst | du selbst
+self 1/7: du selbst | du selbst | du selbst
+self 2/0: du selbst | du selbst | du selbst
+self 2/1: du selbst | du selbst | du selbst
+self 2/2: du selbst | du selbst | du selbst
+self 2/3: du selbst | du selbst | du selbst
+self 2/4: du selbst | du selbst | du selbst
+self 2/5: du selbst | du selbst | du selbst
+self 2/6: du selbst | du selbst | du selbst
+self 2/7: du selbst | du selbst | du selbst
+self 3/0: du selbst | du selbst | du selbst
+self 3/1: du selbst | du selbst | du selbst
+self 3/2: du selbst | du selbst | du selbst
+self 3/3: du selbst | du selbst | du selbst
+self 3/4: du selbst | du selbst | du selbst
+self 3/5: du selbst | du selbst | du selbst
+self 3/6: du selbst | du selbst | du selbst
+self 3/7: du selbst | du selbst | du selbst
+self 4/0: du selbst | du selbst | du selbst
+self 4/1: du selbst | du selbst | du selbst
+self 4/2: du selbst | du selbst | du selbst
+self 4/3: du selbst | du selbst | du selbst
+self 4/4: du selbst | du selbst | du selbst
+self 4/5: du selbst | du selbst | du selbst
+self 4/6: du selbst | du selbst | du selbst
+self 4/7: du selbst | du selbst | du selbst
+self 5/0: du selbst | du selbst | du selbst
+self 5/1: du selbst | du selbst | du selbst
+self 5/2: du selbst | du selbst | du selbst
+self 5/3: du selbst | du selbst | du selbst
+self 5/4: du selbst | du selbst | du selbst
+self 5/5: du selbst | du selbst | du selbst
+self 5/6: du selbst | du selbst | du selbst
+self 5/7: du selbst | du selbst | du selbst
+self 6/0: du selbst | du selbst | du selbst
+self 6/1: du selbst | du selbst | du selbst
+self 6/2: du selbst | du selbst | du selbst
+self 6/3: du selbst | du selbst | du selbst
+self 6/4: du selbst | du selbst | du selbst
+self 6/5: du selbst | du selbst | du selbst
+self 6/6: du selbst | du selbst | du selbst
+self 6/7: du selbst | du selbst | du selbst
+self 7/0: du selbst | du selbst | du selbst
+self 7/1: du selbst | du selbst | du selbst
+self 7/2: du selbst | du selbst | du selbst
+self 7/3: du selbst | du selbst | du selbst
+self 7/4: du selbst | du selbst | du selbst
+self 7/5: du selbst | du selbst | du selbst
+self 7/6: du selbst | du selbst | du selbst
+self 7/7: du selbst | du selbst | du selbst
+spouse 0/0: Ehemann | Ehefrau | Ehepartner
+spouse 0/1: Ehemann | Ehefrau | Ehepartner
+spouse 0/2: Ehemann | Ehefrau | Ehepartner
+spouse 0/3: Ehemann | Ehefrau | Ehepartner
+spouse 0/4: Ehemann | Ehefrau | Ehepartner
+spouse 0/5: Ehemann | Ehefrau | Ehepartner
+spouse 0/6: Ehemann | Ehefrau | Ehepartner
+spouse 0/7: Ehemann | Ehefrau | Ehepartner
+spouse 1/0: Ehemann | Ehefrau | Ehepartner
+spouse 1/1: Ehemann | Ehefrau | Ehepartner
+spouse 1/2: Ehemann | Ehefrau | Ehepartner
+spouse 1/3: Ehemann | Ehefrau | Ehepartner
+spouse 1/4: Ehemann | Ehefrau | Ehepartner
+spouse 1/5: Ehemann | Ehefrau | Ehepartner
+spouse 1/6: Ehemann | Ehefrau | Ehepartner
+spouse 1/7: Ehemann | Ehefrau | Ehepartner
+spouse 2/0: Ehemann | Ehefrau | Ehepartner
+spouse 2/1: Ehemann | Ehefrau | Ehepartner
+spouse 2/2: Ehemann | Ehefrau | Ehepartner
+spouse 2/3: Ehemann | Ehefrau | Ehepartner
+spouse 2/4: Ehemann | Ehefrau | Ehepartner
+spouse 2/5: Ehemann | Ehefrau | Ehepartner
+spouse 2/6: Ehemann | Ehefrau | Ehepartner
+spouse 2/7: Ehemann | Ehefrau | Ehepartner
+spouse 3/0: Ehemann | Ehefrau | Ehepartner
+spouse 3/1: Ehemann | Ehefrau | Ehepartner
+spouse 3/2: Ehemann | Ehefrau | Ehepartner
+spouse 3/3: Ehemann | Ehefrau | Ehepartner
+spouse 3/4: Ehemann | Ehefrau | Ehepartner
+spouse 3/5: Ehemann | Ehefrau | Ehepartner
+spouse 3/6: Ehemann | Ehefrau | Ehepartner
+spouse 3/7: Ehemann | Ehefrau | Ehepartner
+spouse 4/0: Ehemann | Ehefrau | Ehepartner
+spouse 4/1: Ehemann | Ehefrau | Ehepartner
+spouse 4/2: Ehemann | Ehefrau | Ehepartner
+spouse 4/3: Ehemann | Ehefrau | Ehepartner
+spouse 4/4: Ehemann | Ehefrau | Ehepartner
+spouse 4/5: Ehemann | Ehefrau | Ehepartner
+spouse 4/6: Ehemann | Ehefrau | Ehepartner
+spouse 4/7: Ehemann | Ehefrau | Ehepartner
+spouse 5/0: Ehemann | Ehefrau | Ehepartner
+spouse 5/1: Ehemann | Ehefrau | Ehepartner
+spouse 5/2: Ehemann | Ehefrau | Ehepartner
+spouse 5/3: Ehemann | Ehefrau | Ehepartner
+spouse 5/4: Ehemann | Ehefrau | Ehepartner
+spouse 5/5: Ehemann | Ehefrau | Ehepartner
+spouse 5/6: Ehemann | Ehefrau | Ehepartner
+spouse 5/7: Ehemann | Ehefrau | Ehepartner
+spouse 6/0: Ehemann | Ehefrau | Ehepartner
+spouse 6/1: Ehemann | Ehefrau | Ehepartner
+spouse 6/2: Ehemann | Ehefrau | Ehepartner
+spouse 6/3: Ehemann | Ehefrau | Ehepartner
+spouse 6/4: Ehemann | Ehefrau | Ehepartner
+spouse 6/5: Ehemann | Ehefrau | Ehepartner
+spouse 6/6: Ehemann | Ehefrau | Ehepartner
+spouse 6/7: Ehemann | Ehefrau | Ehepartner
+spouse 7/0: Ehemann | Ehefrau | Ehepartner
+spouse 7/1: Ehemann | Ehefrau | Ehepartner
+spouse 7/2: Ehemann | Ehefrau | Ehepartner
+spouse 7/3: Ehemann | Ehefrau | Ehepartner
+spouse 7/4: Ehemann | Ehefrau | Ehepartner
+spouse 7/5: Ehemann | Ehefrau | Ehepartner
+spouse 7/6: Ehemann | Ehefrau | Ehepartner
+spouse 7/7: Ehemann | Ehefrau | Ehepartner

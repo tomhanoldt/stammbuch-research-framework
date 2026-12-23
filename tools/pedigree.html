@@ -1,0 +1,92 @@
+{{define "pedigree"}}
+<svg class="ped" viewBox="0 0 {{mm .W}} {{mm .H}}" width="{{mm .W}}mm" height="{{mm .H}}mm" role="img" aria-label="{{t "ahnen.tree_label"}}">
+<style>
+/* The tree as the app draws it: people are cards on the surface colour with a thin outline and their sex as a bar
+   on the left, the root is the chosen one, a link that is in doubt is dashed in the colour of danger. The tokens
+   are the app's, under their names; the sizes come from the layout (stammbaum.go), in the units of the drawing. */
+.ped {
+  --fb-surface: #ffffff;
+  --fb-surface-2: #f0f2f5;
+  --fb-text: #1c2330;
+  --fb-muted: #5c6675;
+  --fb-outline-strong: #cdd2da;
+  --fb-primary: #1f5e74;
+  --fb-primary-soft: #e3eef1;
+  --fb-male: #3a6ea5;
+  --fb-female: #a8517e;
+  --fb-neutral: #8a919c;
+  --fb-danger: #c62828;
+  --fb-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.ped text { font-family: var(--fb-font); fill: var(--fb-text); }
+.ped .band.side0 { fill: var(--fb-primary-soft); }
+.ped .band.side1 { fill: var(--fb-surface-2); }
+.ped .band-title { font-weight: 600; font-size: {{mm .BandSize}}px; letter-spacing: -.015em; }
+.ped .band-sub { font-size: {{mm .SmallSize}}px; fill: var(--fb-muted); }
+.ped .side-title { font-weight: 700; font-size: {{mm .SideSize}}px; letter-spacing: -.02em; }
+.ped .side-sub { font-size: {{mm .HeadSize}}px; fill: var(--fb-muted); }
+.ped .col-title { font-weight: 600; font-size: {{mm .HeadSize}}px; letter-spacing: -.015em; }
+.ped .col-sub { font-size: {{mm .SmallSize}}px; fill: var(--fb-muted); }
+.ped .col-years { font-size: {{mm .SmallSize}}px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ped .epoch { fill: var(--fb-primary-soft); }
+.ped .epoch-name { font-size: {{mm .EpochSize}}px; }
+.ped .edge { fill: none; stroke: var(--fb-neutral); stroke-width: .35; }
+.ped .edge.supposed { stroke: var(--fb-danger); stroke-width: .5; stroke-dasharray: 1.6 1.1; }
+.ped .edge.unknown { stroke: var(--fb-outline-strong); stroke-dasharray: .9 .9; }
+.ped .stub { fill: var(--fb-surface); stroke: var(--fb-outline-strong); stroke-width: .3; stroke-dasharray: .9 .9; }
+.ped .stub-line { stroke: var(--fb-outline-strong); stroke-width: .35; stroke-dasharray: .9 .9; }
+.ped .stub-text { font-size: {{mm .StubSize}}px; fill: var(--fb-muted); font-style: italic; }
+.ped .more-text { font-size: {{mm .StubSize}}px; fill: var(--fb-primary); font-weight: 500; }
+.ped .box { fill: var(--fb-surface); stroke: var(--fb-outline-strong); stroke-width: .3; }
+/* the bar is the card's own shape, cut down to its left edge: it follows the rounded corners */
+.ped .sex { fill: var(--fb-neutral); clip-path: inset(0 calc(100% - {{if .Detail}}1.1{{else}}.8{{end}}px) 0 0); }
+.ped .sex-m { fill: var(--fb-male); }
+.ped .sex-f { fill: var(--fb-female); }
+.ped .ref .box { stroke-dasharray: 1 .8; }
+.ped .ref .sex { opacity: .45; }
+.ped .root .box { fill: var(--fb-primary-soft); stroke: var(--fb-primary); stroke-width: .6; }
+.ped .root .name { font-size: {{mm .RootSize}}px; }
+.ped .name { font-weight: 600; font-size: {{mm .NameSize}}px; }
+.ped .alias, .ped .life, .ped .job, .ped .years { font-size: {{mm .SmallSize}}px; }
+.ped .alias, .ped .job, .ped .years { fill: var(--fb-muted); }
+.ped .life, .ped .years { font-variant-numeric: tabular-nums; }
+.ped .num { font-size: {{mm .NumSize}}px; fill: var(--fb-muted); font-variant-numeric: tabular-nums; }
+.ped .photo-frame { fill: none; stroke: var(--fb-outline-strong); stroke-width: .25; }
+</style>
+<defs>{{range .Cards}}{{if .Photo}}<clipPath id="pc{{.Kek}}"><rect x="{{mm .PX}}" y="{{mm .PY}}" width="{{mm .PS}}" height="{{mm .PS}}" rx="1"/></clipPath>{{end}}{{end}}</defs>
+{{range .Bands}}
+<rect class="band side{{.SideIndex}}" x="{{mm .X}}" y="{{mm .Y}}" width="{{mm .W}}" height="{{mm .H}}" rx="3"/>
+<text class="band-title" x="{{mm .TX}}" y="{{mm .TY}}" text-anchor="{{.Anchor}}">{{.Title}}</text>
+{{if .Sub}}<text class="band-sub" x="{{mm .TX}}" y="{{mm .SY}}" text-anchor="{{.Anchor}}">{{.Sub}}</text>{{end}}
+{{end}}
+{{range .Sides}}
+<text class="side-title" x="{{mm .X}}" y="{{mm .Y}}" text-anchor="{{.Anchor}}">{{.Title}}</text>
+{{if .Sub}}<text class="side-sub" x="{{mm .X}}" y="{{mm .SY}}" text-anchor="{{.Anchor}}">{{.Sub}}</text>{{end}}
+{{end}}
+{{range .Columns}}
+<text class="col-title" x="{{mm .TX}}" y="{{mm .TY}}">{{.Title}}</text>
+<text class="col-sub" x="{{mm .TX}}" y="{{mm .SY}}">{{.Sub}}</text>
+<text class="col-years" x="{{mm .TX}}" y="{{mm .YY}}">{{.Years}}</text>
+{{end}}
+{{range .Epochs}}
+<rect class="epoch" x="{{mm .X}}" y="{{mm .Y}}" width="{{mm .W}}" height="4.4" rx="1"/>
+<text class="epoch-name" x="{{mm .TX}}" y="{{mm .TY}}">{{.Name}}</text>
+{{end}}
+{{range .Edges}}<path class="edge{{if .Supposed}} supposed{{end}}{{if .Stub}} unknown{{end}}" d="{{.D}}"/>
+{{end}}
+{{range .Stubs}}
+{{if .Leaf}}<path class="stub-line" d="M{{mm .LX1}} {{mm .LY}} H{{mm .LX2}}"/><text class="stub-text" x="{{mm .TX}}" y="{{mm .TY}}" text-anchor="{{.Anchor}}">{{.Text}}</text>
+{{else if .More}}<path class="edge" d="M{{mm .LX1}} {{mm .LY}} H{{mm .LX2}}"/><text class="more-text" x="{{mm .TX}}" y="{{mm .TY}}" text-anchor="{{.Anchor}}">{{.Text}} ›</text>
+{{else}}<rect class="stub" x="{{mm .X}}" y="{{mm .Y}}" width="{{mm .W}}" height="{{mm .H}}" rx="1"/><text class="stub-text" x="{{mm .TX}}" y="{{mm .TY}}">{{.Text}}</text>
+{{end}}{{end}}
+{{range .Cards}}
+<g class="card{{if .Root}} root{{end}}{{if .Ref}} ref{{end}}">
+<rect class="box" x="{{mm .X}}" y="{{mm .Y}}" width="{{mm .W}}" height="{{mm .H}}" rx="{{if $.Detail}}2.4{{else}}1.4{{end}}"/>
+<rect class="sex{{if eq .Card.Sex "M" "m"}} sex-m{{else if eq .Card.Sex "F" "f"}} sex-f{{end}}" x="{{mm .X}}" y="{{mm .Y}}" width="{{mm .W}}" height="{{mm .H}}" rx="{{if $.Detail}}2.4{{else}}1.4{{end}}"/>
+{{if .Photo}}<image href="{{.Photo}}" x="{{mm .PX}}" y="{{mm .PY}}" width="{{mm .PS}}" height="{{mm .PS}}" preserveAspectRatio="xMidYMin slice" clip-path="url(#pc{{.Kek}})"/><rect class="photo-frame" x="{{mm .PX}}" y="{{mm .PY}}" width="{{mm .PS}}" height="{{mm .PS}}" rx="1"/>{{end}}
+{{range .Texts}}<text class="{{.Class}}" x="{{mm .X}}" y="{{mm .Y}}"{{if .Squeeze}} textLength="{{mm .Squeeze}}" lengthAdjust="spacingAndGlyphs"{{end}}>{{.Text}}</text>
+{{end}}{{with .Num}}{{if .Text}}<text class="num" x="{{mm .X}}" y="{{mm .Y}}" text-anchor="end">{{.Text}}</text>{{end}}{{end}}
+</g>
+{{end}}
+</svg>
+{{end}}

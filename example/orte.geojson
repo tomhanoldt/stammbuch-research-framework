@@ -1,0 +1,9 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type": "Feature", "geometry": {"type": "Point", "coordinates": [11.4, 51.4]},
+     "properties": {"id": "lindenau", "name": "Lindenau (Kreis Brückstadt)", "name_heute": "Lindenau, Brückstadt",
+                    "gebiet": "Kreis Brückstadt", "personen": ["@I1@", "@I2@", "@I3@", "@I4@", "@I5@"],
+                    "linien": ["Muster"], "ereignisse": [], "status": "", "koordinaten_quelle": "erfunden"}}
+  ]
+}

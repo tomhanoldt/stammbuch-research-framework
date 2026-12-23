@@ -1,0 +1,14 @@
+# Settings of this research folder, read by server/Makefile and tools/Makefile.
+
+# The app of THIS family: its own clone of webtrees-theme-stammbuch with its own data and its own port
+# (START.md of the framework). A path relative to server/ or an absolute one. There is no default on purpose:
+# `make import` replaces the tree in the app it is pointed at.
+# THEME := ../../webtrees-theme-stammbuch
+
+# The language the stories are written in: the code of a language pack of the tools, tools/lang/<code>.md
+# (de, en, es); the default is German.
+# LANGUAGE := de
+
+# Folders under scratchpad/urkunden that hold phone photos for `make bilder`.
+# Default: every folder named von-* (what relatives bring) or buch-* (photographed books).
+# BILDER_ORDNER := von-oma buch-chronik

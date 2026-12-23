@@ -1,0 +1,375 @@
+Rolf > Rolf: du selbst
+Rolf > Vater1: Vater
+Rolf > Mutter1: Mutter
+Rolf > Seite1: Schwester
+Rolf > Seite1-1: Geschwisterkind
+Rolf > Seite1-2: Großneffe
+Rolf > Seite1-3: Urgroßnichte
+Rolf > Vater2: Großvater väterlicherseits
+Rolf > Mutter2: Großmutter väterlicherseits
+Rolf > Seite2: Onkel oder Tante väterlicherseits
+Rolf > Seite2-1: Cousin väterlicherseits
+Rolf > Seite2-2: Cousine, 1 Generation versetzt väterlicherseits
+Rolf > Seite2-3: Cousin oder Cousine, 2 Generationen versetzt väterlicherseits
+Rolf > Vater3: Urgroßvater väterlicherseits
+Rolf > Mutter3: Urgroßmutter väterlicherseits
+Rolf > Seite3: Großonkel väterlicherseits
+Rolf > Seite3-1: Cousine, 1 Generation versetzt väterlicherseits
+Rolf > Seite3-2: Cousin oder Cousine zweiten Grades väterlicherseits
+Rolf > Seite3-3: Cousin zweiten Grades, 1 Generation versetzt väterlicherseits
+Rolf > Vater4: Ururgroßvater väterlicherseits
+Rolf > Mutter4: Ururgroßmutter väterlicherseits
+Rolf > Seite4: Urgroßtante väterlicherseits
+Rolf > Seite4-1: Cousin oder Cousine, 2 Generationen versetzt väterlicherseits
+Rolf > Seite4-2: Cousin zweiten Grades, 1 Generation versetzt väterlicherseits
+Rolf > Seite4-3: Cousine dritten Grades väterlicherseits
+Rolf > Vater5: Urururgroßvater väterlicherseits
+Rolf > Mutter5: Urururgroßmutter väterlicherseits
+Rolf > Seite5: Ururgroßonkel oder tante väterlicherseits
+Rolf > Seite5-1: Cousin, 3 Generationen versetzt väterlicherseits
+Rolf > Seite5-2: Cousine zweiten Grades, 2 Generationen versetzt väterlicherseits
+Rolf > Seite5-3: Cousin oder Cousine dritten Grades, 1 Generation versetzt väterlicherseits
+Rolf > MVater1: Großvater mütterlicherseits
+Rolf > MMutter1: Großmutter mütterlicherseits
+Rolf > MSeite1: Tante mütterlicherseits
+Rolf > MSeite1-1: Cousin oder Cousine mütterlicherseits
+Rolf > MSeite1-2: Cousin, 1 Generation versetzt mütterlicherseits
+Rolf > MVater2: Urgroßvater mütterlicherseits
+Rolf > MMutter2: Urgroßmutter mütterlicherseits
+Rolf > MSeite2: Großonkel oder tante mütterlicherseits
+Rolf > MSeite2-1: Cousin, 1 Generation versetzt mütterlicherseits
+Rolf > MSeite2-2: Cousine zweiten Grades mütterlicherseits
+Rolf > MVater3: Ururgroßvater mütterlicherseits
+Rolf > MMutter3: Ururgroßmutter mütterlicherseits
+Rolf > MSeite3: Urgroßonkel mütterlicherseits
+Rolf > MSeite3-1: Cousine, 2 Generationen versetzt mütterlicherseits
+Rolf > MSeite3-2: Cousin oder Cousine zweiten Grades, 1 Generation versetzt mütterlicherseits
+Rolf > Gattin: Ehefrau
+Rolf > Kind1: Sohn
+Rolf > Kind2: Tochter
+Rolf > Kind3: Kind
+Rolf > Nachfahr1: Enkelin
+Rolf > Nachfahr2: Urenkelkind
+Rolf > Nachfahr3: Ururenkel
+Rolf > Nachfahr4: Urururenkelin
+Rolf > Schwiegervater: Schwiegervater · über Gattin Muster
+Rolf > Schwiegermutter: Schwiegermutter · über Gattin Muster
+Rolf > Schwager: Schwager · über Gattin Muster
+Rolf > Schwaegerin: Schwägerin · über Gattin Muster
+Rolf > SchwagerX: angeheiratetes Geschwister · über Gattin Muster
+Rolf > GattinGrossvater: Großvater väterlicherseits des Ehepartners · über Gattin Muster
+Rolf > GattinGrossmutter: Großmutter väterlicherseits des Ehepartners · über Gattin Muster
+Rolf > GattinTante: Tante väterlicherseits des Ehepartners · über Gattin Muster
+Rolf > Frueher: —
+Rolf > Stieftochter: Stieftochter · über Gattin Muster
+Rolf > Stiefsohn: Stiefsohn · über Gattin Muster
+Rolf > StiefkindX: Stiefkind · über Gattin Muster
+Rolf > Schwiegertochter: angeheiratet · Ehefrau von Kind1 Muster (Sohn)
+Rolf > Schwiegersohn: angeheiratet · Ehemann von Kind2 Muster (Tochter)
+Rolf > Stiefmutter: Stiefmutter · Ehefrau von Vater1 Muster (Vater)
+Rolf > Stiefvater: Stiefvater · Ehemann von Mutter1 Muster (Mutter)
+Rolf > StiefelternteilX: angeheiratet · Ehepartner von MMutter1 Muster (Großmutter mütterlicherseits)
+Rolf > GeschwisterGatte: Schwager · Ehemann von Seite1 Muster (Schwester)
+Rolf > OnkelGatte: angeheiratet · Ehepartner von Seite2 Muster (Onkel oder Tante väterlicherseits)
+Rolf > MSeiteGatte: angeheiratet · Ehemann von MSeite2 Muster (Großonkel oder tante mütterlicherseits)
+Rolf > Fremd: —
+Kind1 > Rolf: Vater
+Kind1 > Vater1: Großvater väterlicherseits
+Kind1 > Mutter1: Großmutter väterlicherseits
+Kind1 > Seite1: Tante väterlicherseits
+Kind1 > Seite1-1: Cousin oder Cousine väterlicherseits
+Kind1 > Seite1-2: Cousin, 1 Generation versetzt väterlicherseits
+Kind1 > Seite1-3: Cousine, 2 Generationen versetzt väterlicherseits
+Kind1 > Vater2: Urgroßvater väterlicherseits
+Kind1 > Mutter2: Urgroßmutter väterlicherseits
+Kind1 > Seite2: Großonkel oder tante väterlicherseits
+Kind1 > Seite2-1: Cousin, 1 Generation versetzt väterlicherseits
+Kind1 > Seite2-2: Cousine zweiten Grades väterlicherseits
+Kind1 > Seite2-3: Cousin oder Cousine zweiten Grades, 1 Generation versetzt väterlicherseits
+Kind1 > Vater3: Ururgroßvater väterlicherseits
+Kind1 > Mutter3: Ururgroßmutter väterlicherseits
+Kind1 > Seite3: Urgroßonkel väterlicherseits
+Kind1 > Seite3-1: Cousine, 2 Generationen versetzt väterlicherseits
+Kind1 > Seite3-2: Cousin oder Cousine zweiten Grades, 1 Generation versetzt väterlicherseits
+Kind1 > Seite3-3: Cousin dritten Grades väterlicherseits
+Kind1 > Vater4: Urururgroßvater väterlicherseits
+Kind1 > Mutter4: Urururgroßmutter väterlicherseits
+Kind1 > Seite4: Ururgroßtante väterlicherseits
+Kind1 > Seite4-1: Cousin oder Cousine, 3 Generationen versetzt väterlicherseits
+Kind1 > Seite4-2: Cousin zweiten Grades, 2 Generationen versetzt väterlicherseits
+Kind1 > Seite4-3: Cousine dritten Grades, 1 Generation versetzt väterlicherseits
+Kind1 > Vater5: Ururururgroßvater väterlicherseits
+Kind1 > Mutter5: Ururururgroßmutter väterlicherseits
+Kind1 > Seite5: Urururgroßonkel oder tante väterlicherseits
+Kind1 > Seite5-1: Cousin, 4 Generationen versetzt väterlicherseits
+Kind1 > Seite5-2: Cousine zweiten Grades, 3 Generationen versetzt väterlicherseits
+Kind1 > Seite5-3: Cousin oder Cousine dritten Grades, 2 Generationen versetzt väterlicherseits
+Kind1 > MVater1: Urgroßvater väterlicherseits
+Kind1 > MMutter1: Urgroßmutter väterlicherseits
+Kind1 > MSeite1: Großtante väterlicherseits
+Kind1 > MSeite1-1: Cousin oder Cousine, 1 Generation versetzt väterlicherseits
+Kind1 > MSeite1-2: Cousin zweiten Grades väterlicherseits
+Kind1 > MVater2: Ururgroßvater väterlicherseits
+Kind1 > MMutter2: Ururgroßmutter väterlicherseits
+Kind1 > MSeite2: Urgroßonkel oder tante väterlicherseits
+Kind1 > MSeite2-1: Cousin, 2 Generationen versetzt väterlicherseits
+Kind1 > MSeite2-2: Cousine zweiten Grades, 1 Generation versetzt väterlicherseits
+Kind1 > MVater3: Urururgroßvater väterlicherseits
+Kind1 > MMutter3: Urururgroßmutter väterlicherseits
+Kind1 > MSeite3: Ururgroßonkel väterlicherseits
+Kind1 > MSeite3-1: Cousine, 3 Generationen versetzt väterlicherseits
+Kind1 > MSeite3-2: Cousin oder Cousine zweiten Grades, 2 Generationen versetzt väterlicherseits
+Kind1 > Gattin: Mutter
+Kind1 > Kind1: du selbst
+Kind1 > Kind2: Schwester
+Kind1 > Kind3: Geschwister
+Kind1 > Nachfahr1: Tochter
+Kind1 > Nachfahr2: Enkelkind
+Kind1 > Nachfahr3: Urenkel
+Kind1 > Nachfahr4: Ururenkelin
+Kind1 > Schwiegervater: Großvater mütterlicherseits
+Kind1 > Schwiegermutter: Großmutter mütterlicherseits
+Kind1 > Schwager: Onkel mütterlicherseits
+Kind1 > Schwaegerin: Tante mütterlicherseits
+Kind1 > SchwagerX: Onkel oder Tante mütterlicherseits
+Kind1 > GattinGrossvater: Urgroßvater mütterlicherseits
+Kind1 > GattinGrossmutter: Urgroßmutter mütterlicherseits
+Kind1 > GattinTante: Großtante mütterlicherseits
+Kind1 > Frueher: Stiefvater · Ehemann von Gattin Muster (Mutter)
+Kind1 > Stieftochter: Schwester
+Kind1 > Stiefsohn: Bruder
+Kind1 > StiefkindX: Geschwister
+Kind1 > Schwiegertochter: Ehefrau
+Kind1 > Schwiegersohn: Schwager · Ehemann von Kind2 Muster (Schwester)
+Kind1 > Stiefmutter: angeheiratet · Ehefrau von Vater1 Muster (Großvater väterlicherseits)
+Kind1 > Stiefvater: angeheiratet · Ehemann von Mutter1 Muster (Großmutter väterlicherseits)
+Kind1 > StiefelternteilX: angeheiratet · Ehepartner von MMutter1 Muster (Urgroßmutter väterlicherseits)
+Kind1 > GeschwisterGatte: angeheiratet · Ehemann von Seite1 Muster (Tante väterlicherseits)
+Kind1 > OnkelGatte: angeheiratet · Ehepartner von Seite2 Muster (Großonkel oder tante väterlicherseits)
+Kind1 > MSeiteGatte: angeheiratet · Ehemann von MSeite2 Muster (Urgroßonkel oder tante väterlicherseits)
+Kind1 > Fremd: —
+Gattin > Rolf: Ehemann
+Gattin > Vater1: Schwiegervater · über Rolf Muster
+Gattin > Mutter1: Schwiegermutter · über Rolf Muster
+Gattin > Seite1: Schwägerin · über Rolf Muster
+Gattin > Seite1-1: Geschwisterkind des Ehepartners · über Rolf Muster
+Gattin > Seite1-2: Großneffe des Ehepartners · über Rolf Muster
+Gattin > Seite1-3: Urgroßnichte des Ehepartners · über Rolf Muster
+Gattin > Vater2: Großvater väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Mutter2: Großmutter väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite2: Onkel oder Tante väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite2-1: Cousin väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite2-2: Cousine, 1 Generation versetzt väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite2-3: Cousin oder Cousine, 2 Generationen versetzt väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Vater3: Urgroßvater väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Mutter3: Urgroßmutter väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite3: Großonkel väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite3-1: Cousine, 1 Generation versetzt väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite3-2: Cousin oder Cousine zweiten Grades väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite3-3: Cousin zweiten Grades, 1 Generation versetzt väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Vater4: Ururgroßvater väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Mutter4: Ururgroßmutter väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite4: Urgroßtante väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite4-1: Cousin oder Cousine, 2 Generationen versetzt väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite4-2: Cousin zweiten Grades, 1 Generation versetzt väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite4-3: Cousine dritten Grades väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Vater5: Urururgroßvater väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Mutter5: Urururgroßmutter väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite5: Ururgroßonkel oder tante väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite5-1: Cousin, 3 Generationen versetzt väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite5-2: Cousine zweiten Grades, 2 Generationen versetzt väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Seite5-3: Cousin oder Cousine dritten Grades, 1 Generation versetzt väterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MVater1: Großvater mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MMutter1: Großmutter mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MSeite1: Tante mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MSeite1-1: Cousin oder Cousine mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MSeite1-2: Cousin, 1 Generation versetzt mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MVater2: Urgroßvater mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MMutter2: Urgroßmutter mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MSeite2: Großonkel oder tante mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MSeite2-1: Cousin, 1 Generation versetzt mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MSeite2-2: Cousine zweiten Grades mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MVater3: Ururgroßvater mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MMutter3: Ururgroßmutter mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MSeite3: Urgroßonkel mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MSeite3-1: Cousine, 2 Generationen versetzt mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > MSeite3-2: Cousin oder Cousine zweiten Grades, 1 Generation versetzt mütterlicherseits des Ehepartners · über Rolf Muster
+Gattin > Gattin: du selbst
+Gattin > Kind1: Sohn
+Gattin > Kind2: Tochter
+Gattin > Kind3: Kind
+Gattin > Nachfahr1: Enkelin
+Gattin > Nachfahr2: Urenkelkind
+Gattin > Nachfahr3: Ururenkel
+Gattin > Nachfahr4: Urururenkelin
+Gattin > Schwiegervater: Vater
+Gattin > Schwiegermutter: Mutter
+Gattin > Schwager: Bruder
+Gattin > Schwaegerin: Schwester
+Gattin > SchwagerX: Geschwister
+Gattin > GattinGrossvater: Großvater väterlicherseits
+Gattin > GattinGrossmutter: Großmutter väterlicherseits
+Gattin > GattinTante: Tante väterlicherseits
+Gattin > Frueher: Ehemann
+Gattin > Stieftochter: Tochter
+Gattin > Stiefsohn: Sohn
+Gattin > StiefkindX: Kind
+Gattin > Schwiegertochter: angeheiratet · Ehefrau von Kind1 Muster (Sohn)
+Gattin > Schwiegersohn: angeheiratet · Ehemann von Kind2 Muster (Tochter)
+Gattin > Stiefmutter: —
+Gattin > Stiefvater: —
+Gattin > StiefelternteilX: —
+Gattin > GeschwisterGatte: —
+Gattin > OnkelGatte: —
+Gattin > MSeiteGatte: —
+Gattin > Fremd: —
+Seite3 > Rolf: Großneffe
+Seite3 > Vater1: Neffe
+Seite3 > Mutter1: angeheiratet · Ehefrau von Vater1 Muster (Neffe)
+Seite3 > Seite1: Großnichte
+Seite3 > Seite1-1: Urgroßneffe oder nichte
+Seite3 > Seite1-2: Ururgroßneffe
+Seite3 > Seite1-3: Urururgroßnichte
+Seite3 > Vater2: Bruder
+Seite3 > Mutter2: Schwägerin · Ehefrau von Vater2 Muster (Bruder)
+Seite3 > Seite2: Geschwisterkind
+Seite3 > Seite2-1: Großneffe
+Seite3 > Seite2-2: Urgroßnichte
+Seite3 > Seite2-3: Ururgroßneffe oder nichte
+Seite3 > Vater3: Vater
+Seite3 > Mutter3: Mutter
+Seite3 > Seite3: du selbst
+Seite3 > Seite3-1: Tochter
+Seite3 > Seite3-2: Enkelkind
+Seite3 > Seite3-3: Urenkel
+Seite3 > Vater4: Großvater väterlicherseits
+Seite3 > Mutter4: Großmutter väterlicherseits
+Seite3 > Seite4: Tante väterlicherseits
+Seite3 > Seite4-1: Cousin oder Cousine väterlicherseits
+Seite3 > Seite4-2: Cousin, 1 Generation versetzt väterlicherseits
+Seite3 > Seite4-3: Cousine, 2 Generationen versetzt väterlicherseits
+Seite3 > Vater5: Urgroßvater väterlicherseits
+Seite3 > Mutter5: Urgroßmutter väterlicherseits
+Seite3 > Seite5: Großonkel oder tante väterlicherseits
+Seite3 > Seite5-1: Cousin, 1 Generation versetzt väterlicherseits
+Seite3 > Seite5-2: Cousine zweiten Grades väterlicherseits
+Seite3 > Seite5-3: Cousin oder Cousine zweiten Grades, 1 Generation versetzt väterlicherseits
+Seite3 > MVater1: —
+Seite3 > MMutter1: —
+Seite3 > MSeite1: —
+Seite3 > MSeite1-1: —
+Seite3 > MSeite1-2: —
+Seite3 > MVater2: —
+Seite3 > MMutter2: —
+Seite3 > MSeite2: —
+Seite3 > MSeite2-1: —
+Seite3 > MSeite2-2: —
+Seite3 > MVater3: —
+Seite3 > MMutter3: —
+Seite3 > MSeite3: —
+Seite3 > MSeite3-1: —
+Seite3 > MSeite3-2: —
+Seite3 > Gattin: angeheiratet · Ehefrau von Rolf Muster (Großneffe)
+Seite3 > Kind1: Urgroßneffe
+Seite3 > Kind2: Urgroßnichte
+Seite3 > Kind3: Urgroßneffe oder nichte
+Seite3 > Nachfahr1: Ururgroßnichte
+Seite3 > Nachfahr2: Urururgroßneffe oder nichte
+Seite3 > Nachfahr3: Ururururgroßneffe
+Seite3 > Nachfahr4: Urururururgroßnichte
+Seite3 > Schwiegervater: —
+Seite3 > Schwiegermutter: —
+Seite3 > Schwager: —
+Seite3 > Schwaegerin: —
+Seite3 > SchwagerX: —
+Seite3 > GattinGrossvater: —
+Seite3 > GattinGrossmutter: —
+Seite3 > GattinTante: —
+Seite3 > Frueher: —
+Seite3 > Stieftochter: —
+Seite3 > Stiefsohn: —
+Seite3 > StiefkindX: —
+Seite3 > Schwiegertochter: angeheiratet · Ehefrau von Kind1 Muster (Urgroßneffe)
+Seite3 > Schwiegersohn: angeheiratet · Ehemann von Kind2 Muster (Urgroßnichte)
+Seite3 > Stiefmutter: angeheiratet · Ehefrau von Vater1 Muster (Neffe)
+Seite3 > Stiefvater: —
+Seite3 > StiefelternteilX: —
+Seite3 > GeschwisterGatte: angeheiratet · Ehemann von Seite1 Muster (Großnichte)
+Seite3 > OnkelGatte: angeheiratet · Ehepartner von Seite2 Muster (Geschwisterkind)
+Seite3 > MSeiteGatte: —
+Seite3 > Fremd: —
+MSeite2 > Rolf: Großneffe
+MSeite2 > Vater1: angeheiratet · Ehemann von Mutter1 Muster (Nichte)
+MSeite2 > Mutter1: Nichte
+MSeite2 > Seite1: Großnichte
+MSeite2 > Seite1-1: Urgroßneffe oder nichte
+MSeite2 > Seite1-2: Ururgroßneffe
+MSeite2 > Seite1-3: Urururgroßnichte
+MSeite2 > Vater2: —
+MSeite2 > Mutter2: —
+MSeite2 > Seite2: —
+MSeite2 > Seite2-1: —
+MSeite2 > Seite2-2: —
+MSeite2 > Seite2-3: —
+MSeite2 > Vater3: —
+MSeite2 > Mutter3: —
+MSeite2 > Seite3: —
+MSeite2 > Seite3-1: —
+MSeite2 > Seite3-2: —
+MSeite2 > Seite3-3: —
+MSeite2 > Vater4: —
+MSeite2 > Mutter4: —
+MSeite2 > Seite4: —
+MSeite2 > Seite4-1: —
+MSeite2 > Seite4-2: —
+MSeite2 > Seite4-3: —
+MSeite2 > Vater5: —
+MSeite2 > Mutter5: —
+MSeite2 > Seite5: —
+MSeite2 > Seite5-1: —
+MSeite2 > Seite5-2: —
+MSeite2 > Seite5-3: —
+MSeite2 > MVater1: Schwager · Ehemann von MMutter1 Muster (Schwester)
+MSeite2 > MMutter1: Schwester
+MSeite2 > MSeite1: Nichte
+MSeite2 > MSeite1-1: Großneffe oder nichte
+MSeite2 > MSeite1-2: Urgroßneffe
+MSeite2 > MVater2: Vater
+MSeite2 > MMutter2: Mutter
+MSeite2 > MSeite2: du selbst
+MSeite2 > MSeite2-1: Sohn
+MSeite2 > MSeite2-2: Enkelin
+MSeite2 > MVater3: Großvater mütterlicherseits
+MSeite2 > MMutter3: Großmutter mütterlicherseits
+MSeite2 > MSeite3: Onkel mütterlicherseits
+MSeite2 > MSeite3-1: Cousine mütterlicherseits
+MSeite2 > MSeite3-2: Cousin oder Cousine, 1 Generation versetzt mütterlicherseits
+MSeite2 > Gattin: angeheiratet · Ehefrau von Rolf Muster (Großneffe)
+MSeite2 > Kind1: Urgroßneffe
+MSeite2 > Kind2: Urgroßnichte
+MSeite2 > Kind3: Urgroßneffe oder nichte
+MSeite2 > Nachfahr1: Ururgroßnichte
+MSeite2 > Nachfahr2: Urururgroßneffe oder nichte
+MSeite2 > Nachfahr3: Ururururgroßneffe
+MSeite2 > Nachfahr4: Urururururgroßnichte
+MSeite2 > Schwiegervater: —
+MSeite2 > Schwiegermutter: —
+MSeite2 > Schwager: —
+MSeite2 > Schwaegerin: —
+MSeite2 > SchwagerX: —
+MSeite2 > GattinGrossvater: —
+MSeite2 > GattinGrossmutter: —
+MSeite2 > GattinTante: —
+MSeite2 > Frueher: —
+MSeite2 > Stieftochter: —
+MSeite2 > Stiefsohn: —
+MSeite2 > StiefkindX: —
+MSeite2 > Schwiegertochter: angeheiratet · Ehefrau von Kind1 Muster (Urgroßneffe)
+MSeite2 > Schwiegersohn: angeheiratet · Ehemann von Kind2 Muster (Urgroßnichte)
+MSeite2 > Stiefmutter: —
+MSeite2 > Stiefvater: angeheiratet · Ehemann von Mutter1 Muster (Nichte)
+MSeite2 > StiefelternteilX: angeheiratetes Geschwister · Ehepartner von MMutter1 Muster (Schwester)
+MSeite2 > GeschwisterGatte: angeheiratet · Ehemann von Seite1 Muster (Großnichte)
+MSeite2 > OnkelGatte: —
+MSeite2 > MSeiteGatte: Ehemann
+MSeite2 > Fremd: —

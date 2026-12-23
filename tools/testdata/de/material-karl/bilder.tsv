@@ -1,0 +1,5 @@
+datei	pfad	objekt	personen	art	erlaubt	titel	notiz
+karl-foto-1980.jpg	fotos/karl-foto-1980.jpg	@O1@	@I2@	Foto	ja	Karl mit dem Fahrrad, 1980	Aus dem Familienalbum.
+falsch.jpg	fotos/falsch.jpg	@O4@	@I9@	Foto	ja	Fritz Falsch	
+lindenau-taufe-1960.png	archion/bilder/lindenau-taufe-1960.png	@O2@	@I2@	Dokument	ja	Taufeintrag Lindenau 1960	
+karte.png		@O5@	@I2@	Dokument	ja	Eine Karte	

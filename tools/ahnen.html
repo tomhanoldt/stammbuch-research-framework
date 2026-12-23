@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{t "ahnen.title" "name" .Name}}</title>
+<style>
+/* The booklet looks like the app: the tokens of its theme under their names, the light ones (it is paper), and its
+   system fonts; nothing is fetched. The sizes are steps of the app's scale (12, 13, 14, 16, 18, 24 px and the page
+   title), set for paper by the measure the app prints a story with (its 18 px of running text at 11 pt); a text
+   takes one of them, none in between. */
+:root {
+  --fb-surface: #ffffff;
+  --fb-surface-2: #f0f2f5;
+  --fb-text: #1c2330;
+  --fb-muted: #5c6675;
+  --fb-outline: #e2e5ea;
+  --fb-outline-strong: #cdd2da;
+  --fb-primary: #1f5e74;
+  --fb-neutral: #8a919c;
+  --fb-danger: #c62828;
+  --fb-radius-sm: 8px;
+  --fb-radius: 12px;
+  --fb-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fb-title-size: 20pt;
+  --fb-text-xs: 7.5pt;
+  --fb-text-sm: 8pt;
+  --fb-text-md: 8.5pt;
+  --fb-text-base: 10pt;
+  --fb-text-lg: 11pt;
+  --fb-text-2xl: 14.5pt;
+}
+@page {
+  size: A4;
+  margin: 18mm 20mm 20mm 20mm;
+  @bottom-center { content: counter(page); font: var(--fb-text-sm) var(--fb-font); color: var(--fb-muted); }
+}
+@page wide {
+  size: A4 landscape;
+  margin: 12mm 14mm 14mm 14mm;
+  @bottom-center { content: counter(page); font: var(--fb-text-sm) var(--fb-font); color: var(--fb-muted); }
+}
+@page cover { @bottom-center { content: none; } }
+* { box-sizing: border-box; }
+html { background: var(--fb-surface); }
+body {
+  margin: 0 auto; max-width: 170mm; padding: 0 16px;
+  background: var(--fb-surface); color: var(--fb-text);
+  font: var(--fb-text-base)/1.55 var(--fb-font);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+@media print { body { padding: 0; max-width: none; } }
+/* a page title is the same on every page; a section heading is quieter */
+h1, h2, h3 { font-family: inherit; font-weight: 600; color: var(--fb-text); margin: 0; letter-spacing: -.015em; }
+h1, .story h2 { font-size: var(--fb-title-size); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+a { color: inherit; }
+.muted { color: var(--fb-muted); }
+.eyebrow { font-size: var(--fb-text-md); font-weight: 600; color: var(--fb-muted); }
+.part { break-before: page; }
+.part > header { border-bottom: 1px solid var(--fb-outline-strong); padding-bottom: 4mm; margin-bottom: 6mm; }
+.part > header h1 { margin-top: 1mm; }
+.part > header p { margin: 2mm 0 0; color: var(--fb-muted); }
+
+/* title page */
+.cover { page: cover; }
+.cover h1 { margin: 1mm 0 4mm; }
+.cover .rule { width: 34mm; height: 3px; border-radius: 999px; background: var(--fb-primary); margin-bottom: 4mm; }
+.cover .stand { font-size: var(--fb-text-md); color: var(--fb-muted); font-variant-numeric: tabular-nums; }
+.cover .root { margin-top: 6mm; }
+.cover .root strong { font-size: var(--fb-text-2xl); font-weight: 700; letter-spacing: -.02em; }
+.cover section { margin-top: 6mm; }
+.cover h2 { font-size: var(--fb-text-lg); margin-bottom: 2.5mm; }
+.known p { margin: 0 0 2mm; }
+/* the figures as the app's tiles: what it counts above the number */
+.figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 0 0 4mm; }
+.figure { display: flex; flex-direction: column-reverse; justify-content: space-between; gap: 1mm; padding: 3mm 4mm; border: 1px solid var(--fb-outline-strong); border-radius: var(--fb-radius); }
+.figure b { font-size: var(--fb-text-2xl); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.figure span { font-size: var(--fb-text-sm); font-weight: 500; color: var(--fb-muted); }
+.overview { border-collapse: collapse; width: 100%; font-size: var(--fb-text-md); font-variant-numeric: tabular-nums; }
+.overview th, .overview td { text-align: left; padding: 1mm 2mm; border-bottom: 1px solid var(--fb-outline); }
+.overview th { font-size: var(--fb-text-sm); font-weight: 600; color: var(--fb-muted); background: var(--fb-surface-2); }
+.overview .n { text-align: right; }
+.overview td.g { width: 10mm; color: var(--fb-muted); }
+.contents { list-style: none; margin: 0; padding: 0; }
+.contents li { display: flex; align-items: baseline; gap: 3mm; padding: 1.2mm 0; border-bottom: 1px solid var(--fb-outline); }
+.contents a { text-decoration: none; font-weight: 600; }
+.contents .what { margin-left: auto; font-size: var(--fb-text-md); color: var(--fb-muted); }
+
+/* the tree at a glance */
+.glance { page: wide; break-before: page; }
+.glance header { display: flex; align-items: baseline; gap: 6mm; margin-bottom: 3mm; }
+.glance header p { margin: 0; font-size: var(--fb-text-md); color: var(--fb-muted); }
+.glance svg.ped { width: 100%; height: auto; max-height: 162mm; display: block; }
+.glance .keys { display: flex; gap: 8mm; font-size: var(--fb-text-sm); color: var(--fb-muted); margin-top: 2mm; }
+.glance .keys span:not(.nokey)::before { content: ""; display: inline-block; width: 9mm; height: 0; vertical-align: middle; margin-right: 2mm; border-top: 1.2px solid var(--fb-neutral); }
+.glance .keys span.supposed::before { border-top: 1.6px dashed var(--fb-danger); }
+.glance .keys span.unknown::before { border-top: 1.2px dashed var(--fb-outline-strong); }
+
+/* stories: read as the app prints a story (its 11 pt, its line height), in a column a line can be followed in */
+.toc { list-style: none; margin: 0; padding: 0; columns: 1; }
+.toc li { display: grid; grid-template-columns: 9mm 1fr auto; align-items: baseline; gap: 2mm; padding: 1.2mm 0; border-bottom: 1px solid var(--fb-outline); break-inside: avoid; }
+.toc .no { font-size: var(--fb-text-sm); font-weight: 600; color: var(--fb-muted); font-variant-numeric: tabular-nums; }
+.toc a { text-decoration: none; font-weight: 600; }
+.toc .sub { display: block; font-size: var(--fb-text-md); line-height: 1.4; color: var(--fb-muted); }
+.toc .when { font-size: var(--fb-text-sm); color: var(--fb-muted); font-variant-numeric: tabular-nums; }
+.toc li.era a { font-weight: 500; }
+.story { break-before: page; max-width: 150mm; }
+.story > header { margin-bottom: 7mm; }
+.story > header .eyebrow { display: flex; gap: 3mm; font-variant-numeric: tabular-nums; }
+.story > header .eyebrow .no { color: var(--fb-text); }
+.story h2 { margin: 1mm 0 0; }
+.story .subtitle { margin: 2.5mm 0 0; font-size: var(--fb-text-lg); line-height: 1.4; color: var(--fb-muted); text-wrap: balance; }
+.story .herkunft { margin: 3mm 0 0; font-size: var(--fb-text-md); line-height: 1.45; color: var(--fb-muted); }
+.story.era > header { padding: 5mm 6mm; background: var(--fb-surface-2); border: 1px solid var(--fb-outline); border-radius: var(--fb-radius); }
+.text { font-size: var(--fb-text-lg); line-height: 1.55; }
+.text p { margin: 0 0 1.1em; hyphens: auto; orphans: 3; widows: 3; }
+.text blockquote { margin: 0 0 1.1em; padding: 1mm 4mm; color: var(--fb-muted); border-left: 3px solid var(--fb-outline-strong); }
+.text blockquote p { margin: 0; }
+.text hr { margin: 6mm 0; border: 0; border-top: 1px solid var(--fb-outline-strong); }
+figure { margin: 6mm 0; break-inside: avoid; }
+figure img { display: block; max-width: 100%; max-height: 16cm; margin: 0 auto; border-radius: var(--fb-radius-sm); }
+figcaption { margin-top: 2mm; font-size: var(--fb-text-md); line-height: 1.45; color: var(--fb-muted); text-align: center; text-wrap: balance; }
+/* a word the dictionary explains, and the way to another story */
+a.l { text-decoration: underline dotted var(--fb-muted); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+a.g { text-decoration: underline; text-decoration-color: var(--fb-primary); text-decoration-thickness: 1.2px; text-underline-offset: 3px; }
+a.g .gn { font-size: var(--fb-text-sm); font-weight: 600; color: var(--fb-muted); text-decoration: none; display: inline-block; font-variant-numeric: tabular-nums; }
+.story footer { margin-top: 7mm; padding-top: 3mm; border-top: 1px solid var(--fb-outline-strong); font-size: var(--fb-text-md); line-height: 1.45; break-inside: avoid; }
+.story footer p { margin: 0 0 1.5mm; }
+.story footer .label { font-weight: 600; color: var(--fb-muted); margin-right: 2mm; }
+.story footer a { text-decoration: none; }
+.story footer .num { color: var(--fb-muted); margin-right: 1mm; font-variant-numeric: tabular-nums; }
+.story footer ul { margin: 0; padding: 0 0 0 4mm; } .story footer li { margin: 0 0 .6mm; }
+.story footer a.out { text-decoration: underline; text-decoration-color: var(--fb-primary); text-underline-offset: 2px; }
+
+/* dictionary */
+.words { columns: 2; column-gap: 9mm; }
+.word { break-inside: avoid; margin: 0 0 5mm; }
+.word h3 { font-size: var(--fb-text-base); }
+.word p { margin: .8mm 0 0; font-size: var(--fb-text-md); line-height: 1.45; }
+.word .in { font-size: var(--fb-text-sm); color: var(--fb-muted); margin-top: 1mm; }
+.word .in a { text-decoration: none; }
+
+/* register */
+.register { border-collapse: collapse; width: 100%; font-size: var(--fb-text-md); line-height: 1.35; table-layout: fixed; }
+.register col.nr { width: 10mm; } .register col.who { width: 38mm; } .register col.life { width: 33mm; } .register col.places { width: 33mm; } .register col.line { width: 19mm; }
+.register td.life span { display: block; }
+.register td.life, .register .nr { font-variant-numeric: tabular-nums; }
+.register th, .register td { text-align: left; vertical-align: top; padding: 1.1mm 1.6mm; border-bottom: 1px solid var(--fb-outline); }
+.register thead th { font-size: var(--fb-text-xs); font-weight: 600; color: var(--fb-muted); background: var(--fb-surface-2); border-bottom: 1px solid var(--fb-outline-strong); }
+.register thead { display: table-header-group; }
+.register tr { break-inside: avoid; }
+.register .gen th { font-size: var(--fb-text-base); font-weight: 600; padding-top: 5mm; border-bottom: 1px solid var(--fb-outline-strong); }
+.register .gen th span { font-size: var(--fb-text-sm); font-weight: 400; color: var(--fb-muted); margin-left: 2mm; }
+.register .nr { width: 11mm; color: var(--fb-muted); }
+.register .who b { font-weight: 600; }
+.register .who .alias { display: block; color: var(--fb-muted); }
+.register .line { font-size: var(--fb-text-sm); color: var(--fb-muted); }
+.register .flag { display: block; color: var(--fb-danger); font-size: var(--fb-text-xs); font-weight: 600; }
+
+/* questions: a card each, as the app's tasks */
+.questions h2 { font-size: var(--fb-text-lg); margin: 7mm 0 3mm; }
+.q { break-inside: avoid; padding: 4mm 5mm; margin-bottom: 4mm; border: 1px solid var(--fb-outline-strong); border-radius: var(--fb-radius); }
+.q h3 { font-size: var(--fb-text-base); line-height: 1.35; }
+.q .meta { font-size: var(--fb-text-sm); color: var(--fb-muted); margin: .5mm 0 2mm; }
+.q p { margin: 0 0 1.5mm; }
+.q > :last-child { margin-bottom: 0; }
+.q .label { font-weight: 600; }
+.q ul { list-style: none; margin: 0 0 1.5mm; padding: 0; }
+.q li { margin: 0 0 .8mm; padding-left: 6mm; text-indent: -6mm; }
+.q .ways { font-size: var(--fb-text-md); color: var(--fb-muted); }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="eyebrow">{{t "ahnen.eyebrow"}}</div>
+  <h1>{{t "ahnen.title" "name" .Name}}</h1>
+  <div class="rule"></div>
+  <div class="stand">{{t "ahnen.stand" "date" .Stand}}</div>
+
+  <div class="root">
+    <strong>{{.Root.Name}}</strong>{{with .Root.Born}}, {{.}}{{end}}<br>
+    {{with .Parents}}{{.}}{{end}}{{with .ParentsMarriage}}; {{t "ahnen.parents_married" "married" .}}{{end}}{{if or .Parents .ParentsMarriage}}.{{end}}
+  </div>
+
+  <section class="known">
+    <h2>{{t "ahnen.known"}}</h2>
+    <div class="figures">
+      <div class="figure"><b>{{.Known}}</b><span>{{t "ahnen.fig.known"}}</span></div>
+      <div class="figure"><b>{{.Generations}}</b><span>{{t "ahnen.fig.generations"}}</span></div>
+      {{if .Oldest}}<div class="figure"><b>{{.Oldest}}</b><span>{{t "ahnen.fig.oldest"}}</span></div>{{end}}
+      <div class="figure"><b>{{len .Stories}}</b><span>{{t "ahnen.fig.stories"}}</span></div>
+    </div>
+    {{with .CountryText}}<p>{{t "ahnen.countries" "countries" .}}</p>{{end}}
+    {{with .LineText}}<p>{{tm "ahnen.lines" "lines" .}}</p>{{end}}
+    {{if eq .SupposedLinks 1}}<p>{{t "ahnen.supposed.one"}}</p>{{else if .SupposedLinks}}<p>{{t "ahnen.supposed.many" "n" (n .SupposedLinks)}}</p>{{end}}
+  </section>
+
+  <section>
+    <h2>{{t "ahnen.how_many"}}</h2>
+    <table class="overview">
+      <tr><th>{{t "ahnen.col.gen"}}</th><th>{{t "ahnen.col.who"}}</th>{{range .Sides}}<th class="n">{{.}}</th>{{end}}</tr>
+      {{range .Overview}}<tr><td class="g">{{.Number}}</td><td>{{.Title}}</td>{{range .Cells}}<td class="n">{{.}}</td>{{end}}</tr>{{end}}
+    </table>
+  </section>
+
+  <section>
+    <h2>{{t "ahnen.contents"}}</h2>
+    <ul class="contents">
+      {{if .Tree}}<li><a href="#baum">{{t "ahnen.glance"}}</a><span class="what">{{t "ahnen.glance.what"}}</span></li>{{end}}
+      {{with .Stories}}<li><a href="#geschichten">{{t "ahnen.stories"}}</a><span class="what">{{t "ahnen.contents.stories" "n" (n (len .))}}</span></li>{{end}}
+      {{with .Words}}<li><a href="#woerterbuch">{{t "ahnen.words"}}</a><span class="what">{{t "ahnen.contents.words" "n" (n (len .))}}</span></li>{{end}}
+      <li><a href="#register">{{t "ahnen.register"}}</a><span class="what">{{t "ahnen.contents.register" "n" (n .Known)}}</span></li>
+      {{if or .Direct .Ancestral}}<li><a href="#fragen">{{t "ahnen.questions"}}</a><span class="what">{{t "ahnen.questions.what"}}</span></li>{{end}}
+    </ul>
+  </section>
+</section>
+
+{{with .Tree}}
+<section class="glance" id="baum">
+  <header>
+    <h1>{{t "ahnen.glance"}}</h1>
+    <p>{{t "ahnen.glance.intro" "n" (n (dec (len .Columns))) "all" (n $.Generations)}}</p>
+  </header>
+  {{template "pedigree" .}}
+  <div class="keys"><span>{{t "ahnen.key.proven"}}</span><span class="supposed">{{t "ahnen.key.supposed"}}</span><span class="unknown">{{t "ahnen.key.unknown"}}</span><span class="nokey">{{t "ahnen.key.number"}}</span></div>
+</section>
+{{end}}
+
+{{with .Stories}}
+<section class="part" id="geschichten">
+  <header>
+    <div class="eyebrow">{{t "ahnen.part" "n" "1"}}</div>
+    <h1>{{t "ahnen.stories"}}</h1>
+    <p>{{tm "ahnen.stories.intro" "mark" (t "ahnen.era_mark")}}</p>
+  </header>
+  <ol class="toc">
+    {{range .}}<li{{if .Era}} class="era"{{end}}><span class="no">{{.Num}}{{if .Era}} {{t "ahnen.era_mark"}}{{end}}</span><span><a href="#g-{{.Key}}">{{.Title}}</a><span class="sub">{{.Subtitle}}</span></span><span class="when">{{.When}}</span></li>
+    {{end}}
+  </ol>
+</section>
+{{range .}}
+<article class="story{{if .Era}} era{{end}}" id="g-{{.Key}}">
+  <header>
+    <div class="eyebrow"><span class="no">{{if .Era}}{{t "ahnen.era"}}{{else}}{{t "ahnen.story"}}{{end}} {{.Num}}</span>{{with .When}}<span>{{.}}</span>{{end}}{{with .Epochs}}<span>{{range $i, $e := .}}{{if $i}} · {{end}}{{$e}}{{end}}</span>{{end}}</div>
+    <h2>{{.Title}}</h2>
+    {{with .Subtitle}}<p class="subtitle">{{.}}</p>{{end}}
+    {{with .Herkunft}}<p class="herkunft">{{.}}</p>{{end}}
+  </header>
+  {{with .Lead}}<figure><img src="{{.Src}}" alt="{{.Text}}"><figcaption>{{.Text}}</figcaption></figure>{{end}}
+  <div class="text">{{.Body}}</div>
+  {{range .After}}<figure><img src="{{.Src}}" alt="{{.Text}}"><figcaption>{{.Text}}</figcaption></figure>{{end}}
+  {{if or .Places .Further .Sources}}
+  <footer>
+    {{with .Places}}<p><span class="label">{{t "ahnen.places"}}</span>{{range $i, $p := .}}{{if $i}} · {{end}}{{$p}}{{end}}</p>{{end}}
+    {{with .Further}}<p><span class="label">{{t "ahnen.further"}}</span>{{range $i, $r := .}}{{if $i}} · {{end}}<a href="#g-{{$r.Key}}"><span class="num">{{$r.Num}}</span>{{$r.Title}}</a>{{end}}</p>{{end}}
+    {{with .Sources}}<p><span class="label">{{t "ahnen.sources"}}</span></p><ul>{{range .}}<li><a class="out" href="{{.URL}}">{{.Titel}}</a></li>{{end}}</ul>{{end}}
+  </footer>
+  {{end}}
+</article>
+{{end}}
+{{end}}
+
+{{with .Words}}
+<section class="part" id="woerterbuch">
+  <header>
+    <div class="eyebrow">{{t "ahnen.part" "n" "2"}}</div>
+    <h1>{{t "ahnen.words"}}</h1>
+    <p>{{t "ahnen.words.intro"}}</p>
+  </header>
+  <div class="words">
+    {{range .}}<div class="word" id="l-{{.Key}}"><h3>{{.Word}}</h3>{{.Text}}<div class="in">{{t "ahnen.words.in"}} {{range $i, $r := .In}}{{if $i}}, {{end}}<a href="#g-{{$r.Key}}">{{$r.Num}} {{$r.Title}}</a>{{end}}</div></div>
+    {{end}}
+  </div>
+</section>
+{{end}}
+
+<section class="part" id="register">
+  <header>
+    <div class="eyebrow">{{t "ahnen.part" "n" "3"}}</div>
+    <h1>{{t "ahnen.register"}}</h1>
+    <p>{{t "ahnen.register.intro"}}</p>
+  </header>
+  <table class="register">
+    <colgroup><col class="nr"><col class="who"><col class="life"><col class="places"><col><col class="line"></colgroup>
+    <thead><tr><th class="nr">{{t "ahnen.col.nr"}}</th><th>{{t "ahnen.col.name"}}</th><th>{{t "ahnen.col.life"}}</th><th>{{t "ahnen.col.places"}}</th><th>{{t "ahnen.col.job"}}</th><th>{{t "ahnen.col.line"}}</th></tr></thead>
+    <tbody>
+    {{$gen := 0}}{{range .People}}{{if ne .Gen $gen}}{{$gen = .Gen}}<tr class="gen"><th colspan="6">{{gentitle .Gen}}<span>{{t "ahnen.generation" "n" (n .Gen)}}</span></th></tr>{{end}}
+    <tr><td class="nr">{{.Kekule}}</td><td class="who"><b>{{.Name}}</b>{{with .Alias}}<span class="alias">{{.}}</span>{{end}}{{if .Supposed}}<span class="flag">{{t "ahnen.supposed_link" "child" .Child}}</span>{{end}}</td><td class="life">{{range .Life}}<span>{{.}}</span>{{end}}</td><td>{{.Places}}</td><td>{{range $i, $j := .Jobs}}{{if $i}}, {{end}}{{$j}}{{end}}</td><td class="line">{{.Line}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+
+{{if or .Direct .Ancestral}}
+<section class="part questions" id="fragen">
+  <header>
+    <div class="eyebrow">{{t "ahnen.part" "n" "4"}}</div>
+    <h1>{{t "ahnen.questions"}}</h1>
+    <p>{{t "ahnen.questions.intro"}}</p>
+  </header>
+  {{with .Direct}}
+  <h2>{{t "ahnen.questions.direct"}}</h2>
+  {{range .}}{{template "question" .}}{{end}}
+  {{end}}
+  {{with .Ancestral}}
+  <h2>{{t "ahnen.questions.ancestral"}}</h2>
+  <p class="muted">{{t "ahnen.questions.anyone"}}</p>
+  {{range .}}{{template "question" .}}{{end}}
+  {{end}}
+</section>
+{{end}}
+
+</body>
+</html>
+
+{{define "question"}}
+<div class="q">
+  <h3>{{.Title}}</h3>
+  <div class="meta">{{with .Kind}}{{.}}{{end}}{{with .For}} · {{t "ahnen.q.for"}} {{.}}{{end}}{{with .About}} · {{t "ahnen.q.about"}} {{.}}{{end}}</div>
+  {{range $i, $p := .Why}}<p>{{if not $i}}<span class="label">{{t "ahnen.q.why"}} </span>{{end}}{{$p}}</p>{{end}}
+  {{with .Questions}}<ul>{{range .}}<li>{{.}}</li>{{end}}</ul>{{end}}
+  {{with .Ways}}<p class="ways"><span class="label">{{t "ahnen.q.ways"}} </span>{{range $i, $w := .}}{{if $i}} · {{t "ahnen.q.or"}} {{end}}{{$w}}{{end}}</p>{{end}}
+</div>
+{{end}}

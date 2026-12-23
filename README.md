@@ -1,0 +1,105 @@
+# Stammbuch research framework
+
+A way of researching a family's history with AI agents, and the tools for it: from the first questions to a
+family tree in which every statement has a source, and to stories about the people in it that the family reads in
+its own private web app, [webtrees](https://webtrees.net) with the [Stammbuch theme](https://github.com/tomhanoldt/webtrees-theme-stammbuch).
+*Stammbuch* is the old German word for a family book.
+
+This repository is the framework: knowledge, tools and an empty research folder to start from. It holds no
+family. The research of a family lives in a folder of its own, made with `make new`, and stays private.
+
+It was distilled from a real project in which one family was researched this way. What that project learnt about
+sources, accounts, searching, traps and writing is here; the family itself is not.
+
+## What you end up with
+
+1. **A research folder** for one family (private, on your machine): the tree as a GEDCOM file, a proof chain for
+   every link that was proven or disproven, the facsimiles, the reports of every search, and the stories.
+2. **The family's app**: [webtrees](https://webtrees.net) with the Stammbuch theme (the companion repository
+   `webtrees-theme-stammbuch`), into which the research folder loads tree, pictures, places and stories. Relatives
+   sign in, read their stories, see how sure each link is, take over small research tasks and upload what they have
+   at home.
+3. **Printouts for relatives without the app**: for one person, a booklet of their ancestors (what is known, the
+   tree at a glance, their stories, a dictionary, a register, the open questions to the family) and a poster with
+   every known generation on one large page, both as PDF (`cd tools && make ahnen ahnen-poster ROOT=I1`).
+
+## The idea in five sentences
+
+- **Evidence before guess.** An index is not an original, a negative finding needs a control probe, a
+  contradiction stays with its mechanism, and what was disproven goes into the data so that nobody checks it twice.
+- **One source of facts.** The tree (`stammbaum/familie.ged`) carries every fact with its source and a rating;
+  reasons live in the proof chains; narration lives in the stories; everything else points there.
+- **Agents search, a person decides.** A main thread hands single questions to background agents, reads their
+  reports and works them in. The person signs in to portals, sends letters, pays, and reads every story before
+  the family sees it.
+- **Stories, checked against the tree.** A story is one scene or one question, written by a model from a
+  material package and checked by a program: every year and every surname in it must be anchored in the tree.
+- **The data stays with the family.** Nothing about living people goes to a portal, a search engine or a public
+  repository.
+
+## What is in this repository
+
+| Folder | What |
+|---|---|
+| `knowledge/` | What was learnt: [method](knowledge/METHOD.md), [evidence in the tree](knowledge/EVIDENCE.md), [proof chains and contradictions](knowledge/PROOFS.md), [sources by question](knowledge/SOURCES.md) with experience per portal and archive (`knowledge/sources/`), [closure periods and techniques](knowledge/HANDBOOK.md), [offices and letter templates](knowledge/REQUESTS.md), [accounts](knowledge/ACCOUNTS.md), [how research becomes stories](knowledge/STORIES.md), and the [questionnaire](knowledge/QUESTIONNAIRE.md) a new project starts with |
+| `template/` | The empty research folder of a family: the instructions for agents (`AGENTS.md`), the family profile (`FAMILY.md`), the working files and the rules for stories (`GESCHICHTEN-PROMPT.md`) |
+| `tools/` | Go: checks the stories against the tree, checks that everything shown has a source, builds the material package for a story, the import files for the app and the booklet and the poster of a person's ancestors for relatives without the app |
+| `server/` | Make targets: build and load into the app, the family's suggestions coming back from the app, one model run per story, phone photos of documents made readable |
+| `nara-scrape/` | Go: full-text search in films of the US National Archives catalogue |
+| `example/` | An invented family (the Musters of Lindenau) that runs through all checks |
+
+## Start
+
+```sh
+make test       # the tools' tests
+make example    # an invented family through every check, built into build/
+make new DEST=$HOME/families/<name>/research              # the research folder of one family
+make app DEST=$HOME/families/<name>/research PORT=8090    # its own clone of the app beside it
+```
+
+Then follow **[START.md](START.md)**: set up the app for this family, hold the first session with the
+questionnaire, and decide which accounts are worth having.
+
+## Language
+
+The framework is written in English. A family's research folder is written in the family's language. Two things
+are German in every language because the framework grew up on German records and German prose, and they are the
+data format shared with the app:
+
+- **Names the tools read**: `stammbaum/familie.ged`, `BEWEISKETTEN.md` (proof chains), `WIDERSPRUECHE.md`
+  (contradictions), `STOFF.md` (raw material), `ZEITBILDER.md` (time pictures), `ORTE.md` and `orte.geojson`
+  (places), `epochen.tsv` (epochs), `geschichten/` (stories), `lexikon/` (lexicon), `METHODIK.md`,
+  `PRUEFMATRIX.md` (search matrix), `scratchpad/recherche` (reports), `scratchpad/urkunden` (facsimiles),
+  `scratchpad/vorschlaege` (suggestions); the make targets (`make geschichte`, `make quellen`, …).
+- **Words inside the files**: the status of a chain (BELEG documented, INDIZ circumstantial, WIDERLEGT disproven,
+  OFFEN open), the marks on raw material (`[BELEG] [INDIZ] [ALLGEMEIN] [ZU PRÜFEN]`), the keys and values in a
+  story's head (`schluessel`, `art: szene`, `grundlage: belegt`, …), the marks in the tree (`REFN WIDERLEGT`,
+  `REFN FAMILIENANGABE`, …). Each is explained where it is used.
+
+**The language of the stories** is the family's choice. Everything in the tools that depends on it is in one file
+per language, a language pack `tools/lang/<code>.md`: the word lists of the story check, the endings of words and
+names, dates, and every text the tools write for the family or for the model that writes a story (which reads the
+pack's section "For the writer"). The rules for kinship words are beside it in `tools/kinship_<code>.go`.
+
+- **Shipped:** German (`de`, the default and the reference), English (`en`) and Spanish (`es`). English and Spanish
+  are first versions: no real stories have been written with them yet, so have a native speaker read the pack.
+- **Choose:** `make new DEST=… LANGUAGE=en`, or later `LANGUAGE := en` in the research folder's `config.mk`.
+- **Add a language:** copy a pack to `tools/lang/<code>.md` and translate what follows the colons; write
+  `tools/kinship_<code>.go` and enter it in `kinships` (`tools/kinship.go`). `cd tools && make check` holds every
+  pack against the German one, so that none lacks a text.
+
+The knowledge about sources covers the regions the original research worked in: central Germany, Berlin, the
+former Prussian eastern provinces, Slovakia and Hungary, the Soviet Union, the GDR. The method holds elsewhere;
+the sources have to be opened up anew and written down: in the framework in `knowledge/sources/`, in a research
+folder in `knowledge/NOTES.md`.
+
+## What it does not do
+
+- It does not sign in anywhere, pay, send letters or contact anyone. People do that.
+- It does not replace reading the original. Machine reading of old handwriting is a help for finding the line,
+  never evidence.
+- It does not publish a family. The app requires a login and is meant to run inside a private network.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The companion app is licensed separately (GPL-3.0, like webtrees).

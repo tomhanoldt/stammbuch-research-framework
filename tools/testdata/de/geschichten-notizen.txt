@@ -1,0 +1,37 @@
+belegt []: 
+erschlossen [S2]: 
+ueberliefert [S2]: So erzählt man es in der Familie.
+erinnert []: So erzählt man es in der Familie.
+erinnert [S1]: So erzählt man es in der Familie.
+erinnert [S2]: So erinnert es Anna Neumann, 2026.
+erinnert [S2 S3]: So erinnern es Anna Neumann und Die forschende Person, 2026.
+erinnert [S9]: So erzählt man es in der Familie.
+gemischt []: So erzählt man es in der Familie.
+gemischt [S2]: Manches darin erzählt Anna Neumann, 2026.
+gemischt [S3 S2]: Manches darin erzählen Die forschende Person und Anna Neumann, 2026.
+erinnert drei, ohne Jahr: So erinnern es Anna Neumann, Karl Neumann und Berta Kraus.
+gemischt drei, ohne Jahr: Manches darin erzählen Anna Neumann, Karl Neumann und Berta Kraus.
+
+--- die-toepferei
+# Die Töpferei
+
+*Ein Töpfer und sein Vater*
+
+Otto Neumann heiratete 1921. Die Töpferei brannte 1932 ab, und zwischen 1870 und 1914
+gaben viele auf. Sein Sohn Karl kam um 1960 zur Welt, und „du sollst Töpfer werden“,
+soll Otto gesagt haben.
+
+*Bild: Die Töpferei 1985.*
+
+1985 heiratete Karl Berta Kraus, und die Neumanns blieben Töpfer.
+
+--- annas-garten
+# Annas Garten
+
+*Was Anna erzählt*
+
+*So erinnert es Anna Neumann, 2026.*
+
+Anna erzählt, sie sei 1990 im Frühling geboren.
+
+Im Garten wuchsen Bohnen.

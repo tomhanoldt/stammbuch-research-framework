@@ -1,0 +1,24 @@
+schluessel	name	von	bis	region	kurz
+# The fixed list of epochs (tools/epochen.go): stories name only these names in their head (epochen: [Kaiserreich]),
+# the lexicon names the schluessel, the app draws them as bands on the time line. Six columns, separated by tabs.
+# Texts are for the family's readers, in the family's language. This starter list holds a few German and European
+# epochs; delete what your family never lived through and add what is missing, before a story names it.
+# region: where the epoch applies, as readers name it. The poster of the ancestors (make ahnen-poster) draws an
+# epoch on a side when its region names a country the people of that side were born in, or is "Europa" or empty;
+# a region that is a former state lists its states of today in the language pack ("Former states").
+# The last epoch (the one still running) ends in the year this list was made: move its bis on from time to time
+# (an empty bis is not accepted).
+# Regional epochs of your own go in the same way, for example (remove the # and write the columns with tabs):
+# koenigreich-preussen	Königreich Preußen	1701	1918	Deutschland	Der größte deutsche Staat, regiert vom König aus Berlin. Ab 1871 war der preußische König zugleich deutscher Kaiser.
+# koenigreich-bayern	Königreich Bayern	1806	1918	Bayern	Bayern war ein Königreich mit eigenem König in München, ab 1871 ein Teil des Deutschen Reichs.
+napoleonische-zeit	Napoleonische Zeit	1799	1815	Europa	Napoleon herrschte ab 1799 über Frankreich und führte Krieg in ganz Europa. Auch in Deutschland zogen Armeen durch die Dörfer, und Grenzen änderten sich, bis er 1815 endgültig besiegt war.
+deutscher-bund	Deutscher Bund	1815	1866	Deutschland	Nach Napoleon schlossen sich die deutschen Staaten zu einem lockeren Bund zusammen. Jeder Staat blieb ein eigenes Land mit eigenem Fürsten.
+kaiserreich	Kaiserreich	1871	1918	Deutschland	1871 wurde aus vielen deutschen Staaten ein Reich mit einem Kaiser an der Spitze. Es wuchsen Fabriken, Eisenbahnen und Städte; das Reich endete mit der Niederlage im Ersten Weltkrieg.
+erster-weltkrieg	Erster Weltkrieg	1914	1918	Europa	Der Krieg, in dem Deutschland und Österreich-Ungarn gegen Frankreich, Großbritannien, Russland und später die USA kämpften. Fast jede Familie verlor Väter, Söhne oder Brüder.
+weimarer-republik	Weimarer Republik	1918	1933	Deutschland	Die erste Demokratie in Deutschland. Frauen durften zum ersten Mal wählen; Inflation, Arbeitslosigkeit und Straßenkämpfe zwischen den Parteien machten die Jahre unruhig.
+nationalsozialismus	Nationalsozialismus	1933	1945	Deutschland	Die Diktatur Hitlers und der NSDAP. Wer widersprach, kam in Haft oder ins Konzentrationslager; Juden und viele andere wurden verfolgt und ermordet.
+zweiter-weltkrieg	Zweiter Weltkrieg	1939	1945	Europa	Der Krieg, den Deutschland 1939 mit dem Überfall auf Polen begann. Er kostete weit über fünfzig Millionen Menschen das Leben und endete im Mai 1945 in Europa mit der Niederlage Deutschlands.
+nachkriegszeit	Nachkriegszeit	1945	1949	Deutschland	Die Jahre nach dem Krieg, in denen die vier Siegermächte Deutschland besetzt hielten. Städte lagen in Trümmern, Millionen Menschen waren auf der Flucht oder suchten ihre Angehörigen.
+bundesrepublik	Bundesrepublik	1949	1990	Westdeutschland	Die Bundesrepublik Deutschland, der demokratische Staat im Westen Deutschlands, mit der Hauptstadt Bonn.
+ddr	DDR	1949	1990	Ostdeutschland	Die Deutsche Demokratische Republik, der Staat im Osten Deutschlands, regiert von der SED. 1990 trat sie der Bundesrepublik bei.
+vereintes-deutschland	Vereintes Deutschland	1990	2026	Deutschland	Am 3. Oktober 1990 trat die DDR der Bundesrepublik bei, und Deutschland war wieder ein Staat.

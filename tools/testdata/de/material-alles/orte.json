@@ -1,0 +1,118 @@
+[
+  {
+    "schluessel": "altstadt",
+    "kurzname": "Altstadt",
+    "name": "Altstadt, Musterkreis, Deutschland",
+    "lat": 0,
+    "lon": 0,
+    "koordinaten_quelle": "",
+    "personen": [
+      "@I1@"
+    ],
+    "jahre": [
+      "1900",
+      "1902",
+      "1905",
+      "1908",
+      "1912",
+      "1915"
+    ],
+    "ereignisse": [
+      "Heirat Emil Lindner (@I1@) und Greta Lindner (@I8@) 12. Januar 1900",
+      "Aufgebot Emil Lindner (@I1@) und Greta Lindner (@I8@) vor Juni 1905",
+      "Ehevertrag Emil Lindner (@I1@) und Greta Lindner (@I8@) zwischen 11. Dezember 1911 und 1912",
+      "Scheidung Emil Lindner (@I1@) und Greta Lindner (@I8@) 5 MAI 1900",
+      "Verlobung Emil Lindner (@I1@) und Greta Lindner (@I8@) ca. 3. März 1902",
+      "Silberhochzeit Emil Lindner (@I1@) und Greta Lindner (@I8@) von August 1907 bis 9. September 1908",
+      "Volkszählung Emil Lindner (@I1@) und Greta Lindner (@I8@) INT 1914 (geschätzt)",
+      "Wohnort Emil Lindner (@I1@) und Greta Lindner (@I8@) 1915"
+    ],
+    "text": "Heirat Emil Lindner (@I1@) und Greta Lindner (@I8@) 12. Januar 1900; Aufgebot Emil Lindner (@I1@) und Greta Lindner (@I8@) vor Juni 1905; Ehevertrag Emil Lindner (@I1@) und Greta Lindner (@I8@) zwischen 11. Dezember 1911 und 1912 und 5 weitere"
+  },
+  {
+    "schluessel": "lindenau",
+    "kurzname": "Lindenau",
+    "name": "Lindenau (Musterkreis)",
+    "name_heute": "Lindenau, Musterkreis",
+    "status": "BELEG",
+    "lat": 51.4,
+    "lon": 11.4,
+    "koordinaten_quelle": "orte.geojson",
+    "personen": [
+      "@I1@"
+    ],
+    "jahre": [
+      "1900",
+      "1901",
+      "1902",
+      "1903",
+      "1904",
+      "1905",
+      "1906",
+      "1908",
+      "1909",
+      "1910",
+      "1912",
+      "1913",
+      "1915"
+    ],
+    "ereignisse": [
+      "Geburt Emil Lindner (@I1@) 12. Januar 1900",
+      "Taufe Emil Lindner (@I1@) Februar 1901",
+      "Taufe Emil Lindner (@I1@) ca. 3. März 1902",
+      "Konfirmation Emil Lindner (@I1@) ca. April 1903",
+      "Erstkommunion Emil Lindner (@I1@) errechnet 1. Mai 1904",
+      "Tod Emil Lindner (@I1@) vor Juni 1905",
+      "Begräbnis Emil Lindner (@I1@) nach 7. Juli 1906",
+      "Einäscherung Emil Lindner (@I1@) von August 1907 bis 9. September 1908",
+      "Beruf Emil Lindner (@I1@) ab 10. Oktober 1909",
+      "Wohnort Emil Lindner (@I1@) bis November 1910",
+      "Ausbildung Emil Lindner (@I1@) zwischen 11. Dezember 1911 und 1912",
+      "Religion Emil Lindner (@I1@) BET 1913",
+      "Brand der Schmiede Emil Lindner (@I1@) INT 1914 (geschätzt)",
+      "Brand der Schmiede Emil Lindner (@I1@) 1699/00",
+      "Heirat Emil Lindner (@I1@) 32 Januar 1900",
+      "Aufgebot Emil Lindner (@I1@) 5 MAI 1900",
+      "Ehevertrag Emil Lindner (@I1@) (um Ostern)",
+      "Scheidung Emil Lindner (@I1@) 1915",
+      "Verlobung Emil Lindner (@I1@) 12. Januar 1900",
+      "Auswanderung Emil Lindner (@I1@) Februar 1901",
+      "Einwanderung Emil Lindner (@I1@) ca. 3. März 1902",
+      "Einbürgerung Emil Lindner (@I1@) ca. April 1903",
+      "Volkszählung Emil Lindner (@I1@) errechnet 1. Mai 1904",
+      "Abschluss Emil Lindner (@I1@) vor Juni 1905",
+      "Ruhestand Emil Lindner (@I1@) nach 7. Juli 1906",
+      "Titel Emil Lindner (@I1@) von August 1907 bis 9. September 1908",
+      "Herkunft Emil Lindner (@I1@) ab 10. Oktober 1909",
+      "Besitz Emil Lindner (@I1@) bis November 1910",
+      "Testament Emil Lindner (@I1@) zwischen 11. Dezember 1911 und 1912",
+      "Testamentseröffnung Emil Lindner (@I1@) BET 1913",
+      "Adoption Emil Lindner (@I1@) INT 1914 (geschätzt)",
+      "Webseite Emil Lindner (@I1@) 1699/00",
+      "Beschreibung Emil Lindner (@I1@) 32 Januar 1900",
+      "Kennung Emil Lindner (@I1@) 5 MAI 1900",
+      "Ordination Emil Lindner (@I1@) (um Ostern)",
+      "_MILT Emil Lindner (@I1@) 1915"
+    ],
+    "aus_orte_geojson": [
+      "Emil Lindner * 1900"
+    ],
+    "text": "Geburt Emil Lindner (@I1@) 12. Januar 1900; Taufe Emil Lindner (@I1@) Februar 1901; Taufe Emil Lindner (@I1@) ca. 3. März 1902 und 33 weitere"
+  },
+  {
+    "schluessel": "neudorf",
+    "kurzname": "Neudorf",
+    "name": "Neudorf, Deutschland",
+    "lat": 0,
+    "lon": 0,
+    "koordinaten_quelle": "",
+    "personen": [
+      "@I1@"
+    ],
+    "jahre": [],
+    "ereignisse": [
+      "Heirat Emil Lindner (@I1@) und Jutta Brandt (@I11@)"
+    ],
+    "text": "Heirat Emil Lindner (@I1@) und Jutta Brandt (@I11@)"
+  }
+]

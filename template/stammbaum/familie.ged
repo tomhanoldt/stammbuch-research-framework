@@ -1,0 +1,16 @@
+0 HEAD
+1 SOUR stammbuch-research-framework
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Given /Surname/
+1 SEX U
+1 SOUR @S1@
+2 QUAY 1
+0 @S1@ SOUR
+1 TITL Statements of the person who runs the research
+1 REFN EIGENE-ANGABE
+2 TYPE Quellenart
+0 TRLR

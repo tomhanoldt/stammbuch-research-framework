@@ -1,0 +1,9 @@
+datei	pfad	objekt	personen	art	erlaubt	titel	notiz
+emil.jpg	fotos/emil.jpg	@O1@	@I1@	Foto	ja	Emil am Amboss	Aus dem Album. Rückseite beschriftet. | noch eine
+bild-portraet.jpg		@O3@	@I1@	Foto	ja	Emil um 1920	
+PORTRAIT.png		@O4@	@I1@	Foto	ja		
+brief.pdf		@O5@	@I1@	Foto	ja	Porträt in Worten	
+a-gleich.jpg	a/gleich.jpg	@O7@	@I1@	Foto	ja	Familienfoto am Haus	
+b-gleich.jpg	b/gleich.jpg	@O8@	@I1@	Foto	ja	Ein Portrat	Notiz eins | noch eine
+taufe-ausschnitt.png	scans/taufe-ausschnitt.png	@O2@	@I1@	Ausschnitt	ja	Taufeintrag, Ausschnitt	
+karte.tif		@O6@	@I1@	Dokument	nein	Eine Karte mit Tab	
