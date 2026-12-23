@@ -6,9 +6,9 @@
 # Log to <logfolder>/<name>.json (answer, session_id, cost) and <name>.err. With
 # --resume <name> the run continues the session of that run (correction).
 #
-#   lauf.sh <name> <logfolder> [--resume <name>] <task> <tool>...
+#   run.sh <name> <logfolder> [--resume <name>] <task> <tool>...
 #
-# Model: LAUF_MODELL (default opus).
+# Model: RUN_MODEL (default opus).
 set -euo pipefail
 
 name=$1 log=$2
@@ -25,7 +25,7 @@ shift
 
 cd "$(dirname "$0")/.."
 start=$(date +%s)
-if ! claude -p "$auftrag" ${resume[@]+"${resume[@]}"} --model "${LAUF_MODELL:-opus}" --permission-mode dontAsk \
+if ! claude -p "$auftrag" ${resume[@]+"${resume[@]}"} --model "${RUN_MODEL:-opus}" --permission-mode dontAsk \
 	--output-format json --allowedTools "$@" > "$log/$name.json" 2> "$log/$name.err" \
 	|| grep -q '"is_error":true' "$log/$name.json"; then
 	echo "ERROR: run $name aborted, see $log/$name.json and $log/$name.err" >&2

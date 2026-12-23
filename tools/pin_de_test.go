@@ -245,7 +245,7 @@ func TestGermanMaterialPackage(t *testing.T) {
 	pinnedDir(t, "de/material-alles", out)
 }
 
-// The list of everyone (make personen) with every kind of date in the life span.
+// The list of everyone (make people) with every kind of date in the life span.
 func TestGermanLifeSpansAndDates(t *testing.T) {
 	var b strings.Builder
 	for i, d := range pinDates {

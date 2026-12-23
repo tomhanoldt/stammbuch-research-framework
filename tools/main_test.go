@@ -130,12 +130,12 @@ func TestStoriesAreWrittenForWebtrees(t *testing.T) {
 func TestImportSaysWhatItWroteAndCouldNotPlace(t *testing.T) {
 	si, dir := storyFiles(t, nil)
 	src := filepath.Dir(si.ged)
-	writeFiles(t, src, map[string]string{"import.ged": importGed, "ketten.md": importChains, "orte-import.geojson": importOrte,
+	writeFiles(t, src, map[string]string{"import.ged": importGed, "ketten.md": importChains, "places-import.geojson": importOrte,
 		"METHODIK.md": "# Methodik\n\nText."})
 	out := filepath.Join(src, "build", "familie-import.ged")
 	var err error
 	got := printed(t, func() {
-		err = writeImport(filepath.Join(src, "import.ged"), filepath.Join(src, "ketten.md"), filepath.Join(src, "orte-import.geojson"),
+		err = writeImport(filepath.Join(src, "import.ged"), filepath.Join(src, "ketten.md"), filepath.Join(src, "places-import.geojson"),
 			[]string{filepath.Join(src, "METHODIK.md")}, si, dir, out)
 	})
 	want := "0 stories: 0 errors, 0 warnings, 0 stale\n" +

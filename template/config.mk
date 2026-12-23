@@ -9,6 +9,6 @@
 # (de, en, es); the default is German.
 # LANGUAGE := de
 
-# Folders under scratchpad/urkunden that hold phone photos for `make bilder`.
+# Folders under scratchpad/urkunden that hold phone photos for `make pictures`.
 # Default: every folder named von-* (what relatives bring) or buch-* (photographed books).
 # BILDER_ORDNER := von-oma buch-chronik

@@ -63,7 +63,7 @@ occupations, places and dates: the citation always carries the rating. `PEDI` na
 Everything the family sees in webtrees is documented at least once. **Every person and every statement shown**
 (birth, baptism, death, also as `DEAT Y`, burial, marriage, occupation, residence, …) has its own `SOUR`; one on
 the person is not enough for their events. A statement by the family counts as a source (section 4c).
-`cd tools && make quellen` lists the gaps; `make import` aborts as long as there are any.
+`cd tools && make sources` lists the gaps; `make import` aborts as long as there are any.
 
 Every source is a record of its own, `0 @S<n>@ SOUR`, with title, archive, call number and, where there is one, the
 image as `OBJE`. A correct citation gives: archive, holding, call number or volume, leaf or entry number, date,

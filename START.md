@@ -20,7 +20,7 @@ replaces the tree there. A research folder never shares an app with another fami
 |---|---|
 | Docker | the app, and every tool that is not Go (ImageMagick, jq, node for the app's checks) |
 | Go 1.25.14 or newer, `make`, `git`, `rsync`, `sqlite3` | the tools in `tools/`, `server/`, `nara-scrape/` and the app's make targets |
-| Claude Code, signed in | the main thread and the background agents; `make geschichte` runs `claude -p` for one story |
+| Claude Code, signed in | the main thread and the background agents; `make story` runs `claude -p` for one story |
 | A browser the agent can use (Claude in Chrome) | portals that only work in a signed-in browser: you sign in, the agent reads |
 | The companion app `webtrees-theme-stammbuch` | what the family reads |
 
@@ -116,7 +116,7 @@ You create accounts, sign in and pay. Write into `FAMILY.md` which accounts exis
    was not found (with the control probe), what failed technically.
 3. **Working it in**, at four places: the tree (fact, source, rating), the proof chain, the raw material for
    stories, and the decision whether it becomes a story.
-4. **A story**: `cd server && make geschichte SCHLUESSEL=<key> IDS="I2 I3" AUFTRAG="…"`. A model writes one
+4. **A story**: `cd server && make story KEY=<key> IDS="I2 I3" TASK="…"`. A model writes one
    file, a program checks it against the tree, you read it and set `status: fertig`.
 5. **Into the app**: `cd server && make import`. It checks stories and sources, backs up the app's data, stops if
    relatives have made suggestions in the app that are not worked in yet (`make suggestions`), and then loads
@@ -128,10 +128,10 @@ printed, for one person at a time:
 
 ```sh
 cd tools
-make ahnen ROOT=I12           # the booklet of I12's ancestors, A4: what is known, the tree at a glance, the stories
+make booklet ROOT=I12           # the booklet of I12's ancestors, A4: what is known, the tree at a glance, the stories
                               # of their own people (as "My stories" in the app), a dictionary, the register and
                               # the open questions to the family
-make ahnen-poster ROOT=I12    # every known generation on one large page, for a print shop
+make poster ROOT=I12    # every known generation on one large page, for a print shop
 ```
 
 Both are PDFs in `build/export/` (`<root>-vorfahren.pdf`, `<root>-stammbaum.pdf`). Only stories with `status: fertig` are printed. The words on the pages come
@@ -151,7 +151,7 @@ make update DEST=$HOME/families/<name>/research
 
 It refreshes `knowledge/`, `tools/`, `server/` and `nara-scrape/` there and leaves the family's files alone
 (also `knowledge/NOTES.md` and the photo lists in `server/`). Look at the diff in the research folder, run
-`make -C tools check geschichten-check`, then commit.
+`make -C tools check stories-check`, then commit.
 
 ## 8. What this start does not cover yet
 

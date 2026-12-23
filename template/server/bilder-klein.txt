@@ -1,4 +1,4 @@
-# Exceptions checked by hand for `make bilder-klein` (server/bilder-klein.sh).
+# Exceptions checked by hand for `make pictures-small` (server/pictures-small.sh).
 # One line each: <path under scratchpad/urkunden, as ./…, or a shell pattern> <words>   # reason
 #   grau    PNG in greyscale, although the measurement finds colour: the colour comes only from controls
 #           of the viewer (slider, magnifier, plus) or from own labels, the document itself is grey

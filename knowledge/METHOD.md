@@ -183,8 +183,8 @@ The research runs with a **main thread** and many **background agents**.
   quality of the original, not scaled down as a whole: shrinking destroys exactly the strokes a Kurrent reading
   depends on. A tone correction (ImageMagick `-level 15%,100%`, in Docker) makes pale films readable (23 December
   2026). Keep the page head (year, page number) as a crop of its own beside the entry.
-- **Keep the repository small** in other ways: `cd server && make bilder` crops and straightens phone photos (look
-  first, then replace), `make bilder-klein` shrinks phone photos and scans whose size carries nothing. Whole
+- **Keep the repository small** in other ways: `cd server && make pictures` crops and straightens phone photos (look
+  first, then replace), `make pictures-small` shrinks phone photos and scans whose size carries nothing. Whole
   newspaper issues, whole film images and large raw files stay in `lokal/` (not in Git); the repository holds the
   crops and the single page that is used.
 - **Do not delete evidence.** A facsimile is replaced only when the new shot is better (sharper, more complete, with

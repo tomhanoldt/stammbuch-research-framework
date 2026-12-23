@@ -203,7 +203,7 @@ func TestWriteSuggestions(t *testing.T) {
 		}
 		return p
 	}
-	current := write("pending-aktuell.json", pendingJSON)
+	current := write("pending-current.json", pendingJSON)
 	// Archive: suggestion 13 once more, plus 14 (done) and 15 (open).
 	write("pending-20261220-100000.json", `[{"change_id":13,"change_time":"2026-12-21 11:00:00","xref":"I78","user_name":"ebeispiel","real_name":"","old_gedcom":null,"new_gedcom":"0 @I78@ INDI\n1 NAME Bernd /Beispiel/"},
  {"change_id":14,"change_time":"2026-12-20 09:00:00","xref":"I79","user_name":"u","real_name":"U","old_gedcom":"0 @I79@ INDI\n1 SEX M","new_gedcom":"0 @I79@ INDI\n1 SEX F"},

@@ -395,3 +395,118 @@ func TestTheExampleTranslationIsMadeFromTheExampleStory(t *testing.T) {
 		t.Errorf("stand.original %s, the story is at %s: bring example/geschichten/%s up to the story", trs[0].Stand, originalState(stories[0]), trs[0].File)
 	}
 }
+
+// --- a booklet or a poster for readers of another language (make booklet LANG=<code>) ---
+
+// readerStory loads the good story with a translation and gives it as a reader of `code` gets it.
+func readerStory(t *testing.T, w *StoryWorld, files map[string]string, code string) *Story {
+	t.Helper()
+	stories, fs, _ := loadTranslated(t, w, files)
+	if findingTexts(fs, kindError) != "" || len(stories) != 1 {
+		t.Fatalf("load: %v", fs)
+	}
+	pack, err := packFor(code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return w.forReader(stories, code, pack)[0]
+}
+
+func TestForReaderTakesTheWordsOfTheFinishedTranslation(t *testing.T) {
+	w := storyWorld(t)
+	s := readerStory(t, w, map[string]string{"die-toepferei.en.md": goodTranslation}, "en")
+	if s.Titel != "The pottery" || s.Untertitel != "A potter and his father" || s.Kurz != "Karl Neumann becomes a potter like his father Otto." {
+		t.Errorf("head: %q %q %q", s.Titel, s.Untertitel, s.Kurz)
+	}
+	if !strings.Contains(s.Body, "Otto Neumann married in 1921.") || strings.Contains(s.Body, "heiratete") {
+		t.Errorf("body: %s", s.Body)
+	}
+	if s.Orte[0].Text != "Karl takes over the pottery." || s.Orte[0].Ort != "lindenau" || s.Orte[0].Jahr != 1985 {
+		t.Errorf("the note at the place is the translation's, the place and its year the story's: %+v", s.Orte)
+	}
+	if s.Bilder[0].Text != "The pottery in 1985." || s.Bilder[0].Datei != "fotos/toepferei-1985.jpg" {
+		t.Errorf("the caption is the translation's, the picture the story's: %+v", s.Bilder)
+	}
+	if s.Schluessel != "die-toepferei" || s.Art != "muster" || len(s.Personen) != 3 || s.Von != "1921" {
+		t.Errorf("what the story is anchored at stays: %+v", s)
+	}
+	if s.TextLang != "en" {
+		t.Errorf("the text says which language it is in: %q", s.TextLang)
+	}
+}
+
+func TestForReaderLeavesAStoryWithoutAFinishedTranslationAsItWasWritten(t *testing.T) {
+	w := storyWorld(t)
+	draft := strings.Replace(goodTranslation, "status: fertig", "status: entwurf", 1)
+	stale := strings.Replace(goodTranslation, "stand: {original: STAND}", "stand: {original: 000000000000}", 1)
+	for name, files := range map[string]map[string]string{
+		"none": {}, "a draft": {"die-toepferei.en.md": draft}, "a stale one": {"die-toepferei.en.md": stale},
+		"another language": {"die-toepferei.es.md": strings.Replace(goodTranslation, "sprache: en", "sprache: es", 1)},
+	} {
+		s := readerStory(t, w, files, "en")
+		if s.Titel != "Die Töpferei" || !strings.Contains(s.Body, "heiratete 1921") || s.TextLang != "" {
+			t.Errorf("%s: %q, text language %q", name, s.Titel, s.TextLang)
+		}
+	}
+}
+
+func TestForReaderARegionReadsTheTranslationOfItsLanguage(t *testing.T) {
+	w := storyWorld(t)
+	if s := readerStory(t, w, map[string]string{"die-toepferei.en.md": goodTranslation}, "en-GB"); s.Titel != "The pottery" {
+		t.Errorf("en-GB reads en: %q", s.Titel)
+	}
+	british := strings.Replace(goodTranslation, "sprache: en", "sprache: en-GB", 1)
+	if s := readerStory(t, w, map[string]string{"die-toepferei.en-GB.md": british}, "en"); s.Titel != "The pottery" {
+		t.Errorf("en reads en-GB when there is no other: %q", s.Titel)
+	}
+}
+
+func TestForReaderSaysWhereAStoryComesFromInTheLanguageOfItsText(t *testing.T) {
+	w := storyWorld(t)
+	remembered := strings.NewReplacer("grundlage: belegt", "grundlage: gemischt", "erinnert_von: []", `erinnert_von: ["@S2@"]`).Replace(goodStory)
+	orig, _ := ParseStory("die-toepferei.md", remembered)
+	tr, _ := ParseTranslation("die-toepferei.en.md", strings.Replace(goodTranslation, "STAND", originalState(orig), 1))
+	english, err := packFor("en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	german := w.Herkunft(orig)
+
+	translated := *orig
+	translated.Translations = []*Translation{tr}
+	got := w.forReader([]*Story{&translated}, "en", english)[0]
+	if got.Herkunft == "" || got.Herkunft == german || !strings.Contains(got.Herkunft, "Anna Neumann") {
+		t.Errorf("a translated story: %q (German: %q)", got.Herkunft, german)
+	}
+	alone := *orig
+	if got := w.forReader([]*Story{&alone}, "en", english)[0]; got.Herkunft != german {
+		t.Errorf("a story left as written keeps the sentence in its own language: %q, want %q", got.Herkunft, german)
+	}
+	if lang.Code != "de" {
+		t.Errorf("the language was left at %s", lang.Code)
+	}
+}
+
+func TestTheBookletLinksNoWordsOfTheLexiconInATranslatedText(t *testing.T) {
+	w := storyWorld(t)
+	stories, fs, _ := loadTranslated(t, w, map[string]string{"die-toepferei.en.md": strings.Replace(goodTranslation, "The pottery burnt down", "The Töpferei burnt down", 1)})
+	if findingTexts(fs, kindError) != "" {
+		t.Fatal(fs)
+	}
+	english, _ := packFor("en")
+	lex := []*LexEntry{{Schluessel: "toepferei", Begriff: "Töpferei", Body: "Eine Töpferei brennt Ton."}}
+	hb := heftBuilder{lex: lex, names: w.names, herkunft: func(*Story) string { return "" }, place: func(string) string { return "Lindenau" },
+		picture: func(datei string, max int) (string, error) { return "bilder/" + filepath.Base(datei), nil }}
+	inGerman, words, err := hb.build(stories, stories)
+	if err != nil || len(words) != 1 || !strings.Contains(string(inGerman[0].Body), `href="#l-toepferei"`) {
+		t.Fatalf("the story as written links the word: %v, %d words, %s", err, len(words), inGerman[0].Body)
+	}
+	readers := w.forReader(stories, "en", english)
+	inEnglish, words, err := hb.build(readers, readers)
+	if err != nil || len(words) != 0 || strings.Contains(string(inEnglish[0].Body), `href="#l-toepferei"`) {
+		t.Errorf("the lexicon explains words of the stories' own language: %v, %d words, %s", err, len(words), inEnglish[0].Body)
+	}
+	if !strings.Contains(string(inEnglish[0].Body), "The Töpferei burnt down in 1932") {
+		t.Errorf("the translated text: %s", inEnglish[0].Body)
+	}
+}

@@ -3,7 +3,7 @@ schluessel	name	von	bis	region	kurz
 # the lexicon names the schluessel, the app draws them as bands on the time line. Six columns, separated by tabs.
 # Texts are for the family's readers, in the family's language. This starter list holds a few German and European
 # epochs; delete what your family never lived through and add what is missing, before a story names it.
-# region: where the epoch applies, as readers name it. The poster of the ancestors (make ahnen-poster) draws an
+# region: where the epoch applies, as readers name it. The poster of the ancestors (make poster) draws an
 # epoch on a side when its region names a country the people of that side were born in, or is "Europa" or empty;
 # a region that is a former state lists its states of today in the language pack ("Former states").
 # The last epoch (the one still running) ends in the year this list was made: move its bis on from time to time

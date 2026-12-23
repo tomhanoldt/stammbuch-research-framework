@@ -1,7 +1,7 @@
 # Prompt: write one story
 
 This file is two things at once: the instruction for the model that writes one story, and the configuration of the
-checker (`make geschichten-check`), which reads the three word lists at the end of this file. It belongs to the
+checker (`make stories-check`), which reads the three word lists at the end of this file. It belongs to the
 research folder of a family: adapt it there.
 
 The language of the stories is set by `LANGUAGE` in `config.mk` (default `de`). For everything that depends on
@@ -14,7 +14,7 @@ matter that names the anchors in the tree (the reasoning behind this: `knowledge
 **exactly one** story. The app shows it at the person, the family and the place, in "My stories" and in the reading
 mode by time; map, timeline and who is related to whom come from the tree, not from the story.
 
-`make geschichten-check` checks every story against the tree and reads the three lists at the end of this file for that.
+`make stories-check` checks every story against the tree and reads the three lists at the end of this file for that.
 
 ---
 
@@ -259,7 +259,7 @@ orte:                               # optional: the sentence for the map at a pl
   - {ort: lindenau, jahr: 1902, text: "In summer the mill wheel in Lindenau stands still."}
 bilder:                             # optional: the caption of a picture of the story, datei as in the story
   - {datei: von-anna/foto-toepferei.jpeg, text: "One sentence of caption."}
-stand: {original: 0123456789ab}     # the state of the story's words it was made from: make -C tools uebersetzung-stand SCHLUESSEL=…
+stand: {original: 0123456789ab}     # the state of the story's words it was made from: make -C tools translation-state KEY=…
 status: entwurf                     # entwurf (draft) fertig (done): only a finished translation reaches the app
 ---
 
@@ -280,7 +280,7 @@ On 3 May 1902 …
   words for what is remembered. They are in the pack of this language, `tools/lang/<code>.md` (a region is checked
   with the pack of its language: `en-GB` with `en`). The family's own lists further down are for the language of
   this folder.
-- **The check** (`make geschichten-check`) holds a translation to its story: every year and every surname of the
+- **The check** (`make stories-check`) holds a translation to its story: every year and every surname of the
   tree in the text must be anchored by the story, the pictures are the story's in the story's order, a different
   number of paragraphs is a WARNING, links lead only to stories.
 - **When the story changes**, its translations are STALE: the check names the state the story is at now. Until
@@ -290,60 +290,60 @@ On 3 May 1902 …
 
 ## Tasks
 
-A run (`cd server && make geschichte SCHLUESSEL=… IDS="I1 I2" [KAPITEL="…"] [AUFTRAG="…"]`) receives the task below
-with its values. MATERIAL is a folder written by Go (`make geschichte-material`): `personenkreis.md`,
+A run (`cd server && make story KEY=… IDS="I1 I2" [CHAPTERS="…"] [TASK="…"]`) receives the task below
+with its values. MATERIAL is a folder written by Go (`make story-material`): `personenkreis.md`,
 `personen/<ID>.md` (everything about one person), `stoff.md` (the sections from STOFF.md, chains, contradictions and
 time pictures about these people, with a table of contents of lines at the top), `bilder.tsv` (pictures with a path
 under `scratchpad/urkunden/`), `orte.json` (places with `schluessel` = id from orte.geojson), `geschichten.tsv` (all
 existing stories: schluessel, titel, kurz, hauptpersonen; the targets for references).
 
-**New or harvest** (Neu oder Ernte). Read this file completely, then the AUFTRAG, then from MATERIAL what you need
-(stoff.md through the table of contents, not entirely). If there is KAPITEL (chapters from an older family book): they
+**New or harvest** (Neu oder Ernte). Read this file completely, then the TASK, then from MATERIAL what you need
+(stoff.md through the table of contents, not entirely). If there is CHAPTERS (chapters from an older family book): they
 are the material and the tone; take over what carries, and strike address, method, chains of names and dates,
 transitions, the line of references and everything another story tells. Check every fact against the person files;
-what is not there drops out or is marked as a memory. Write exactly one file, `geschichten/<SCHLUESSEL>.md`, with the
-full front matter (`stand.ged` = STAND, `status: entwurf`). Then check it yourself with `make -s -C tools
-geschichten-check SCHLUESSEL=<SCHLUESSEL>` and fix every finding until no ERROR comes any more (WARNING about length:
+what is not there drops out or is marked as a memory. Write exactly one file, `geschichten/<KEY>.md`, with the
+full front matter (`stand.ged` = STATE, `status: entwurf`). Then check it yourself with `make -s -C tools
+stories-check KEY=<KEY>` and fix every finding until no ERROR comes any more (WARNING about length:
 shorten, if possible). The caller checks once more afterwards.
 
-**Correction** (Korrektur). The findings of the check are in the task. Fix each in `geschichten/<SCHLUESSEL>.md`: add
+**Correction** (Korrektur). The findings of the check are in the task. Fix each in `geschichten/<KEY>.md`: add
 an anchor if the tree carries the statement (look it up in the person file), otherwise change or strike the sentence.
 Never keep a statement the tree does not carry.
 
 **Update** (Nachführung; the check reports STALE). Read the story and the changed records (person files), adapt the
-text, set `stand.ged` to STAND. If a memory is now documented: `grundlage` changes, the memory stays as what was there
+text, set `stand.ged` to STATE. If a memory is now documented: `grundlage` changes, the memory stays as what was there
 first. If it is disproved: `art: legende`. For a source marked `REFN EIGENE-ANGABE` (the researcher's own memory, if
 FAMILY.md says so): not as a legend, but rewrite it as documented or delete the story.
 
-**Translation** (Übersetzung; `cd server && make uebersetzung SCHLUESSEL=… ZIEL=<code>`). Read this file completely
-(especially "Translations"), the story `geschichten/<SCHLUESSEL>.md` and the language pack of ZIEL (first its
-section "For the writer", then its word lists). Write exactly one file, `geschichten/<SCHLUESSEL>.<ZIEL>.md`, with
-the front matter of a translation (`stand.original` = STAND, `status: entwurf`). If the file is there already, the
+**Translation** (Übersetzung; `cd server && make translation KEY=… LANG=<code>`). Read this file completely
+(especially "Translations"), the story `geschichten/<KEY>.md` and the language pack of LANG (first its
+section "For the writer", then its word lists). Write exactly one file, `geschichten/<KEY>.<LANG>.md`, with
+the front matter of a translation (`stand.original` = STATE, `status: entwurf`). If the file is there already, the
 story has moved on: read both, bring the translation up to the story and change only what the story changed. Then
-check with `make -s -C tools geschichten-check SCHLUESSEL=<SCHLUESSEL>` (exactly so) and fix every finding of your
+check with `make -s -C tools stories-check KEY=<KEY>` (exactly so) and fix every finding of your
 file until no ERROR comes any more; never change the story. Report as answer, three lines: what was hard to carry
 over, which words stayed in the original, what a reader of that language should look at.
 
-**Time picture** (Zeitbild; `cd server && make zeitbild SCHLUESSEL=… IDS="…" AUFTRAG="…"`). Read this file completely
-(especially "Time picture"), the AUFTRAG, `epochen.tsv`, the matching sections of `ZEITBILDER.md` and from MATERIAL
+**Time picture** (Zeitbild; `cd server && make time-picture KEY=… IDS="…" TASK="…"`). Read this file completely
+(especially "Time picture"), the TASK, `epochen.tsv`, the matching sections of `ZEITBILDER.md` and from MATERIAL
 the person files of the family members (IDS) for the one sentence about them, `geschichten.tsv` for the link to their
 story. Look up the general history with WebSearch and WebFetch (general terms only); sparingly: usually three to five
-good sources, do not read every page found. Write exactly one file, `geschichten/<SCHLUESSEL>.md`, with the full
-front matter (`art: zeit`, `quellen`, `stand.ged` = STAND, `status: entwurf`), check it with `make -s -C tools
-geschichten-check SCHLUESSEL=<SCHLUESSEL>` (exactly so, with the relative path and without cd: only this call is
+good sources, do not read every page found. Write exactly one file, `geschichten/<KEY>.md`, with the full
+front matter (`art: zeit`, `quellen`, `stand.ged` = STATE, `status: entwurf`), check it with `make -s -C tools
+stories-check KEY=<KEY>` (exactly so, with the relative path and without cd: only this call is
 allowed) and fix every finding. Report as answer, three lines: what the time picture explains, which sources, what
 stayed uncertain.
 
-**Lexicon** (Lexikon; `cd server && make lexikon BEGRIFFE="…"`). Read the section "Lexicon" of this file and
-`epochen.tsv`. For every term in BEGRIFFE: look up how it stands in `geschichten/*.md` and in the tree
+**Lexicon** (Lexikon; `cd server && make lexicon TERMS="…"`). Read the section "Lexicon" of this file and
+`epochen.tsv`. For every term in TERMS: look up how it stands in `geschichten/*.md` and in the tree
 (`stammbaum/familie.ged`, read only) (spelling, forms, meaning in the sentence); look it up with WebSearch and WebFetch
 (only the term, never a name or place from the tree); write `lexikon/<schluessel>.md`. If a term stands neither in the
 stories nor in the tree, or you find no source that explains it: no file, name it in the report. Then `make -s -C
-tools geschichten-check`: no ERROR in the lexicon. Report as answer: one line per term (written, with source, or why
+tools stories-check`: no ERROR in the lexicon. Report as answer: one line per term (written, with source, or why
 not).
 
-Tools: Read, Grep, Glob, Write, Edit and the check; write only `geschichten/<SCHLUESSEL>.md` (Translation: only
-`geschichten/<SCHLUESSEL>.<ZIEL>.md`; Lexicon: only `lexikon/*.md`). No commit. Research only for time picture and lexicon: WebSearch and WebFetch for general history.
+Tools: Read, Grep, Glob, Write, Edit and the check; write only `geschichten/<KEY>.md` (Translation: only
+`geschichten/<KEY>.<LANG>.md`; Lexicon: only `lexikon/*.md`). No commit. Research only for time picture and lexicon: WebSearch and WebFetch for general history.
 Report as answer, three lines: what the story tells, what was struck, what is open.
 
 ---

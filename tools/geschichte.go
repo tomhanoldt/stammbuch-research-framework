@@ -155,6 +155,7 @@ type Story struct {
 	Stale bool // set by the check: anchored records changed since StandGed
 
 	Translations []*Translation // set by LoadStories: the story in other languages (uebersetzung.go)
+	TextLang     string         // set by forReader: the language of the words when they are a translation's ("": as written)
 }
 
 func contains(list []string, s string) bool {
@@ -1218,7 +1219,7 @@ func (w *StoryWorld) checkStale(s *Story, fams []string, add addFunc) {
 	}
 	oldNodes, oldChains, err := w.oldState(s.StandGed)
 	if err != nil {
-		add(kindError, 0, "stand.ged %s: the state cannot be read (%v). If the history was rewritten (rebase) and the tree is the same at the new commit: cd tools && make stand-umstellen ALT=%s NEU=<new commit>", s.StandGed, err, s.StandGed)
+		add(kindError, 0, "stand.ged %s: the state cannot be read (%v). If the history was rewritten (rebase) and the tree is the same at the new commit: cd tools && make state-switch OLD=%s NEW=<new commit>", s.StandGed, err, s.StandGed)
 		return
 	}
 	ids := append(s.people(storyRoles...), fams...)

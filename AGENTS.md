@@ -37,8 +37,9 @@ tree in the app. `config.mk` of the research folder names the app; there is no d
 ## If you work on the framework itself
 
 - **English only**, in documents, comments and the tools' messages. German stays where it is the data format
-  (the file names the tools read, the keys and values in a story's head, status words, marks in the tree, make
-  targets; see README, "Language") and in the German language pack.
+  (the file names the tools read, the keys and values in a story's head, status words, marks in the tree; see
+  README, "Language") and in the German language pack. Everything a person or an agent types is English: make
+  targets, their parameters, the flags of the tools.
 - **No family data, ever**: no names of real people (not even first names or parts of names), no villages,
   streets, dates of life, record or film numbers of single persons, and no account of a case by which a person
   could be recognised. Examples use the invented Muster family of Lindenau. This repository is public.

@@ -37,12 +37,12 @@ itself is in `FAMILY.md`. If it still shows its placeholders (`<name>`, `<date>`
 | `FAMILY.md` | who the family is, lines and spelling variants, accounts, the family's decisions | main thread, after the questionnaire and at every new decision |
 | `stammbaum/familie.ged` | **the only source of facts** (GEDCOM 5.5.1): persons, families, sources, media, counter-evidence, tasks | only the main thread or an agent expressly commissioned to work a report in, never more than one at a time |
 | `BEWEISKETTEN.md` | every proven or rejected connection as a chain `## K<n>.` with links, status, tipping point | working a report in |
-| `geschichten/<schluessel>.md` | **stories**, what the family reads: one file per story with a header that names the anchors in the tree; also **time pictures** (`art: zeit`) | working a report in (`make geschichte`, `make zeitbild`) |
-| `geschichten/<schluessel>.<code>.md` | **translations**: a story in another language for relatives who read that one (`.en.md`, `.es.md`); only its words, held to the story by the check | when the family asks for a language (`make uebersetzung`) |
+| `geschichten/<schluessel>.md` | **stories**, what the family reads: one file per story with a header that names the anchors in the tree; also **time pictures** (`art: zeit`) | working a report in (`make story`, `make time-picture`) |
+| `geschichten/<schluessel>.<code>.md` | **translations**: a story in another language for relatives who read that one (`.en.md`, `.es.md`); only its words, held to the story by the check | when the family asks for a language (`make translation`) |
 | `STOFF.md` | **raw material**: storytelling material that is not yet a story; every sentence marked ([BELEG] documented, [INDIZ] circumstantial evidence, [ALLGEMEIN] general knowledge, [ZU PRÜFEN] to be checked), plus `NAMENSVETTER:` / `NEBENWEG:` (namesake / side path); per section the mark `GESCHICHTE: …` (story) | working a report in |
 | `ZEITBILDER.md` | time context (what was going on then), marked | working a report in |
 | `epochen.tsv` | fixed list of epochs: the only values for `epochen:` in the stories, time bands in the app | main thread |
-| `lexikon/<schluessel>.md` | **lexicon**: words from the stories and the tree, one to four sentences each with a general source | `make lexikon BEGRIFFE="…"` |
+| `lexikon/<schluessel>.md` | **lexicon**: words from the stories and the tree, one to four sentences each with a general source | `make lexicon TERMS="…"` |
 | `WIDERSPRUECHE.md` | contradictions between sources, with mechanism, numbered | working a report in |
 | `ORTE.md` + `orte.geojson` | every place with coordinates, person IDs, status; always change both files together | working a report in |
 | `METHODIK.md` | principles in brief, error log and chronicle of this family (in the app the note `REFN METHODIK`) | main thread |
@@ -57,13 +57,13 @@ itself is in `FAMILY.md`. If it still shows its placeholders (`<name>`, `<date>`
 | `config.mk` | the settings of this folder: the app of this family (`THEME`), the language of the stories (`LANGUAGE`), the folders with phone photos | `make app` writes `THEME`; the person the rest |
 | `README.md` | what this folder is and its commands, for people | – |
 | `server/Makefile` | `make import`: builds into `build/` and loads into the app | – |
-| `build/` | generated import data and the printouts for relatives (`build/export/`), git-ignored | `make import`, `make ahnen` |
+| `build/` | generated import data and the printouts for relatives (`build/export/`), git-ignored | `make import`, `make booklet` |
 | `tools/` | Go: stories check, material package, import generators, source requirement, tests | development with TDD |
 | `nara-scrape/` | Go: full-text search in films of the US National Archives catalogue, a copy of the framework like `tools/` | development with TDD |
 | `tools/lang/<code>.md` | **language packs**: everything in the tools that depends on the language of the stories (word lists of the check, endings, dates, the texts the tools write, "For the writer"); `LANGUAGE` in `config.mk` chooses one (`de`, `en`, `es`) | a copy of the framework, like `tools/` |
 | `GESCHICHTEN-PROMPT.md` | rules, format and commissions for a story; the family's own word lists, which the check adds to those of the language pack | main thread |
 
-In working files, persons are named by their ID (`@I12@`); check before use with `cd tools && make personen`.
+In working files, persons are named by their ID (`@I12@`); check before use with `cd tools && make people`.
 `@I1@` is the starting person. Family statements are sources of their own with `REFN FAMILIENANGABE`
 (family statement; `knowledge/EVIDENCE.md` §4c); which ones exist is in `FAMILY.md`.
 
@@ -159,14 +159,14 @@ then costs one part, not the whole report.
 4. **Story**: Test the find against the criteria (`GESCHICHTEN-PROMPT.md`, "What makes a story", i.e. what
    becomes a story) and write the decision into STOFF.md at the section: `GESCHICHTE: <schluessel>`,
    `GESCHICHTE: <schluessel> (Einschub)` (insertion) or `GESCHICHTE: nein (<reason for exclusion>)`.
-   - New story: `cd server && make geschichte SCHLUESSEL=<schluessel> IDS="I2 I3" AUFTRAG="<what is to be told,
+   - New story: `cd server && make story KEY=<schluessel> IDS="I2 I3" TASK="<what is to be told,
      kind, load-bearing criteria, basis, weight>"` (one model run; writes only `geschichten/<schluessel>.md`,
-     checks itself, then `make geschichten-check`).
+     checks itself, then `make stories-check`).
    - If the find changes an existing story (or the check reports it as STALE): bring it up to date, the same run
-     with AUFTRAG "Nachführung: <what has changed>" (update), or by hand; then set `stand.ged` to the current
+     with TASK "Nachführung: <what has changed>" (update), or by hand; then set `stand.ged` to the current
      commit.
-   - A story in another language (`GESCHICHTEN-PROMPT.md`, "Translations"): `cd server && make uebersetzung
-     SCHLUESSEL=<schluessel> ZIEL=<code>` writes `geschichten/<schluessel>.<code>.md`; only when the family has
+   - A story in another language (`GESCHICHTEN-PROMPT.md`, "Translations"): `cd server && make translation
+     KEY=<schluessel> LANG=<code>` writes `geschichten/<schluessel>.<code>.md`; only when the family has
      readers of that language, and only of stories that are `fertig`. A story whose words change afterwards makes
      its translations STALE: the same command brings them up. Someone who reads that language reads a translation
      before it is set to `fertig`.
@@ -188,16 +188,16 @@ back into the framework.
 - Checklist afterwards: number of records only growing; no duplicate IDs; no dangling reference; FAMC/FAMS
   and CHIL/HUSB/WIFE on both sides; `QUAY` only under `SOUR`; no blank lines; exactly one `TRLR`; every
   `DATE` line valid under GEDCOM 5.5.1 (`knowledge/EVIDENCE.md` §4d).
-- Source requirement: `cd tools && make quellen` reports no finding (`knowledge/EVIDENCE.md` §3).
+- Source requirement: `cd tools && make sources` reports no finding (`knowledge/EVIDENCE.md` §3).
 - Place details as in `knowledge/EVIDENCE.md` §4b, each with `3 MAP`/`4 LATI`/`4 LONG`.
 - Deceased people without a known date: `1 DEAT Y` (otherwise webtrees takes them for living).
 - Media: `1 FILE <path>` is the path of the file under `scratchpad/urkunden/`; `make media` copies exactly
   these files and aborts if one is missing.
-- Then `cd tools && make check && make geschichten-check` (reports stories whose anchors have
+- Then `cd tools && make check && make stories-check` (reports stories whose anchors have
   changed), then `cd server && make import`.
 - After a rebase or any other rewritten history, `stand.ged` of the stories names commits that are gone, and the
   check reports "the state cannot be read". If the tree and the chains are the same at the new commit:
-  `cd tools && make stand-umstellen ALT=<old commit> NEU=<new commit>`. It refuses when they differ: then read the
+  `cd tools && make state-switch OLD=<old commit> NEW=<new commit>`. It refuses when they differ: then read the
   stories against the change and set `stand.ged` by hand.
 
 ---
@@ -238,7 +238,7 @@ That is why `make import` stops as long as some are open and not marked done.
    `make suggestions` finds it there.
 
 **Tasks** (`1 _TODO` on INDI/FAM; format, check and return path: `docs/operations.md` of the app, section
-"Aufgaben"; check with `cd server && make aufgaben`). What the family does on a task comes back as a suggestion.
+"Aufgaben"; check with `cd server && make tasks`). What the family does on a task comes back as a suggestion.
 `offen.md` labels it:
 - "Handlung: Status-Tags unverändert übernehmen" (action: take over the status tags unchanged): `_WT_USER STAT _SENT
   _CDATE _FAIL _WAY` are actions, not claims. They go into the GEDCOM without a source check and unchanged.
@@ -280,9 +280,11 @@ their siblings, partners, descendants), the reading mode leads from one story to
 timeline and the stories on person, family and place. This folder only supplies the stories. If a person lacks a
 story, write one (§4, point 4).
 
-Relatives without the app get it on paper, for one person: `cd tools && make ahnen ROOT=I12` (a booklet of the
-ancestors with their finished stories and the open questions) and `make ahnen-poster ROOT=I12` (every generation
-on one large page), both as PDF in `build/export/`.
+Relatives without the app get it on paper, for one person: `cd tools && make booklet ROOT=I12` (a booklet of the
+ancestors with their finished stories and the open questions) and `make poster ROOT=I12` (every generation
+on one large page), both as PDF in `build/export/`. For relatives who read another language than the stories are
+written in, add `LANG=<code>` (`make booklet ROOT=I12 LANG=en`): the page's own words are in that language, each
+story in its finished translation where there is one, and the file carries the code in its name.
 
 ---
 
@@ -292,15 +294,15 @@ The person who does the research keeps passing on photos (certificates, book pag
 Photos are saved under `scratchpad/urkunden/von-<who>/` and evaluated; statements go into the GEDCOM with QUAY 1,
 date and their family source and, if they contradict a source, into `WIDERSPRUECHE.md`.
 
-Crop and straighten phone photos before committing: `cd server && make bilder` writes previews and
+Crop and straighten phone photos before committing: `cd server && make pictures` writes previews and
 before/after pairs to `build/bilder/`; look at every pair (nothing cut off: page number, footnotes,
-caption), set failures to `aus` (off) in `server/bilder.txt`, then `make bilder-ersetzen`. The
+caption), set failures to `aus` (off) in `server/bilder.txt`, then `make pictures-replace`. The
 originals stay in `build/bilder/original/`: do not delete them until the human says so. Curved book pages
-can be flattened afterwards (`server/dewarp/`, procedure at the top of `glatt.sh`); check every result before and
+can be flattened afterwards (`server/dewarp/`, procedure at the top of `flatten.sh`); check every result before and
 after.
 
 Film exposures and scans from portals are cropped to the entry, not shrunk: a whole exposure is large and pale, the
-entry cut out at full resolution stays readable. `make bilder-klein` shrinks facsimiles; mark cut-outs `voll` in
+entry cut out at full resolution stays readable. `make pictures-small` shrinks facsimiles; mark cut-outs `voll` in
 `server/bilder-klein.txt` (a path or a pattern) before it runs, because what was shrunk cannot be enlarged again.
 
 Open requests to the family (missing pages, requests to archives, questions to older relatives) are in `TODO.md` and

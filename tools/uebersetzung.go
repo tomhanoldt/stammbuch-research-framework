@@ -128,7 +128,7 @@ func ParseTranslation(file, src string) (*Translation, []Finding) {
 	if n := m["stand"]; n != nil {
 		sm := d.mapOf(n, "stand", "original")
 		if t.Stand = d.scalar(sm["original"], "stand.original"); t.Stand == "" {
-			d.bad(n.Line, "stand.original is missing (the state of the story the translation was made from; make geschichten-check names it)")
+			d.bad(n.Line, "stand.original is missing (the state of the story the translation was made from; make stories-check names it)")
 		}
 	}
 	t.Status = d.scalar(m["status"], "status")
@@ -390,4 +390,72 @@ func (w *StoryWorld) version(s *Story, t *Translation) entryVersion {
 		v.Orte = append(v.Orte, versionPlace{Ort: o.Ort, Jahr: o.Jahr, Text: o.Text})
 	}
 	return v
+}
+
+// --- a booklet for readers of another language ---
+
+// translationFor is the finished translation a reader of the language `code` gets: one into that
+// language and region, else into the language as such, else into another region of it. nil
+// without one.
+func (s *Story) translationFor(code string) *Translation {
+	primary, _, _ := strings.Cut(code, "-")
+	var same, kin *Translation
+	for _, t := range s.Translations {
+		if !t.shown() {
+			continue
+		}
+		switch tp, _, _ := strings.Cut(t.Sprache, "-"); {
+		case t.Sprache == code:
+			return t
+		case t.Sprache == primary && same == nil:
+			same = t
+		case tp == primary && kin == nil:
+			kin = t
+		}
+	}
+	if same != nil {
+		return same
+	}
+	return kin
+}
+
+// forReader gives the stories as a reader of the language `code` gets them in a booklet (`pack`:
+// the pack of that language): where a story has a finished translation, its words are the
+// translation's (title, subtitle, opening, text, the notes at its places, the captions of its
+// pictures, the sentence on where it comes from); everything it is anchored at stays. A story
+// without one is left as it was written, with that sentence in its own language. The stories
+// themselves are not changed. Called with the stories' own language in place.
+func (w *StoryWorld) forReader(stories []*Story, code string, pack *Language) []*Story {
+	out := make([]*Story, len(stories))
+	for i, s := range stories {
+		c := *s
+		out[i] = &c
+		t := s.translationFor(code)
+		if t == nil {
+			c.Herkunft = w.Herkunft(s)
+			continue
+		}
+		c.Titel, c.Untertitel, c.Kurz, c.Body, c.BodyLine, c.TextLang = t.Titel, t.Untertitel, t.Kurz, t.Body, t.BodyLine, t.Sprache
+		if c.Herkunft = t.Herkunft; c.Herkunft == "" {
+			// (a sentence the story wrote in its own words stays; one made from its sources is made in this language)
+			withLanguage(pack, func() { c.Herkunft = w.Herkunft(s) })
+		}
+		c.Orte = append([]StoryPlace(nil), s.Orte...)
+		for j, o := range c.Orte {
+			for _, to := range t.Orte {
+				if to.Ort == o.Ort && (to.Jahr == 0 || to.Jahr == o.Jahr) {
+					c.Orte[j].Text = to.Text
+				}
+			}
+		}
+		c.Bilder = append([]StoryPicture(nil), s.Bilder...)
+		for j, b := range c.Bilder {
+			for _, tb := range t.Bilder {
+				if tb.Datei == b.Datei {
+					c.Bilder[j].Text = tb.Text
+				}
+			}
+		}
+	}
+	return out
 }

@@ -1,9 +1,9 @@
 #!/bin/sh
 # Shrink facsimiles under scratchpad/urkunden without losing legibility. Runs in the
-# ImageMagick container (make bilder-klein), never on the host. File name and extension stay the same
+# ImageMagick container (make pictures-small), never on the host. File name and extension stay the same
 # (the GEDCOM refers to them with FILE); the result replaces the file only if it is smaller
 # (JPEG and PDF: at least 10 % smaller).
-# Cropping and straightening is the job of bilder.sh, here things are only shrunk.
+# Cropping and straightening is the job of pictures.sh, here things are only shrunk.
 #
 #   PNG   crops (ARCHION, FamilySearch, Ancestry, Poland, newspapers): alpha channel removed (all opaque),
 #         8 bit, long edge at most 3000 px, PNG compression 9. Greyscale only if the picture is already grey,
@@ -11,7 +11,7 @@
 #         Stamps, red ink and marks stay coloured. Exceptions checked by hand: bilder-klein.txt.
 #   JPEG  only scale, do not crop: long edge at most 2400 px, quality 85, metadata removed
 #         (first rotate upright by EXIF). Only if longer than 2400 px or larger than 600 KB; a photo
-#         cleaned by bilder.sh (comment "bereinigt (make bilder)") only if longer than 2400 px.
+#         cleaned by pictures.sh (comment "bereinigt (make pictures)") only if longer than 2400 px.
 #         The JPEG comment is kept.
 #   PDF   archion/bilder/*-volle-aufloesung.pdf and all other PDFs over 3 MB: Ghostscript rewrites
 #         them, images to 330 dpi (long edge of the church book pages ~3500 px), JPEG ~ quality 80.
@@ -26,18 +26,18 @@
 #
 # Memory list $U/.verkleinert (sha256sum format): per file the checksum after processing,
 # even if it stayed unchanged. If a file stands there with its current checksum, it is
-# skipped; if the file changes later (new photo, bilder.sh), it is processed again.
+# skipped; if the file changes later (new photo, pictures.sh), it is processed again.
 #
-# Call in the container: bilder-klein.sh [./path ...] (without paths: all)   Environment: U=<urkunden> (default /u), NUR=png|jpg|pdf (otherwise all),
+# Call in the container: pictures-small.sh [./path ...] (without paths: all)   Environment: U=<urkunden> (default /u), ONLY=png|jpg|pdf (otherwise all),
 # OUT=<folder>: trial, writes results only there, replaces nothing, does not maintain the memory list.
 set -eu
 
 U=${U:-/u}
-NUR=${NUR:-}
+ONLY=${ONLY:-}
 OUT=${OUT:-}
 LISTE=$U/.verkleinert
 ANGABEN=${ANGABEN:-/s/bilder-klein.txt}
-MARKE="bereinigt (make bilder)"   # marker in the JPEG comment, written by bilder.sh: stays as it is
+MARKE="bereinigt (make pictures)"   # marker in the JPEG comment, written by pictures.sh: stays as it is
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 [ -n "$OUT" ] || touch "$LISTE"
@@ -84,7 +84,7 @@ png() {
     magick "$1[0]" -alpha off -depth 8 ${groesse:+-resize "$groesse"} -strip \
       -define png:color-type=2 -define png:bit-depth=8 -define png:compression-level=9 -define png:compression-filter=5 "$T/neu.png"
   fi
-  NEU=$T/neu.png
+  NEW=$T/neu.png
 }
 
 jpg() {
@@ -102,7 +102,7 @@ jpg() {
   else
     magick "$1[0]" -auto-orient -resize '2400x2400>' -strip -quality 85 "$T/neu.jpg"
   fi
-  NEU=$T/neu.jpg
+  NEW=$T/neu.jpg
 }
 
 pdf() {
@@ -124,7 +124,7 @@ pdf() {
     -c '<< /ColorImageDict << /QFactor 0.4 /Blend 1 /HSamples [2 1 1 2] /VSamples [2 1 1 2] >> /GrayImageDict << /QFactor 0.4 /Blend 1 /HSamples [1 1 1 1] /VSamples [1 1 1 1] >> >> setdistillerparams' \
     -f "$1" || { art=broken; return; }
   if [ "$(seiten "$T/neu.pdf")" != "$vorher_seiten" ]; then art=broken; return; fi
-  NEU=$T/neu.pdf
+  NEW=$T/neu.pdf
 }
 
 # Page count of a PDF; empty if Ghostscript cannot read it
@@ -141,11 +141,11 @@ fi | while IFS= read -r f; do
     *.[pP][dD][fF]) gruppe=pdf ;;
     *) gruppe=jpg ;;
   esac
-  [ -z "$NUR" ] || [ "$NUR" = $gruppe ] || continue
+  [ -z "$ONLY" ] || [ "$ONLY" = $gruppe ] || continue
   summe=$(sha256sum "$f" | cut -d' ' -f1)
   if [ -z "$OUT" ] && grep -qxF "$summe  $f" "$LISTE"; then continue; fi
   vorher=$(wc -c < "$f")
-  NEU=
+  NEW=
   $gruppe "$f" < /dev/null
   # PNG is lossless: every saving counts. JPEG and PDF lose image information: only if it saves
   # at least 10 % (recomputing a newspaper page at quality 33 saves almost nothing otherwise).
