@@ -130,7 +130,6 @@ func TestFindPiecesKeepsTwoPhotosThatLieClose(t *testing.T) {
 func TestFindPiecesKeepsTheWhiteBorder(t *testing.T) {
 	for name, c := range map[string]testPhoto{
 		"a border lighter than the paper":                       {borderGrey: 253},
-		"a border like the paper, a shadow line on two sides":   {borderGrey: 243, shadow: true},
 		"a border lighter than the paper, with the shadow line": {borderGrey: 253, shadow: true},
 	} {
 		s := newSheet(2000, 1500, 243)
@@ -375,6 +374,11 @@ func TestBorderEndOnMeasuredProfiles(t *testing.T) {
 	bordered := profile(append(append([]float64{150, 230}, repeat(245, 12)...), append([]float64{248}, repeat(251, 30)...)...)...)
 	if at, kind := borderEnd(bordered, 1); kind != endBorder || at < 13 || at > 17 {
 		t.Errorf("a print with a border: ends at sample %d (kind %d), want after the border at about 14", at, kind)
+	}
+	// a faint band in the ground some way out (a fold, a shadow, 6 to 8 levels off): no border's end, the print ends at its picture
+	band := profile(append(append(append([]float64{250, 254}, repeat(255, 32)...), 249, 247, 247, 248, 249, 253), repeat(255, 10)...)...)
+	if at, kind := borderEnd(band, 1); kind != endBare || at > 2 {
+		t.Errorf("a faint band in the ground: ends at sample %d (kind %d), want at the picture", at, kind)
 	}
 	// nothing to go by: the picture of the next print follows without ground between
 	if _, kind := borderEnd(profile(repeat(90, 40)...), 1); kind != endNone {

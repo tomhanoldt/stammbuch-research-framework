@@ -11,9 +11,9 @@ package main
 //	         hair across the gap)
 //	straighten  a photo that lies a few degrees askew is turned upright; one that lies on its side
 //	         or head down cannot be told from its content: TURN says so after a look
-//	border   a white border looks like the paper: each side is pushed out to where the border ends
-//	         (the step up to the ground, or a shadow line), or by as much as the other sides
-//	         found; a print without a border ends where its picture ends
+//	border   a white border looks like the paper: a side is pushed out to where the border ends,
+//	         the step up to the ground beside it; a side that shows no border ends where the
+//	         picture ends
 //	preview  every piece as a file of its own and one picture of the sheet with the pieces drawn
 //	         in and numbered; nothing in the folder of the facsimiles is touched
 //
@@ -436,10 +436,10 @@ func FindPieces(img image.Image) []Piece {
 // widen pushes each side of a piece out to where the print ends. A white border looks like the
 // ground, so the patch ends where the picture does; beyond it the brightness, averaged along the
 // side, shows what follows (borderEnd): a border and its end, or the ground straight away. A side
-// that shows a border ends there; a side that shows none takes what the sides with a border found
-// (a print's border is as wide on every side), and ends at the picture when no side shows one: a
-// print without a border, or one whose border cannot be told from the ground. It never takes
-// ground it has no sign of a border for.
+// that shows a border ends there, a side that shows the ground ends at the picture. Only a side
+// that shows neither (the sheet ends there, or the next print touches) takes what the sides with
+// a border found: a print's border is as wide on every side. It never takes ground it has no
+// sign of a border for.
 func widen(img image.Image, p *Piece, ground float64, scale int) {
 	b := img.Bounds()
 	short := 2 * math.Min(p.HW, p.HH)
@@ -491,7 +491,7 @@ func widen(img image.Image, p *Piece, ground float64, scale int) {
 	}
 	if len(borders) > 0 {
 		for k := range out {
-			if kinds[k] != endBorder {
+			if kinds[k] == endNone {
 				out[k] = median(borders)
 			}
 		}
@@ -517,12 +517,12 @@ const (
 // can be told from the ground, and the print ends where the profile then comes clearly nearer
 // to the ground and stays there, with or without a shadow line before it. What lies beside the
 // border need not be the ground's own brightness: paper between prints is often a little darker
-// than a scanner's lid at the rim, so the border is told by the step, not by a fixed level. Or,
-// where the border is as light as the ground, a shadow line alone: a short dip that comes back
-// to the ground; the print ends after it.
+// than a scanner's lid at the rim, so the border is told by the step, not by a fixed level.
 //
 // The ground straight away: the print has no border here that could be seen, and ends with its
-// picture (the sample where the ground begins).
+// picture (the sample where the ground begins). Whatever lies in the ground further out (a fold,
+// a shadow, a hair, the faint band a compressed scan leaves) is no sign of a border: a border
+// that cannot be told from the ground beside the picture is not guessed at.
 //
 // What is off the ground further out and does not come back is the next print; it is never taken
 // for this one's end.
@@ -560,21 +560,6 @@ func borderEnd(prof []float64, ground float64) (int, int) {
 			}
 		}
 		return 0, endNone
-	}
-	// on the ground: a shadow line within reach ends a border that cannot be seen itself
-	isGround := func(i int) bool { return off(i) <= splitGroundLike }
-	for j := i; j < len(prof); j++ {
-		if isGround(j) {
-			continue
-		}
-		k := j
-		for k < len(prof) && !isGround(k) {
-			k++
-		}
-		if k-j <= line && k+1 < len(prof) && isGround(k) && isGround(k+1) {
-			return k, endBorder
-		}
-		break
 	}
 	return i, endBare
 }
