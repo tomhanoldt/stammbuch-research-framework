@@ -224,6 +224,41 @@ func TestFindPiecesOnASmallSoftScanWithNarrowGaps(t *testing.T) {
 	}
 }
 
+// The same sheet as it really was: four of the six prints run off the edge of the scan, so most
+// of its right rim is picture. The ground is still there, pure white and unbroken between them.
+func TestFindPiecesWhenPrintsRunOffTheSheet(t *testing.T) {
+	s := newSheet(1128, 1600, 253)
+	var photos []testPhoto
+	for row := 0; row < 3; row++ {
+		// the left column: the middle print runs off the left edge; the right column: all off the right edge
+		left := testPhoto{cx: 290, cy: 270 + float64(row)*520, w: 520, h: 480, border: 14, borderGrey: 245}
+		if row == 1 {
+			left.cx = 230
+		}
+		right := testPhoto{cx: 880, cy: 270 + float64(row)*520, w: 540, h: 480, border: 14, borderGrey: 245}
+		photos = append(photos, left, right)
+	}
+	for _, p := range photos {
+		s.lay(p)
+	}
+	s.soften()
+	got := FindPieces(s.img)
+	if len(got) != 6 {
+		t.Fatalf("%d pieces, want 6: %+v", len(got), got)
+	}
+	for i, want := range photos {
+		p := got[i]
+		// what of the print is on the sheet
+		x1, x2 := math.Max(want.cx-want.w/2, 0), math.Min(want.cx+want.w/2, 1128)
+		if p.CX-p.HW < -0.5 || p.CX+p.HW > 1128.5 {
+			t.Errorf("piece %d reaches beyond the sheet: %+v", i+1, p)
+		}
+		if !near(p.CX-p.HW, x1, 16) || !near(p.CX+p.HW, x2, 16) || !near(p.CY, want.cy, 10) || !near(2*p.HH, want.h, 30) {
+			t.Errorf("piece %d = %.0f–%.0f × %.0f around y %.0f, want %.0f–%.0f × %v around y %v", i+1, p.CX-p.HW, p.CX+p.HW, 2*p.HH, p.CY, x1, x2, want.h, want.cy)
+		}
+	}
+}
+
 // Prints that touch, or one print that fills the sheet: there is nothing to tell them apart by.
 // That is said, with a picture of the sheet to read the pieces off; never one piece that is the sheet.
 func TestPhotosThatTouchAreNotGuessed(t *testing.T) {

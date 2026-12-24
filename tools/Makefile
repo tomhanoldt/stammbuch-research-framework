@@ -147,8 +147,8 @@ stories: ## Check the stories and the lexicon, write them for webtrees to GESCHI
 # under ../scratchpad/urkunden is touched. Look at <name>-uebersicht.jpg, then run it again where needed:
 # TURN="2:90 5:180" sets a piece upright that lies on its side or head down (degrees clockwise; 270 is a quarter
 # turn against the clock), CUT="5,4,42,30 …" names the pieces by hand, left,top,width,height in per cent of the
-# sheet, as the run prints them for what it found. It finds photos by the ground between them: prints that touch, or
-# that cover the rim of the sheet, it does not guess at. Then it says so and writes the picture of the sheet with a
+# sheet, as the run prints them for what it found. It finds photos by the ground between them; a print may run off
+# the sheet. Prints that touch, or that cover the rim of the sheet all round, it does not guess at. Then it says so and writes the picture of the sheet with a
 # grid in per cent, to read the pieces off for CUT.
 # The good pieces are then copied into the folder of the facsimiles under names that say what they show.
 # A phone photo of a sheet is cropped and set upright by `cd server && make pictures` first.

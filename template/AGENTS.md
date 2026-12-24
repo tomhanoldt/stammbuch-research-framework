@@ -308,8 +308,8 @@ A scan with several photos (an album page, a handful of prints on the scanner) b
 `cd tools && make pictures-split FILE=<path under scratchpad/urkunden>`: it writes the pieces and a picture of the
 sheet with the pieces drawn in and numbered to `build/bilder/teile/` and touches nothing else. Look at the
 `…-uebersicht.jpg` first. A piece that lies on its side or head down: run again with `TURN="2:90 5:180"` (degrees
-clockwise; 270 is a quarter turn against the clock). It tells photos apart by the ground between them. Prints that
-touch or cover the rim of the sheet it does not guess at: it says so and writes the picture of the sheet with a grid
+clockwise; 270 is a quarter turn against the clock). It tells photos apart by the ground between them; a print may run
+off the sheet. Prints that touch, or cover the rim of the sheet all round, it does not guess at: it says so and writes the picture of the sheet with a grid
 in per cent. Then, and where it found a photo wrongly (a sky as white as the paper), name the pieces by hand,
 `CUT="left,top,width,height …"` in per cent of the sheet, as the run prints them for what it finds. Then copy the good pieces into the folder of the
 facsimiles under names that say what they show; the sheet itself stays as the source.
