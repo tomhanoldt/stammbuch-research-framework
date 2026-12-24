@@ -638,6 +638,39 @@ func TestWriteStoriesForWebtrees(t *testing.T) {
 	}
 }
 
+func TestCheckVideos(t *testing.T) {
+	w := storyWorld(t)
+	with := func(line string) string {
+		return strings.Replace(goodStory, "1985 heiratete Karl", line+"\n\n1985 heiratete Karl", 1)
+	}
+	if _, fs := checkOne(t, w, with("![Karl erzählt von der Töpferei.](https://www.youtube.com/watch?v=aB3_dE-6gH9)")); len(fs) > 0 {
+		t.Errorf("a video with a caption: %v", fs)
+	}
+	for name, c := range map[string]struct{ line, want string }{
+		"another web address": {"![Ein Film.](https://example.org/film.mp4)", "die-toepferei.md:36: picture https://example.org/film.mp4: on the web only a video on YouTube"},
+		"no caption":          {"![](https://youtu.be/aB3_dE-6gH9)", "die-toepferei.md:36: video https://youtu.be/aB3_dE-6gH9 has no caption"},
+	} {
+		_, fs := checkOne(t, w, with(c.line))
+		if got := findingTexts(fs, kindError); !strings.Contains(got, c.want) || strings.Contains(got, "not listed under bilder") {
+			t.Errorf("%s:\n%s", name, got)
+		}
+	}
+	// the caption of a video is no prose: its words and years are not the story's
+	s, _ := ParseStory("die-toepferei.md", goodStory)
+	v, _ := ParseStory("die-toepferei.md", with("![Karl 1999 vor der Töpferei.](https://youtu.be/aB3_dE-6gH9)"))
+	if storyWords(s.Body) != storyWords(v.Body) {
+		t.Error("the caption of a video counts as words of the story")
+	}
+}
+
+func TestStoryNoteNamesAVideo(t *testing.T) {
+	w := storyWorld(t)
+	s, _ := ParseStory("die-toepferei.md", strings.Replace(goodStory, "1985 heiratete Karl", "![Karl erzählt.](https://youtu.be/aB3_dE-6gH9)\n\n1985 heiratete Karl", 1))
+	if n := w.StoryNote(s); !strings.Contains(n.Text, "*Video: Karl erzählt.* https://www.youtube.com/watch?v=aB3_dE-6gH9") || strings.Contains(n.Text, "![") {
+		t.Errorf("text = %q", n.Text)
+	}
+}
+
 func TestStoryNotesForTheImport(t *testing.T) {
 	w := storyWorld(t)
 	s, _ := ParseStory("die-toepferei.md", goodStory)

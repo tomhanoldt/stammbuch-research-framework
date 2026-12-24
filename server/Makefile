@@ -55,11 +55,12 @@ media: ## Copy the facsimiles the tree names (1 FILE = path under ../scratchpad/
 	@if [ -n "$(THEME)" ] && [ -d "$(THEME)/data/media/uploads" ]; then \
 		mkdir -p ../scratchpad/urkunden/uploads && cp -pR "$(THEME)/data/media/uploads/." ../scratchpad/urkunden/uploads/; fi
 	@mkdir -p $(BUILD)/media
-	@sed -n 's/^1 FILE //p' $(GED) | tr -d '\r' | sort -u | while IFS= read -r f; do \
+	@# (a FILE that is an address on the web, a video of YouTube, is no file to copy)
+	@sed -n 's/^1 FILE //p' $(GED) | tr -d '\r' | grep -v '^https*://' | sort -u | while IFS= read -r f; do \
 		[ -f "../scratchpad/urkunden/$$f" ] || { echo "MISSING: scratchpad/urkunden/$$f (1 FILE in the tree)" >&2; exit 1; }; \
 		mkdir -p "$(BUILD)/media/$$(dirname "$$f")" && cp -p "../scratchpad/urkunden/$$f" "$(BUILD)/media/$$f" || exit 1; \
 	done
-	@echo "$$(sed -n 's/^1 FILE //p' $(GED) | sort -u | wc -l | tr -d ' ') facsimiles of the tree in build/media"
+	@echo "$$(sed -n 's/^1 FILE //p' $(GED) | grep -v '^https*://' | sort -u | wc -l | tr -d ' ') facsimiles of the tree in build/media"
 
 # Shrinks facsimiles at the same path (name and extension stay, never larger); rules in pictures-small.sh,
 # exceptions checked by hand in bilder-klein.txt: colour (grau, farbig) and cut-outs of film exposures that keep

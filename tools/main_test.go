@@ -186,7 +186,7 @@ func TestMaterialSaysWhatItWrote(t *testing.T) {
 			ms.Urkunden, filepath.Join(dir, "geschichten"), out)
 	})
 	want := out + " written: 2 people (plus 2 only named); stoff.md 10 sections, 107 words; " +
-		"bilder.tsv 3 pictures (1 files missing); orte.json 2 places, 1 with coordinates; geschichten.tsv 1 stories\n"
+		"bilder.tsv 4 pictures (1 files missing); orte.json 2 places, 1 with coordinates; geschichten.tsv 1 stories\n"
 	if err != nil || got != want {
 		t.Errorf("err = %v, printed:\n%s\nwant:\n%s", err, got, want)
 	}

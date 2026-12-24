@@ -539,6 +539,7 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - origin.mixed.one: Parte de ello lo cuenta {who}{when}.
 - origin.mixed.many: Parte de ello lo cuentan {who}{when}.
 - note.picture: *Imagen: {text}*
+- note.video: *Vídeo: {text}* {url}
 - material.title: Historia sobre {ids}
 - circle.intro: Generado a partir de `stammbaum/familie.ged` (tools/material.go). Todo sobre una persona: `personen/<ID>.md`.
 - circle.born: nacimiento: {event}

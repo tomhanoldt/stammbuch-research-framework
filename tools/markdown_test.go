@@ -13,3 +13,15 @@ func TestRenderMarkdown(t *testing.T) {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
 }
+
+// A video of YouTube stands in a text as a picture does; the app plays it in place, a booklet
+// prints its name and address.
+func TestRenderMarkdownWithAVideo(t *testing.T) {
+	md := "Davor.\n\n![Oma erzählt vom *Umzug* & mehr.](https://youtu.be/aB3_dE-6gH9?t=10)\n\nDanach.\n"
+	want := "<p>Davor.</p>\n" +
+		`<figure><a class="video" href="https://www.youtube.com/watch?v=aB3_dE-6gH9">Oma erzählt vom <em>Umzug</em> &amp; mehr.</a></figure>` + "\n" +
+		"<p>Danach.</p>\n"
+	if got := renderMarkdown(md); got != want {
+		t.Errorf("got\n%s\nwant\n%s", got, want)
+	}
+}

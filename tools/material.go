@@ -754,11 +754,11 @@ func (w personWriter) detail(b *strings.Builder, n *gedNode, indent string) {
 // MediaRow is one picture of the story's people. The columns of bilder.tsv and the
 // values of art and erlaubt are data format, the same in every language.
 type MediaRow struct {
-	File    string `json:"datei"`  // flat name under bilder/ of the stories
-	Path    string `json:"pfad"`   // below scratchpad/urkunden/, empty if the file is missing
+	File    string `json:"datei"`  // flat name under bilder/ of the stories; of a video its address
+	Path    string `json:"pfad"`   // below scratchpad/urkunden/, empty if the file is missing; of a video its address
 	Object  string `json:"objekt"` // @O1@
 	Persons string `json:"personen"`
-	Kind    string `json:"art"` // Foto, Ausschnitt, Dokument
+	Kind    string `json:"art"` // Foto, Video (of YouTube), Ausschnitt, Dokument
 	Allowed bool   `json:"erlaubt"`
 	Title   string `json:"titel"`
 	Note    string `json:"notiz"`
@@ -859,13 +859,17 @@ func mediaRows(nodes map[string]*gedNode, t *Tree, c *Circle, urkunden string) [
 		for i := range ids {
 			ids[i] = "@" + ids[i] + "@"
 		}
+		allowed := materialPictureExt[strings.ToLower(filepath.Ext(file.Value))]
+		// a video of YouTube is no file: a story shows it by its address, in a picture's place
+		if id := videoID(file.Value); id != "" {
+			name, path, kind, allowed = videoURL(id), videoURL(id), "Video", true
+		}
 		rows = append(rows, MediaRow{
-			File: name, Path: path, Object: "@" + obj + "@", Persons: strings.Join(ids, " "), Kind: kind,
-			Allowed: materialPictureExt[strings.ToLower(filepath.Ext(file.Value))],
-			Title:   oneLine(title), Note: oneLine(strings.Join(notes, " | ")),
+			File: name, Path: path, Object: "@" + obj + "@", Persons: strings.Join(ids, " "), Kind: kind, Allowed: allowed,
+			Title: oneLine(title), Note: oneLine(strings.Join(notes, " | ")),
 		})
 	}
-	kindRank := map[string]int{"Foto": 0, "Ausschnitt": 1, "Dokument": 2}
+	kindRank := map[string]int{"Foto": 0, "Video": 1, "Ausschnitt": 2, "Dokument": 3}
 	sort.Slice(rows, func(i, j int) bool {
 		if kindRank[rows[i].Kind] != kindRank[rows[j].Kind] {
 			return kindRank[rows[i].Kind] < kindRank[rows[j].Kind]
