@@ -378,6 +378,42 @@ func TestCheckNames(t *testing.T) {
 	}
 }
 
+// A compound surname (two surnames as in Spain, a double name with a hyphen) is borne word by
+// word: a story may call its bearer by either part, also when someone else in the tree has that
+// part as a whole surname.
+func TestCheckNamesKnowsThePartsOfACompoundSurname(t *testing.T) {
+	for name, c := range map[string]struct{ record, surname string }{
+		"two surnames":          {"1 NAME Berta /Kraus/\n", "Kraus Lindner"},
+		"a double name":         {"1 NAME Berta /Kraus/\n", "Kraus-Lindner"},
+		"a further name record": {"1 NAME Berta /Neumann/\n", "Lindner Neumann"},
+	} {
+		surname := c.surname
+		ged := strings.Replace(storyGed, c.record, "1 NAME Berta /"+surname+"/\n", 1)
+		if ged == storyGed {
+			t.Fatal("the tree of the test has changed")
+		}
+		w, err := NewStoryWorld(StoryInputs{GED: ged, Chains: storyChains, Zeitbilder: storyZeitbilder, Prompt: storyPrompt,
+			Epochen: testEpochen, Places: storyPlaces, Urkunden: storyWorld(t).urkunden,
+			Old: func(string, string) (string, error) { return ged, nil }})
+		if err != nil {
+			t.Fatal(err)
+		}
+		src := strings.Replace(goodStory, "heiratete Karl Berta Kraus,", "heiratete Karl Berta "+surname+", die Lindners kamen,", 1)
+		_, fs := checkOne(t, w, src)
+		if got := findingTexts(fs, kindError); strings.Contains(got, "name ") {
+			t.Errorf("%s: the anchored @I3@ bears Kraus and Lindner:\n%s", name, got)
+		}
+		// a part nobody anchored bears is still found
+		src = strings.Replace(goodStory, `  - {id: "@I3@", rolle: neben}`+"\n", "", 1)
+		src = strings.Replace(src, `, "@I2@=@I3@"`, "", 1)
+		src = strings.Replace(src, "heiratete Karl Berta Kraus,", "heiratete Karl eine Lindner,", 1)
+		_, fs = checkOne(t, w, src)
+		if got := findingTexts(fs, kindError); !strings.Contains(got, "name Lindner:") {
+			t.Errorf("%s: nobody anchored bears Lindner:\n%s", name, got)
+		}
+	}
+}
+
 func TestCheckWords(t *testing.T) {
 	w := storyWorld(t)
 	src := strings.Replace(goodStory, "1985 heiratete Karl",

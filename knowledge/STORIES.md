@@ -125,7 +125,7 @@ It checks every file by machine:
 
 1. **Head:** mandatory fields, kind from the list, every person ID, edge, line, place key, every chain and source, every picture path exists; edges match the tree; no refuted person as an anchor (except in riddle and legend).
 2. **Year check:** every four-digit year and every date in the text occurs as a date on an anchored person or family, on a place anchor, in an anchored chain or source, or in a quoted time picture.
-3. **Name check:** every capitalised surname from the tree in the text belongs to an anchored person or line. A list of surnames that are also ordinary words is passed over.
+3. **Name check:** every capitalised surname from the tree in the text belongs to an anchored person or line. A compound surname (two surnames, a double name with a hyphen) is borne part by part: its bearer may be called by either. A list of surnames that are also ordinary words is passed over.
 4. **Word check:** forbidden words (German, as the stories are German: Texterkennung [text recognition], OCR, Index, Scan, Normdatei [authority file], Signatur [shelfmark], Kette [chain], Recherche [research], Fundstelle [place where found], Datenbank [database], Transkript [transcript], "wir fanden" ["we found"], "am Original" ["at the original"], "verlesen" [misread], "nicht gefunden" [not found] and the kinship prefixes Urgroß- and Urur- [great-]) outside quotations; "dein" [your] and "unser" [our] outside quotations.
 5. **Length check:** word count against the kind; more than six anchored people with the role haupt or neben: WARNING.
 6. **Quotation check:** every quotation must stand word for word in a note, chain or report that the head names. It is the most expensive check and should at first only warn.
