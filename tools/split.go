@@ -16,7 +16,7 @@ package main
 //	preview  every piece as a file of its own and one picture of the sheet with the pieces drawn
 //	         in and numbered; nothing in the folder of the facsimiles is touched
 //
-// Photos that touch, or that cover the rim of the sheet, cannot be told apart by their ground,
+// Photos that touch, or that cover the rim of the sheet all round, cannot be told apart by their ground,
 // and where one picture ends and the next begins cannot be told from an edge inside a picture.
 // Then it says so and writes the picture of the sheet with a grid in per cent, and CUT names the
 // pieces by hand, as the report prints them for what it does find.
@@ -52,7 +52,8 @@ const (
 	splitBorder    = 0.10  // how far, as a share of its shorter side, a photo's white border may reach
 	splitStep      = 0.012 // the step in brightness, averaged along a side, at which a border ends
 	splitPad       = 0.005 // the margin, as a share of the shorter side, where no border was found
-	splitEven      = 0.06  // how far the rim of the sheet may vary in brightness and still be its ground
+	splitEven      = 0.06  // how far the ground of a sheet varies in brightness along its rim
+	splitRim       = 0.35  // the share of the rim the ground must show at least, when photos run off the sheet
 	splitGap       = 0.015 // the share of a strip across a patch that may be photo (a hair, a speck) and the strip still ground
 	splitWhole     = 0.9   // a single piece that covers this share of the sheet in both directions is the sheet, no photo
 	splitClose     = 0.06  // prints lie close when the ground between them, halved, is at most this share of the shorter side
@@ -123,8 +124,10 @@ func median(v []float64) float64 {
 	return s[len(s)/2]
 }
 
-// ground is the brightness and saturation of what the photos lie on: what the rim of the sheet
-// shows. False when the rim is not even: then photos cover it, and there is no ground to tell them by.
+// ground is the brightness and saturation of what the photos lie on: the one brightness most of
+// the rim of the sheet has. Photos may run off the sheet and cover part of its rim; the ground is
+// still what the rest of it shows. False when no brightness holds a fair share of the rim
+// (splitRim): then photos cover it all round, and there is no ground to tell them by.
 func (p *plane) ground() (float64, float64, bool) {
 	rim := max(min(p.w, p.h)/50, 1)
 	var l, s []float64
@@ -135,10 +138,29 @@ func (p *plane) ground() (float64, float64, bool) {
 			}
 		}
 	}
+	// the densest stretch of brightness, splitEven wide
 	sorted := append([]float64(nil), l...)
 	sort.Float64s(sorted)
-	even := sorted[len(sorted)*3/4]-sorted[len(sorted)/4] <= splitEven
-	return median(l), median(s), even
+	best, at := 0, 0
+	for i, j := 0, 0; i < len(sorted); i++ {
+		for j < len(sorted) && sorted[j]-sorted[i] <= splitEven {
+			j++
+		}
+		if j-i > best {
+			best, at = j-i, i
+		}
+	}
+	if float64(best) < splitRim*float64(len(sorted)) {
+		return 0, 0, false
+	}
+	gl := sorted[at+best/2]
+	var gs []float64
+	for i, v := range l {
+		if math.Abs(v-gl) <= splitEven {
+			gs = append(gs, s[i])
+		}
+	}
+	return gl, median(gs), true
 }
 
 // grow spreads a mask by r pixels (shrink: its opposite), in a square.
@@ -748,7 +770,7 @@ func SplitSheet(file, out, cut, turn string) ([]string, error) {
 		if err := writePicture(grid, Overview(img, nil)); err != nil {
 			return nil, err
 		}
-		return nil, fmt.Errorf("%s: no separate photos found on the sheet (they touch, they cover its rim, or there is none). %s shows the sheet with a grid in per cent: name the pieces by hand, CUT=\"left,top,width,height …\"", file, grid)
+		return nil, fmt.Errorf("%s: no separate photos found on the sheet (they touch, they cover its rim all round, or there is none). %s shows the sheet with a grid in per cent: name the pieces by hand, CUT=\"left,top,width,height …\"", file, grid)
 	}
 	var report []string
 	for i, p := range pieces {
