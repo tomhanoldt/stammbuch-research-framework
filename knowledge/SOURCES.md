@@ -32,6 +32,7 @@ Which accounts one needs for what: `knowledge/ACCOUNTS.md`. Deadlines and office
 | **Life in East Germany**: occupation, party, offices | East German press in full text (ZEFYS), Neues Deutschland | party archives in the Bundesarchiv, Kaderakten (personnel files), Stasi records (application by close relatives) | `sources/newspapers-war-persecution.md`, `REQUESTS.md` |
 | **Advertisements, accidents, court cases, businesses** | newspaper portals in full text, always read the page on the image | official gazettes (Reichsanzeiger), regional press on microfilm | `sources/newspapers-war-persecution.md` |
 | **Did someone write, research, compose, paint?** | Nationalbibliothek (German National Library; SRU), authority data, Kalliope (literary estates) | periodicals databases, publishers' archives | `sources/by-script.md`, `REQUESTS.md` |
+| **Is someone named in a book that is out of print?** | the Internet Archive's full text over all books; then the picture section and its captions | Google Books; a library's copy | `sources/by-script.md` |
 | **Does the legend fit the famous person?** | check the life dates against each other before any database is asked | biographies of the famous person, their family | `sources/newspapers-war-persecution.md`, `REQUESTS.md` |
 | **Who was the man of whom only a name is there?** | candidate list from indexes, Verlustlisten, census sheets; reject each one individually | the file that names date of birth and parents (guardianship, maintenance, court) | `sources/familysearch-abroad.md`, `PROOFS.md` |
 | **What does someone else's family tree have?** | read it as a lead (QUAY 1), check the editor and the origin | confirm against the original | `sources/ancestry-myheritage.md` |
@@ -68,7 +69,8 @@ how often; it changes without notice.
 | ARCHION, monthly pass | quota 50 image downloads and 10 text-recognition orders | Dec 2026, one pass | screenshots instead of downloads; the quota was never the bottleneck |
 | Arolsen Archives | web interface HTTP 503 for days; backend service answers mostly on the third try | 19–22 Dec 2026, repeatedly | retries with growing pauses, cookie session |
 | A memorial site's book of the dead | HTTP 429 (Retry-After 30 s), also later | Dec 2026, repeatedly | open it in the browser |
-| Google Books | HTTP 429, daily quota used up | Dec 2026, once | another day; library catalogues |
+| Google Books | HTTP 429, daily quota used up; the public interface without a key shares its quota and answered 429 on the first call | Dec 2026, twice | another day; library catalogues; the Internet Archive's full text |
+| Internet Archive, full-text search | errors (HTTP 400) after about twenty quick queries | 24 Dec 2026, once | query slowly, stop at the first error |
 | Search engines (scripted) | answers dry up from about the middle of a session | Dec 2026, repeatedly | Wikipedia API, the portal's own search |
 | NARA catalogue | HTML instead of JSON with more than two to four parallel downloads | Dec 2026, repeatedly | at most two to four at once |
 | Wayback Machine | parallel downloads refused | 23 Dec 2026, once | one file at a time, and only the titles that matter |

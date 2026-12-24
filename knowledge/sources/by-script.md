@@ -58,6 +58,12 @@ https://de.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rv
 
 Only for general matters (places, institutions, contemporary history) and for public figures.
 
+**A village's history there is a secondary source, often without references** (24 Dec 2026, once): the article on a
+village that has become part of another municipality redirects to the main place, and its history section usually
+cites nothing (probably a local chronicle). Use it as a secondary source and say so. It can still overturn a family
+memory (in one case: from which year the children of a village went to school elsewhere), and that is then a question
+back to the family, not a correction made silently.
+
 ### Crossref and PubMed: scientific publications
 
 ```
@@ -66,6 +72,36 @@ https://api.crossref.org/works?query.bibliographic=<title words>&query.author=<n
 ```
 
 Co-authors and institute addresses lead to the workplace of a person who published.
+
+### Internet Archive and Google Books: the full text of out-of-print books
+
+```
+# every book, the lending library included, with snippets and without login (leave out page_target)
+https://archive.org/services/search/beta/page_production/?service_backend=fts&page_type=search_results&hits_per_page=50&user_query="<name>"
+# one book: user_query=<word> AND identifier:<id>
+# a free item: its files, and a page in full resolution
+https://archive.org/metadata/<id>
+https://archive.org/download/<id>/page/n<leaf>.jpg
+```
+
+- The older `/fulltext/inside.php` answers "Item not available" for lending books, and `advancedsearch.php` searches
+  metadata and free texts only. After about twenty quick queries the full-text backend answered with errors (HTTP
+  400): query slowly and stop at the first error.
+- Of a free item `…_djvu.txt` is the text recognition and `…_page_numbers.json` maps the leaf to the printed page.
+  Read the decisive lines on the page image, not only in the recognised text.
+- **Google Books:** the public interface (`googleapis.com/books/v1/volumes`) runs without a key on a quota shared with
+  everyone and can answer 429 on the very first call; then it is closed for the day.
+- **Private book sites** sometimes hold an out-of-print book as a complete scan with text recognition. Before a negative
+  finding, check that the scan is complete by its page numbers (`pdftotext`; mind the form feed before the page number).
+- **"He is in book X" can mean a photograph.** A family note that someone is "immortalised in" a book may point to an
+  unnamed picture, not to the text: search the text, then go through the picture section and its captions separately.
+- **A "register" in a library catalogue may be the book itself:** an index of a song book found in a national
+  library's catalogue turned out to be the table of contents of a song book that is online; look up the catalogue
+  record before counting two sources.
+- **Song books of the 1950s and 1960s** often say in the foreword or the list of sources who sang or told a song and
+  when: such a line can show that an author or a relative was still alive then.
+
+Observed: 24 Dec 2026, once each.
 
 ### BaSIA: indexed registers of the Greater Poland region
 
