@@ -60,12 +60,13 @@ const (
 )
 
 var (
-	storyArts     = []string{"szene", "leben", "muster", "ort", "zeit", "raetsel", "legende"}
-	storyReasons  = []string{"WENDE", "UNERWARTET", "MENSCH", "WELT", "MUSTER", "ANSCHLUSS"}
-	storyBases    = []string{"belegt", "erschlossen", "erinnert", "ueberliefert", "gemischt"}
-	storyRoles    = []string{"haupt", "neben", "genannt"}
-	storyStates   = []string{"entwurf", "fertig", "veraltet"}
-	storyMaxWords = map[string]int{"szene": 800, "leben": 1200, "muster": 1200, "ort": 1200, "zeit": 500, "raetsel": 600, "legende": 600}
+	storyArts    = []string{"szene", "leben", "muster", "ort", "zeit", "raetsel", "legende"}
+	storyReasons = []string{"WENDE", "UNERWARTET", "MENSCH", "WELT", "MUSTER", "ANSCHLUSS"}
+	storyBases   = []string{"belegt", "erschlossen", "erinnert", "ueberliefert", "gemischt"}
+	storyRoles   = []string{"haupt", "neben", "genannt"}
+	storyStates  = []string{"entwurf", "fertig", "veraltet"}
+	// short and human (GESCHICHTEN-PROMPT.md): above these the check warns; above maxStoryWords it is an error
+	storyMaxWords = map[string]int{"szene": 700, "leben": 700, "muster": 700, "ort": 700, "zeit": 350, "raetsel": 600, "legende": 600}
 	storyKeys     = []string{"schluessel", "titel", "untertitel", "art", "warum", "grundlage", "erinnert_von", "herkunft", "personen", "kanten", "linien", "orte", "zeit", "epochen", "quellen", "belege", "zeitbilder", "bilder", "verwandt", "gewicht", "kurz", "stand", "status"}
 	storyRequired = []string{"schluessel", "titel", "untertitel", "art", "warum", "grundlage", "personen", "zeit", "gewicht", "kurz", "stand", "status"}
 	storyKeyRe    = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)

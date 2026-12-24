@@ -37,9 +37,23 @@ the narrator's voice ("This is how a house becomes a home: stone by stone, in on
 stories: language pack). Compassion yes; invented feelings and thoughts of the people no. Historical context only as
 the situation of the people, two or three sentences at most.
 
-LENGTH follows the material, never a quota: szene up to 800 words, leben/muster/ort up to 1,200, raetsel and legende
-up to 600, a time picture (zeit) 300 to 500; above 1,500 it is two stories. 300 words are a good story. These limits
-hold against a TASK that asks for more: write within them and say in the report what did not fit.
+LENGTH follows the material, never a quota, and short wins: most stories 250 to 500 words, none above 700 (raetsel
+and legende none above 600), a time picture (zeit) 200 to 350. Above these the check warns; above 1,500 it is two
+stories and an error. These limits hold against a TASK that asks for more: write within them and say in the report
+what did not fit.
+
+SHORT AND HUMAN
+A family story is read for the people in it, not for what is known about their time or their things.
+- Historical background in one or two sentences, and only what the people's lives need right there. The rest belongs
+  in a time picture: link it (field `zeitbilder`). No paragraph of history before the people appear.
+- An object, a document, a building or a place in one sentence. No inventory (shape, colour, marks, measures).
+- Tell people, not facts: who they were to each other, what a thing meant to them, what it changed in their lives, and
+  what ties them to the family that reads it (kinship among the people: "Anna, the mother of Marie"). Fewer dates in a row,
+  nothing explained twice, no list of sources in the text.
+- Still invent nothing. Warmth comes from choosing and ordering what is known, from the people's own words and from
+  the narrator's recognisable voice, never from made-up scenes, feelings or weather.
+- The measure: sixty words describing a drinking glass become one sentence ("a small stemmed glass, slightly greenish,
+  without a mark"); a paragraph on the parties of a year becomes one sentence about the ancestor who joined one.
 
 DETAILS IN MEASURE
 Stories need not be free of particulars or evidence. A street name, a birthday, an exact date, the name of the
@@ -194,7 +208,7 @@ CONTENT
 The situation of the people of that time, not the family: who decided, who worked, what one could do and what not,
 what changed and why. Concrete instead of abstract: a working day, a law, a price, a road, a figure from a source.
 Explain foreign words at first mention, briefly and within the sentence. Warm and calm, third person, no address of
-the reader, no textbook language, no pathos. 300 to 500 words.
+the reader, no textbook language, no pathos. 200 to 350 words.
 
 THE FAMILY
 Exactly one sentence (two at most) says who of the family was affected: by name, without a kinship word from a
