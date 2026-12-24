@@ -192,8 +192,9 @@ KOSTEN = cat "$(1)"/*.json 2>/dev/null | grep -o '"total_cost_usd":[0-9.]*' | cu
 
 # One story is written by one `claude -p` run (GESCHICHTEN-PROMPT.md, "Tasks"): Go first writes the
 # material package (IDS: the people of the story; or MATERIAL=<finished folder>), the model exactly one file
-# geschichten/<KEY>.md, then make stories-check checks it. If it reports errors, the same run
-# gets the messages once for correction. CHAPTERS: chapters of old books as material (harvest); TASK: what is to
+# geschichten/<KEY>.md, then make stories-check checks it. If it reports errors or warnings about this file, the
+# same run gets them once for correction (a warning whose remedy is not in the story it names in its report). The run
+# fails only on errors of its own file: what the check says about the story's translations is theirs. CHAPTERS: chapters of old books as material (harvest); TASK: what is to
 # be told. The run may write only this one file (run.sh, mode dontAsk).
 # File rules absolute (Edit(//<path>)): a relative rule (./…) applies against the working folder of the session, and
 # every `cd` of the model in Bash moves that; afterwards the run rejected its own Write. An Edit rule also applies
@@ -213,7 +214,13 @@ G_AUFTRAG = Read GESCHICHTEN-PROMPT.md completely and carry out the task “$(G_
 	Write exactly one file, geschichten/$(KEY).md. The story text itself is written in the language of $(SPRACHE). \
 	You give your report as the answer.
 G_KORREKTUR = Correction according to GESCHICHTEN-PROMPT.md, task “Correction”. make stories-check reports for \
-	geschichten/$(KEY).md: $$(cat "$(G_LOG)/check.txt") Fix every finding; write only this file.
+	geschichten/$(KEY).md: $$(grep -E '^(ERROR|WARNING) $(KEY)\.md' "$(G_LOG)/check.txt") Fix every ERROR and every \
+	WARNING whose remedy is in the story; a WARNING whose remedy lies in the tree or with the family you name in your \
+	report. Write only this file.
+# (the check prints the findings of the story and of its translations: only those of the story's own file count here;
+# a check that printed no sum did not run through)
+G_BEFUND = grep -qE '^(ERROR|WARNING) $(KEY)\.md' "$(G_LOG)/check.txt"
+G_FEHLER = { grep -q '^ERROR $(KEY)\.md' "$(G_LOG)/check.txt" || ! grep -qE '^[0-9]+ stories:' "$(G_LOG)/check.txt"; }
 
 .PHONY: story
 story: ## Write one story (Opus, about 1-2 USD): make story KEY=die-toepferei IDS="I2 I3" [TASK="…" CHAPTERS="…" MATERIAL=<folder>]
@@ -222,12 +229,14 @@ story: ## Write one story (Opus, about 1-2 USD): make story KEY=die-toepferei ID
 	@mkdir -p "$(G_LOG)"
 	@[ -n "$(MATERIAL)" ] || $(TOOLS) story-material IDS="$(IDS)" OUT="$(G_MAT)" > "$(G_LOG)/material.txt"
 	@RUN_MODEL=$(STORY_MODEL) $(LAUF) schreiben "$(G_LOG)" "$(G_AUFTRAG)" $(G_WERKZEUGE)
-	@$(TOOLS) stories-check KEY=$(KEY) > "$(G_LOG)/check.txt" 2>&1 \
-		|| { RUN_MODEL=$(STORY_MODEL) $(LAUF) korrektur "$(G_LOG)" --resume schreiben "$(G_KORREKTUR)" $(G_WERKZEUGE) \
-			&& $(TOOLS) stories-check KEY=$(KEY) > "$(G_LOG)/check.txt" 2>&1; } \
-		|| { cat "$(G_LOG)/check.txt" >&2; exit 1; }
+	@$(TOOLS) stories-check KEY=$(KEY) > "$(G_LOG)/check.txt" 2>&1 || true
+	@if $(G_BEFUND); then \
+		RUN_MODEL=$(STORY_MODEL) $(LAUF) korrektur "$(G_LOG)" --resume schreiben "$(G_KORREKTUR)" $(G_WERKZEUGE) \
+			&& { $(TOOLS) stories-check KEY=$(KEY) > "$(G_LOG)/check.txt" 2>&1 || true; }; \
+	fi
 	@cat "$(G_LOG)/check.txt"
 	@$(call KOSTEN,$(G_LOG))
+	@! $(G_FEHLER)
 
 # A translation (GESCHICHTEN-PROMPT.md, “Translations”) is one run as well: the model reads the story and the language
 # pack of the target language and writes exactly one file geschichten/<KEY>.<LANG>.md; make stories-check

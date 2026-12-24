@@ -123,3 +123,98 @@ func TestRestandLeavesOtherFilesAlone(t *testing.T) {
 		t.Errorf("a story below a subfolder is no story of the folder")
 	}
 }
+
+// A story that was read against a change of the tree is stamped: its stand.ged names the commit
+// of today, and the day it was read. Only a story the check calls stale is stamped.
+func TestStampSetsTheStateOfAStaleStory(t *testing.T) {
+	changed := strings.Replace(storyGed, "1 OCCU Töpfer\n2 DATE BET 1985 AND 1987", "1 OCCU Töpfermeister\n2 DATE BET 1985 AND 1987", 1)
+	if changed == storyGed {
+		t.Fatal("the tree of the test has changed")
+	}
+	base := storyWorld(t)
+	w, err := NewStoryWorld(StoryInputs{GED: changed, Chains: storyChains, Zeitbilder: storyZeitbilder, Prompt: storyPrompt, Epochen: testEpochen,
+		Places: storyPlaces, Urkunden: base.urkunden,
+		Old: func(commit, file string) (string, error) {
+			switch {
+			case file == "BEWEISKETTEN.md":
+				return storyChains, nil
+			case commit == "neu1234":
+				return changed, nil
+			}
+			return storyGed, nil
+		}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	file := filepath.Join(dir, "die-toepferei.md")
+	if err := os.WriteFile(file, []byte(goodStory), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if s, _ := checkOne(t, w, goodStory); !s.Stale {
+		t.Fatal("the story of the test is not stale")
+	}
+	done, err := stampStories(w, dir, []string{"die-toepferei"}, "neu1234", "2026-12-24")
+	if err != nil || len(done) != 1 || done[0] != "die-toepferei.md" {
+		t.Fatalf("stamped %v, %v", done, err)
+	}
+	b, _ := os.ReadFile(file)
+	if !strings.Contains(string(b), "stand: {ged: neu1234, geprueft: 2026-12-24}") {
+		t.Errorf("the head after the stamp:\n%s", b)
+	}
+	if want := strings.Replace(goodStory, "stand: {ged: alt, geprueft: 2026-12-22}", "stand: {ged: neu1234, geprueft: 2026-12-24}", 1); string(b) != want {
+		t.Error("the stamp changed more than the state")
+	}
+	if s, fs := checkOne(t, w, string(b)); s.Stale {
+		t.Errorf("stale after the stamp: %v", fs)
+	}
+	// a second stamp finds nothing to do and says so
+	if _, err := stampStories(w, dir, []string{"die-toepferei"}, "neu1234", "2026-12-25"); err == nil || !strings.Contains(err.Error(), "die-toepferei is not STALE") {
+		t.Errorf("a story that is current: %v", err)
+	}
+}
+
+func TestStampRefusesWhatItCannotStamp(t *testing.T) {
+	w := storyWorld(t)
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "die-toepferei.md"), []byte(goodStory), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for name, c := range map[string]struct {
+		keys []string
+		want string
+	}{
+		"no key":          {nil, "KEYS"},
+		"no such story":   {[]string{"gibt-es-nicht"}, "no story gibt-es-nicht"},
+		"a current story": {[]string{"die-toepferei"}, "die-toepferei is not STALE"},
+	} {
+		if _, err := stampStories(w, dir, c.keys, "neu1234", "2026-12-24"); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "die-toepferei.md")); string(b) != goodStory {
+		t.Error("a refused stamp wrote the file")
+	}
+}
+
+// The tree in the folder is ahead of the commit: the story would still be stale after the stamp.
+func TestStampRefusesWhileTheTreeIsNotCommitted(t *testing.T) {
+	changed := strings.Replace(storyGed, "1 OCCU Töpfer\n2 DATE BET 1985 AND 1987", "1 OCCU Töpfermeister\n2 DATE BET 1985 AND 1987", 1)
+	base := storyWorld(t)
+	// every commit, the newest too, still has the old tree
+	w, err := NewStoryWorld(StoryInputs{GED: changed, Chains: storyChains, Zeitbilder: storyZeitbilder, Prompt: storyPrompt, Epochen: testEpochen,
+		Places: storyPlaces, Urkunden: base.urkunden, Old: base.old})
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "die-toepferei.md"), []byte(goodStory), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := stampStories(w, dir, []string{"die-toepferei"}, "neu1234", "2026-12-24"); err == nil || !strings.Contains(err.Error(), "still STALE at neu1234") {
+		t.Errorf("an uncommitted tree: %v", err)
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "die-toepferei.md")); string(b) != goodStory {
+		t.Error("a refused stamp wrote the file")
+	}
+}

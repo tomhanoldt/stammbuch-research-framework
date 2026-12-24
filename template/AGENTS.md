@@ -165,7 +165,9 @@ then costs one part, not the whole report.
      checks itself, then `make stories-check`).
    - If the find changes an existing story (or the check reports it as STALE): bring it up to date, the same run
      with TASK "Nachführung: <what has changed>" (update), or by hand; then set `stand.ged` to the current
-     commit.
+     commit. Where the change does not touch the story's text (you have read the story against it), commit the
+     tree and run `cd tools && make stories-stamp KEYS="<schluessel> <schluessel>"`: it sets `stand.ged` and
+     `geprueft` for stories the check calls STALE and refuses for any other.
    - A story in another language (`GESCHICHTEN-PROMPT.md`, "Translations"): `cd server && make translation
      KEY=<schluessel> LANG=<code>` writes `geschichten/<schluessel>.<code>.md`; only when the family has
      readers of that language, and only of stories that are `fertig`. A story whose words change afterwards makes
@@ -301,6 +303,14 @@ caption), set failures to `aus` (off) in `server/bilder.txt`, then `make picture
 originals stay in `build/bilder/original/`: do not delete them until the human says so. Curved book pages
 can be flattened afterwards (`server/dewarp/`, procedure at the top of `flatten.sh`); check every result before and
 after.
+
+A scan with several photos (an album page, a handful of prints on the scanner) becomes one file per photo with
+`cd tools && make pictures-split FILE=<path under scratchpad/urkunden>`: it writes the pieces and a picture of the
+sheet with the pieces drawn in and numbered to `build/bilder/teile/` and touches nothing else. Look at the
+`…-uebersicht.jpg` first. A piece that lies on its side or head down: run again with `TURN="2:90 5:180"`. Where it
+found a photo wrongly (two that touch, a sky as white as the paper): name the pieces by hand, `CUT="left,top,width,
+height …"` in per cent of the sheet, as the run prints them. Then copy the good pieces into the folder of the
+facsimiles under names that say what they show; the sheet itself stays as the source.
 
 Film exposures and scans from portals are cropped to the entry, not shrunk: a whole exposure is large and pale, the
 entry cut out at full resolution stays readable. `make pictures-small` shrinks facsimiles; mark cut-outs `voll` in

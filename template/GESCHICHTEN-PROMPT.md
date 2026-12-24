@@ -321,9 +321,12 @@ full front matter (`stand.ged` = STATE, `status: entwurf`). Then check it yourse
 stories-check KEY=<KEY>` and fix every finding until no ERROR comes any more (WARNING about length:
 shorten, if possible). The caller checks once more afterwards.
 
-**Correction** (Korrektur). The findings of the check are in the task. Fix each in `geschichten/<KEY>.md`: add
-an anchor if the tree carries the statement (look it up in the person file), otherwise change or strike the sentence.
-Never keep a statement the tree does not carry.
+**Correction** (Korrektur). The findings of the check are in the task, errors and warnings. Fix each in
+`geschichten/<KEY>.md`: add an anchor if the tree carries the statement (look it up in the person file), otherwise
+change or strike the sentence. Never keep a statement the tree does not carry. A warning is fixed like an error where
+its remedy is in the story (too many pictures: keep those closest to the text; too long; a paragraph without a
+narrative word). Where its remedy lies in the tree or with the family (a short form the tree does not know), leave the
+story and name the warning in the report.
 
 **Update** (Nachführung; the check reports STALE). Read the story and the changed records (person files), adapt the
 text, set `stand.ged` to STATE. If a memory is now documented: `grundlage` changes, the memory stays as what was there
