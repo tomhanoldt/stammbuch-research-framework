@@ -12,7 +12,8 @@ package main
 //	straighten  a photo that lies a few degrees askew is turned upright; one that lies on its side
 //	         or head down cannot be told from its content: TURN says so after a look
 //	border   a white border looks like the paper: each side is pushed out to where the border ends
-//	         (the step or the shadow line there), or by as much as the other sides found
+//	         (the step up to the ground, or a shadow line), or by as much as the other sides
+//	         found; a print without a border ends where its picture ends
 //	preview  every piece as a file of its own and one picture of the sheet with the pieces drawn
 //	         in and numbered; nothing in the folder of the facsimiles is touched
 //
@@ -56,7 +57,6 @@ const (
 	splitRim        = 0.35  // the share of the rim the ground must show at least, when photos run off the sheet
 	splitGap        = 0.015 // the share of a strip across a patch that may be photo (a hair, a speck) and the strip still ground
 	splitWhole      = 0.9   // a single piece that covers this share of the sheet in both directions is the sheet, no photo
-	splitClose      = 0.06  // prints lie close when the ground between them, halved, is at most this share of the shorter side
 	splitThin       = 0.03  // a row or column at the rim of a patch filled less than this is a hair or a speck, not the photo
 	splitQuality    = 92
 	splitOverview   = 1400 // pixels of the longer side of the picture of the sheet
@@ -409,23 +409,9 @@ func FindPieces(img image.Image) []Piece {
 	if len(pieces) == 1 && 2*pieces[0].HW >= splitWhole*float64(b.Dx()) && 2*pieces[0].HH >= splitWhole*float64(b.Dy()) {
 		return nil
 	}
-	// how much ground lies between a piece and its nearest neighbour: half of it is the piece's to take
-	room := make([]float64, len(pieces))
-	for i, p := range pieces {
-		room[i] = math.Inf(1)
-		for j, q := range pieces {
-			if i == j {
-				continue
-			}
-			dx, dy := math.Abs(p.CX-q.CX)-p.HW-q.HW, math.Abs(p.CY-q.CY)-p.HH-q.HH
-			if gap := math.Max(dx, dy); gap > 0 {
-				room[i] = math.Min(room[i], gap)
-			}
-		}
-	}
 	for i := range pieces {
 		p := &pieces[i]
-		widen(img, p, gl, small.scale, room[i]/2)
+		widen(img, p, gl, small.scale)
 		// never beyond the sheet
 		if p.Angle == 0 {
 			x1, y1 := math.Max(p.CX-p.HW, 0), math.Max(p.CY-p.HH, 0)
@@ -447,14 +433,14 @@ func FindPieces(img image.Image) []Piece {
 	return pieces
 }
 
-// widen pushes each side of a piece out to where the photo's white border ends. The border looks
-// like the ground, so the patch ends where the picture does; beyond it the brightness, averaged
-// along the side, shows where the border meets the ground or a shadow line lies (borderEnd). A
-// side without such an end gets what the others found. Where none found one (a border as white as a
-// white ground, a soft scan) and prints lie close, the piece takes `share` on every side: half
-// the ground between it and its nearest neighbour, which holds its border if the neighbour's is
-// as wide. Otherwise it gets a small margin.
-func widen(img image.Image, p *Piece, ground float64, scale int, share float64) {
+// widen pushes each side of a piece out to where the print ends. A white border looks like the
+// ground, so the patch ends where the picture does; beyond it the brightness, averaged along the
+// side, shows what follows (borderEnd): a border and its end, or the ground straight away. A side
+// that shows a border ends there; a side that shows none takes what the sides with a border found
+// (a print's border is as wide on every side), and ends at the picture when no side shows one: a
+// print without a border, or one whose border cannot be told from the ground. It never takes
+// ground it has no sign of a border for.
+func widen(img image.Image, p *Piece, ground float64, scale int) {
 	b := img.Bounds()
 	short := 2 * math.Min(p.HW, p.HH)
 	reach := int(splitBorder * short)
@@ -478,7 +464,9 @@ func widen(img image.Image, p *Piece, ground float64, scale int, share float64) 
 		}
 		return sum / n, true
 	}
-	found := [4]int{-1, -1, -1, -1}
+	var out [4]float64
+	var kinds [4]int
+	var borders []float64
 	for k := range sides {
 		var prof []float64
 		for d := skip; d <= reach; d++ {
@@ -488,28 +476,24 @@ func widen(img image.Image, p *Piece, ground float64, scale int, share float64) 
 			}
 			prof = append(prof, m)
 		}
-		if at := borderEnd(prof, ground); at >= 0 {
-			found[k] = skip + at + 2
+		at, kind := borderEnd(prof, ground)
+		kinds[k] = kind
+		switch kind {
+		case endBorder:
+			out[k] = float64(skip + at + 2)
+			borders = append(borders, out[k])
+		case endBare:
+			// the ground begins at this sample at the latest: the picture ends just before it
+			out[k] = float64(max(skip+at-1, 0))
+		default:
+			out[k] = splitPad * short
 		}
 	}
-	var seen []float64
-	for _, d := range found {
-		if d >= 0 {
-			seen = append(seen, float64(d))
-		}
-	}
-	other := splitPad * short
-	switch {
-	case len(seen) > 0:
-		other = median(seen)
-	case share <= splitClose*short:
-		other = math.Max(other, share)
-	}
-	out := [4]float64{}
-	for k, d := range found {
-		out[k] = other
-		if d >= 0 {
-			out[k] = float64(d)
+	if len(borders) > 0 {
+		for k := range out {
+			if kinds[k] != endBorder {
+				out[k] = median(borders)
+			}
 		}
 	}
 	// left, right, top, bottom: the middle moves with what the sides gained
@@ -519,17 +503,30 @@ func widen(img image.Image, p *Piece, ground float64, scale int, share float64) 
 	p.HH += (out[2] + out[3]) / 2
 }
 
+// What a side's profile shows beyond the picture.
+const (
+	endNone   = iota // nothing to go by: the sheet ends, or the next print follows without ground between
+	endBare          // the ground straight away: no border that could be seen
+	endBorder        // a border, and where it ends
+)
+
 // borderEnd reads a side's profile (the brightness averaged along the side, going outwards from
-// the picture) and finds where the print ends. Two things end there. A border beside the
-// picture: after the picture's soft edge the profile stays for a stretch at one brightness that
+// the picture) and says what follows the picture and where, as a sample of the profile.
+//
+// A border: after the picture's soft edge the profile stays for a stretch at one brightness that
 // can be told from the ground, and the print ends where the profile then comes clearly nearer
 // to the ground and stays there, with or without a shadow line before it. What lies beside the
 // border need not be the ground's own brightness: paper between prints is often a little darker
 // than a scanner's lid at the rim, so the border is told by the step, not by a fixed level. Or,
 // where the border is as light as the ground, a shadow line alone: a short dip that comes back
-// to the ground. What is off the ground further out and does not come back is the next print;
-// it is never taken for this one's end. -1: nothing found.
-func borderEnd(prof []float64, ground float64) int {
+// to the ground; the print ends after it.
+//
+// The ground straight away: the print has no border here that could be seen, and ends with its
+// picture (the sample where the ground begins).
+//
+// What is off the ground further out and does not come back is the next print; it is never taken
+// for this one's end.
+func borderEnd(prof []float64, ground float64) (int, int) {
 	const (
 		stretch = 4     // samples in a row that make a border
 		line    = 8     // samples a shadow line is wide at most
@@ -541,43 +538,45 @@ func borderEnd(prof []float64, ground float64) int {
 	for i < len(prof) && off(i) > splitDiffer { // the picture's soft edge
 		i++
 	}
-	if i+stretch <= len(prof) {
-		levels := make([]float64, stretch)
-		for k := range levels {
-			levels[k] = off(i + k)
-		}
-		if border := median(levels); border > splitGroundLike && border <= splitDiffer {
-			near := border - math.Max(atLeast, clearly*border)
-			dark := 0
-			for j := i + 1; j+2 < len(prof); j++ {
-				if off(j) > splitDiffer {
-					if dark++; dark > line {
-						return -1
-					}
-					continue
-				}
-				if off(j) < near && off(j+1) < near && off(j+2) < near {
-					return j
-				}
-			}
-			return -1
-		}
+	if i+stretch > len(prof) {
+		return 0, endNone
 	}
+	levels := make([]float64, stretch)
+	for k := range levels {
+		levels[k] = off(i + k)
+	}
+	if border := median(levels); border > splitGroundLike && border <= splitDiffer {
+		near := border - math.Max(atLeast, clearly*border)
+		dark := 0
+		for j := i + 1; j+2 < len(prof); j++ {
+			if off(j) > splitDiffer {
+				if dark++; dark > line {
+					break
+				}
+				continue
+			}
+			if off(j) < near && off(j+1) < near && off(j+2) < near {
+				return j, endBorder
+			}
+		}
+		return 0, endNone
+	}
+	// on the ground: a shadow line within reach ends a border that cannot be seen itself
 	isGround := func(i int) bool { return off(i) <= splitGroundLike }
-	for ; i < len(prof); i++ {
-		if isGround(i) {
+	for j := i; j < len(prof); j++ {
+		if isGround(j) {
 			continue
 		}
-		j := i
-		for j < len(prof) && !isGround(j) {
-			j++
+		k := j
+		for k < len(prof) && !isGround(k) {
+			k++
 		}
-		if j-i <= line && j+1 < len(prof) && isGround(j) && isGround(j+1) {
-			return j
+		if k-j <= line && k+1 < len(prof) && isGround(k) && isGround(k+1) {
+			return k, endBorder
 		}
-		return -1
+		break
 	}
-	return -1
+	return i, endBare
 }
 
 // CutPiece cuts one piece out of the sheet, set straight, and turned as Turn says.

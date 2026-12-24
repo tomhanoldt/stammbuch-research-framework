@@ -110,8 +110,20 @@ func TestFindPiecesKeepsTwoPhotosThatLieClose(t *testing.T) {
 	s := newSheet(2400, 1600, 243)
 	s.lay(testPhoto{cx: 640, cy: 800, w: 1000, h: 700})
 	s.lay(testPhoto{cx: 1700, cy: 800, w: 1000, h: 700}) // 60 pixels of paper between them
-	if got := FindPieces(s.img); len(got) != 2 {
+	got := FindPieces(s.img)
+	if len(got) != 2 {
 		t.Fatalf("%d pieces, want 2: %+v", len(got), got)
+	}
+	// prints without a border: each piece ends where its picture ends, and takes none of the ground between them
+	for i, cx := range []float64{640, 1700} {
+		p := got[i]
+		for side, d := range map[string]float64{
+			"left": (cx - 500) - (p.CX - p.HW), "right": (p.CX + p.HW) - (cx + 500), "top": 450 - (p.CY - p.HH), "bottom": (p.CY + p.HH) - 1150,
+		} {
+			if d < -2 || d > 6 {
+				t.Errorf("piece %d: its %s edge lies %.0f pixels outside the print", i+1, side, d)
+			}
+		}
 	}
 }
 
@@ -221,9 +233,11 @@ func TestFindPiecesOnASmallSoftScanWithNarrowGaps(t *testing.T) {
 		if !near(p.CX, want.cx, 8) || !near(p.CY, want.cy, 8) {
 			t.Errorf("piece %d lies around %.0f, %.0f, want %v, %v", i+1, p.CX, p.CY, want.cx, want.cy)
 		}
-		// the whole print with its border, and nothing of the picture beside it
-		if 2*p.HW < want.w-4 || 2*p.HH < want.h-4 || 2*p.HW > want.w+26 || 2*p.HH > want.h+26 {
-			t.Errorf("piece %d is %.0f × %.0f, the print with its border %v × %v", i+1, 2*p.HW, 2*p.HH, want.w, want.h)
+		// a border as white as the ground, without a shadow line, cannot be seen: the piece is the
+		// picture at least and the print at most, and never the ground beyond it
+		if 2*p.HW < want.w-2*want.border-4 || 2*p.HH < want.h-2*want.border-4 || 2*p.HW > want.w+6 || 2*p.HH > want.h+6 {
+			t.Errorf("piece %d is %.0f × %.0f, its picture %v × %v, the print with its border %v × %v", i+1, 2*p.HW, 2*p.HH,
+				want.w-2*want.border, want.h-2*want.border, want.w, want.h)
 		}
 	}
 }
@@ -327,6 +341,47 @@ func TestAPieceEndsAtItsBorderOnAnUnevenGround(t *testing.T) {
 				t.Errorf("piece %d: its %s edge lies %.0f pixels off the print's", i+1, side, d)
 			}
 		}
+	}
+}
+
+// Profiles as they were measured on a real sheet (brightness of 0 to 255 averaged along a side,
+// pixel by pixel outwards from where the picture was found to end; the ground is 255).
+func TestBorderEndOnMeasuredProfiles(t *testing.T) {
+	profile := func(levels ...float64) []float64 {
+		out := make([]float64, len(levels))
+		for i, v := range levels {
+			out[i] = v / 255
+		}
+		return out
+	}
+	repeat := func(v float64, n int) []float64 {
+		out := make([]float64, n)
+		for i := range out {
+			out[i] = v
+		}
+		return out
+	}
+	// a print without a border, the ground right behind its edge: it ends there, within a few pixels
+	bare := profile(append([]float64{248, 253, 255}, repeat(255, 40)...)...)
+	if at, kind := borderEnd(bare, 1); kind == endNone || at > 3 {
+		t.Errorf("a print without a border: ends at sample %d (kind %d), want at the picture", at, kind)
+	}
+	// the same, with the next print 45 pixels on: its edge is not this print's end
+	next := profile(append(append([]float64{250, 252, 253}, repeat(254, 40)...), 251, 237, 180, 120, 110, 100, 100, 100, 100, 100, 100)...)
+	if at, kind := borderEnd(next, 1); kind == endNone || at > 3 {
+		t.Errorf("a print without a border beside another: ends at sample %d (kind %d), want at the picture", at, kind)
+	}
+	// a white border of 12 pixels, 10 levels off the ground, paper beside it 4 levels off: it ends with the border
+	bordered := profile(append(append([]float64{150, 230}, repeat(245, 12)...), append([]float64{248}, repeat(251, 30)...)...)...)
+	if at, kind := borderEnd(bordered, 1); kind != endBorder || at < 13 || at > 17 {
+		t.Errorf("a print with a border: ends at sample %d (kind %d), want after the border at about 14", at, kind)
+	}
+	// nothing to go by: the picture of the next print follows without ground between
+	if _, kind := borderEnd(profile(repeat(90, 40)...), 1); kind != endNone {
+		t.Errorf("no ground at all: kind %d", kind)
+	}
+	if _, kind := borderEnd(nil, 1); kind != endNone {
+		t.Errorf("no profile (the sheet ends): kind %d", kind)
 	}
 }
 
