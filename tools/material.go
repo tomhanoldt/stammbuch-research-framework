@@ -758,7 +758,7 @@ type MediaRow struct {
 	Path    string `json:"pfad"`   // below scratchpad/urkunden/, empty if the file is missing; of a video its address
 	Object  string `json:"objekt"` // @O1@
 	Persons string `json:"personen"`
-	Kind    string `json:"art"` // Foto, Video (of YouTube), Ausschnitt, Dokument
+	Kind    string `json:"art"` // Foto, Video (of YouTube or Vimeo), Ausschnitt, Dokument
 	Allowed bool   `json:"erlaubt"`
 	Title   string `json:"titel"`
 	Note    string `json:"notiz"`
@@ -860,7 +860,7 @@ func mediaRows(nodes map[string]*gedNode, t *Tree, c *Circle, urkunden string) [
 			ids[i] = "@" + ids[i] + "@"
 		}
 		allowed := materialPictureExt[strings.ToLower(filepath.Ext(file.Value))]
-		// a video of YouTube is no file: a story shows it by its address, in a picture's place
+		// a video of YouTube or Vimeo is no file: a story shows it by its address, in a picture's place
 		if id := videoID(file.Value); id != "" {
 			name, path, kind, allowed = videoURL(id), videoURL(id), "Video", true
 		}

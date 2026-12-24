@@ -25,3 +25,10 @@ func TestRenderMarkdownWithAVideo(t *testing.T) {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
 }
+
+func TestRenderMarkdownWithAVideoOfVimeo(t *testing.T) {
+	want := `<figure><a class="video" href="https://vimeo.com/123456789/ab12cd34ef">Ein Gedicht, gelesen 1999.</a></figure>` + "\n"
+	if got := renderMarkdown("![Ein Gedicht, gelesen 1999.](https://vimeo.com/123456789?h=ab12cd34ef)\n"); got != want {
+		t.Errorf("got\n%s\nwant\n%s", got, want)
+	}
+}

@@ -200,6 +200,11 @@ The citation records when who said what (`3 PAGE` or `3 NOTE` with a date). If a
 it is added as a NOTE and goes to `WIDERSPRUECHE.md`, not silently into the data. In the stories, a year that hangs
 only on a family source must not appear as documented (`GESCHICHTEN-PROMPT.md`).
 
+**An age told from memory is weak**, also between people who know each other well: "she is a few years older than
+me" was thirteen years off in one case, and a document gave the date the same day (seen once, 24 Dec 2026). Enter
+such a statement only as `EST` with a wide range and a `NOTE` that names who said it, and take it as a reason to
+look for a document, not as a date.
+
 An answer from an AI or the summary of a search engine is **not** a source but a claim that has to be checked.
 
 ## 4d. Estimated and missing dates

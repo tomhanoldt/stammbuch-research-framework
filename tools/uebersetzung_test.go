@@ -215,6 +215,26 @@ func TestCheckTranslationWhatAQuotationSaysIsNotTheStorySpeaking(t *testing.T) {
 	}
 }
 
+// A story that was changed leaves its translation behind: that is said once, as STALE. What the
+// translation lacks since (a new picture, a new paragraph, a year the story now names) is no
+// error of its own: the run that changed the story must not fail on it, nor the import.
+func TestAStaleTranslationIsOnlyStale(t *testing.T) {
+	w := storyWorld(t)
+	s, _ := ParseStory("die-toepferei.md", strings.Replace(goodStory, "1985 heiratete Karl",
+		"![Karl erzählt.](https://youtu.be/aB3_dE-6gH9)\n\nEin neuer Absatz.\n\n1985 heiratete Karl", 1))
+	before, _ := ParseStory("die-toepferei.md", goodStory)
+	tr, _ := ParseTranslation("die-toepferei.en.md", strings.ReplaceAll(goodTranslation, "STAND", originalState(before)))
+	fs := w.CheckTranslation(tr, map[string]*Story{s.Schluessel: s})
+	if !tr.Stale || len(fs) != 1 || fs[0].Kind != kindStale {
+		t.Errorf("stale %v, findings: %v", tr.Stale, fs)
+	}
+	// brought up to the story's state without its new picture, it is held to the story again
+	tr, _ = ParseTranslation("die-toepferei.en.md", strings.ReplaceAll(goodTranslation, "STAND", originalState(s)))
+	if got := findingTexts(w.CheckTranslation(tr, map[string]*Story{s.Schluessel: s}), kindError); !strings.Contains(got, "pictures: the translation shows") {
+		t.Errorf("a translation that claims the story's state: %s", got)
+	}
+}
+
 func TestCheckTranslationIsStaleWhenTheStoryChanged(t *testing.T) {
 	w := storyWorld(t)
 	s, tr, fs := translated(t, w, strings.Replace(goodTranslation, "stand: {original: STAND}", "stand: {original: 000000000000}", 1))

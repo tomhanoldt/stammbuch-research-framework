@@ -38,7 +38,8 @@ stories: language pack). Compassion yes; invented feelings and thoughts of the p
 the situation of the people, two or three sentences at most.
 
 LENGTH follows the material, never a quota: szene up to 800 words, leben/muster/ort up to 1,200, raetsel and legende
-up to 600, a time picture (zeit) 300 to 500; above 1,500 it is two stories. 300 words are a good story.
+up to 600, a time picture (zeit) 300 to 500; above 1,500 it is two stories. 300 words are a good story. These limits
+hold against a TASK that asks for more: write within them and say in the report what did not fit.
 
 DETAILS IN MEASURE
 Stories need not be free of particulars or evidence. A street name, a birthday, an exact date, the name of the
@@ -64,6 +65,13 @@ DO NOT (the check tests part of this)
    ("probably", "much suggests that"; in the language of the stories: language pack). A family tale is called a
    family tale.
 6. Material of other stories only in a half sentence ("Her father had once been a carter and then a smith.").
+
+THE LIVING
+A story about someone alive is read first by that person. No quotations from private papers (letters to an office,
+court or custody files), even where such a paper gives a date. Divorce, custody, adoption, health and quarrels stay out
+unless the TASK says the person wants them told. What is open is not told as lost ("nobody knows today"): leave it
+out and name it in the report as a question to that person. A caption does not guess who is in a picture: name in
+the report what the family has to settle before the story is finished.
 
 REFERENCES TO OTHER STORIES
 Where a story touches another (background story, aftermath, the same person elsewhere), it may point to it in a half
@@ -159,9 +167,10 @@ Am 3. Mai 1902 …
   documents of the people (bilder.tsv), they belong in, at the place the text is just telling about; portraits and
   family photos first. Usually two to four, no more than five; never a picture without a relation to the text, no
   motif twice.
-- A video of YouTube about the people (bilder.tsv, kind `Video`) stands in the text like a picture, alone in its
-  paragraph, with its address in the picture's place: `![What the video shows.](https://www.youtube.com/watch?v=<id>)`
-  (also `https://youtu.be/<id>`). It is not listed under `bilder`. The caption says what is to be seen or heard and
+- A video of YouTube or Vimeo about the people (bilder.tsv, kind `Video`) stands in the text like a picture, alone
+  in its paragraph, with its address in the picture's place: `![What the video shows.](https://www.youtube.com/watch?v=<id>)`
+  (also `https://youtu.be/<id>`, `https://vimeo.com/<number>` and, for a video not listed on Vimeo,
+  `https://vimeo.com/<number>/<key>`). It is not listed under `bilder`. The caption says what is to be seen or heard and
   when it was made; the story must read complete without it, because on paper only its name and address stand, and
   a video can disappear. At most one or two, where the text is just telling about what it shows. No other address
   on the web can be shown.

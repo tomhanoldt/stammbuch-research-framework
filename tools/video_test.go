@@ -36,3 +36,35 @@ func TestVideoID(t *testing.T) {
 		t.Errorf("address %q", got)
 	}
 }
+
+// A video of Vimeo is known by "vimeo:" and its number, an unlisted one also by its key.
+func TestVideoIDOfVimeo(t *testing.T) {
+	for url, want := range map[string]string{
+		"https://vimeo.com/123456789":                                         "vimeo:123456789",
+		"https://www.vimeo.com/123456789?share=copy":                          "vimeo:123456789",
+		"https://vimeo.com/channels/gedichte/123456789":                       "vimeo:123456789",
+		"https://player.vimeo.com/video/123456789":                            "vimeo:123456789",
+		"https://vimeo.com/123456789/ab12cd34ef":                              "vimeo:123456789:ab12cd34ef",
+		"https://vimeo.com/123456789?h=ab12cd34ef":                            "vimeo:123456789:ab12cd34ef",
+		"https://player.vimeo.com/video/123456789?badge=0&h=ab12cd34ef&dnt=1": "vimeo:123456789:ab12cd34ef",
+	} {
+		if got := videoID(url); got != want {
+			t.Errorf("%s: id %q, want %q", url, got, want)
+		}
+	}
+	for _, url := range []string{
+		"http://vimeo.com/123456789", "https://vimeo.com/einname", "https://vimeo.com/user1234567", "https://vimeo.com/123", "https://vimeo.com/channels/gedichte",
+		"https://vimeo.com/123456789/ab12cd34ef/more", "https://example.org/vimeo.com/123456789", "https://vimeo.com.example.org/123456789",
+		"https://vimeo.com/123456789/<script>", "https://user@vimeo.com/123456789",
+	} {
+		if got := videoID(url); got != "" {
+			t.Errorf("%s is no video, but id %q", url, got)
+		}
+	}
+	if got := videoURL("vimeo:123456789"); got != "https://vimeo.com/123456789" {
+		t.Errorf("address %q", got)
+	}
+	if got := videoURL("vimeo:123456789:ab12cd34ef"); got != "https://vimeo.com/123456789/ab12cd34ef" {
+		t.Errorf("address of an unlisted video %q", got)
+	}
+}
