@@ -11,7 +11,8 @@ package main
 //	names      every surname of the tree in the text belongs to a person the story anchors
 //	words      no research words, no address of the reader, by the pack of the translation's language
 //	shape      the story's pictures in the story's order, its paragraphs, links only to stories
-//	staleness  the words of the story changed since stand.original: the translation is left out
+//	staleness  the words of the story changed since stand.original: the translation is left out, and that
+//	           is all that is said about it until it is brought up to the story
 //
 // For the app a finished translation that is not stale becomes an entry of the
 // story's "sprachen" in geschichten.json and a text texte/<schluessel>.<code>.html.
@@ -269,6 +270,16 @@ func (w *StoryWorld) CheckTranslation(t *Translation, stories map[string]*Story)
 		return fs
 	}
 
+	// A story that changed since leaves its translation behind: that is all there is to say. What
+	// the translation lacks or still has (a picture, a paragraph, a year) is judged once it is
+	// brought up, so that changing a story never fails on its translations.
+	if now := originalState(s); t.Stand != "" && t.Stand != now {
+		t.Stale = true
+		add(kindStale, 0, "the story changed since this translation was made (stand.original %s, now %s): bring the translation up to the story, then set stand.original: %s; until then the app shows the story without it",
+			t.Stand, now, now)
+		return fs
+	}
+
 	// the notes and captions belong to places and pictures the story has
 	for _, o := range t.Orte {
 		found, sameOrt := false, 0
@@ -335,11 +346,6 @@ func (w *StoryWorld) CheckTranslation(t *Translation, stories map[string]*Story)
 		}
 	}
 
-	if now := originalState(s); t.Stand != "" && t.Stand != now {
-		t.Stale = true
-		add(kindStale, 0, "the story changed since this translation was made (stand.original %s, now %s): bring the translation up to the story, then set stand.original: %s; until then the app shows the story without it",
-			t.Stand, now, now)
-	}
 	return fs
 }
 

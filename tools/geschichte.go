@@ -748,11 +748,11 @@ func (w *StoryWorld) checkHead(s *Story, add addFunc) []string {
 	}
 	for _, m := range imageLinkRe.FindAllStringSubmatchIndex(s.Body, -1) {
 		link := s.Body[m[4]:m[5]]
-		// a video of YouTube in a picture's place: no file of the folder, nothing to list
+		// a video of YouTube or Vimeo in a picture's place: no file of the folder, nothing to list
 		if isWeb(link) {
 			switch {
 			case videoID(link) == "":
-				add(kindError, s.lineAt(m[0]), "picture %s: on the web only a video on YouTube can be shown (https://www.youtube.com/watch?v=<id> or https://youtu.be/<id>)", link)
+				add(kindError, s.lineAt(m[0]), "picture %s: on the web only a video on YouTube or Vimeo can be shown (https://www.youtube.com/watch?v=<id>, https://youtu.be/<id>, https://vimeo.com/<number>)", link)
 			case strings.TrimSpace(s.Body[m[2]:m[3]]) == "":
 				add(kindError, s.lineAt(m[0]), "video %s has no caption: say what it shows", link)
 			}
@@ -1191,8 +1191,9 @@ func (w *StoryWorld) checkBasis(s *Story, fams []string, add addFunc) {
 
 // --- staleness ---
 
-// recordText is a record as text, CHAN and research tasks (_TODO) left out: what the anchor hash covers.
-// Neither is a fact a story tells; a new or finished task must not mark stories as stale. Of a name
+// recordText is a record as text, CHAN, research tasks (_TODO) and the links to pictures (OBJE, at the
+// record or at one of its events) left out: what the anchor hash covers. None of them is a fact a
+// story tells; a new or finished task or a photo newly hung at a person must not mark stories as stale. Of a name
 // only the name itself and its kind count: which given name was in use (the star, _RUFNAME), the
 // short forms (NICK) and the papers cited for that say how someone was called, not what happened.
 func recordText(n *gedNode) map[string]string {
@@ -1202,6 +1203,9 @@ func recordText(n *gedNode) map[string]string {
 	}
 	var write func(b *strings.Builder, n *gedNode)
 	write = func(b *strings.Builder, n *gedNode) {
+		if n.Tag == "OBJE" {
+			return
+		}
 		fmt.Fprintf(b, "%d %s %s\n", n.Level, n.Tag, n.Value)
 		for _, k := range n.Kids {
 			write(b, k)
@@ -1209,7 +1213,7 @@ func recordText(n *gedNode) map[string]string {
 	}
 	out["0"] = n.Tag + " " + n.Value
 	for _, k := range n.Kids {
-		if k.Tag == "CHAN" || k.Tag == "_TODO" {
+		if k.Tag == "CHAN" || k.Tag == "_TODO" || k.Tag == "OBJE" {
 			continue
 		}
 		var b strings.Builder

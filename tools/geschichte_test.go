@@ -557,6 +557,19 @@ func TestCheckStaleness(t *testing.T) {
 	if s, fs := checkOne(t, w4, goodStory); s.Stale || findingTexts(fs, kindStale) != "" {
 		t.Errorf("a new _TODO made the story stale:\n%s", findingTexts(fs, kindStale))
 	}
+	// nor is a picture: a photo newly hung at a person or at one of their events changes nothing a story tells
+	photo := strings.Replace(storyGed, "1 OCCU Töpfer\n2 DATE BET 1985 AND 1987", "1 OBJE @O7@\n1 OCCU Töpfer\n2 DATE BET 1985 AND 1987\n2 OBJE @O8@", 1)
+	if photo == storyGed {
+		t.Fatal("the tree of the test has changed")
+	}
+	w5, err := NewStoryWorld(StoryInputs{GED: photo, Chains: storyChains, Zeitbilder: storyZeitbilder, Prompt: storyPrompt, Epochen: testEpochen,
+		Places: storyPlaces, Urkunden: w.urkunden, Old: w.old})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s, fs := checkOne(t, w5, goodStory); s.Stale || findingTexts(fs, kindStale) != "" {
+		t.Errorf("a new picture made the story stale:\n%s", findingTexts(fs, kindStale))
+	}
 	// a commit git does not know is an error, not a silent pass
 	w3, _ := NewStoryWorld(StoryInputs{GED: storyGed, Chains: storyChains, Zeitbilder: storyZeitbilder, Prompt: storyPrompt, Epochen: testEpochen,
 		Places: storyPlaces, Urkunden: w.urkunden, Old: func(string, string) (string, error) { return "", os.ErrNotExist }})
@@ -646,8 +659,12 @@ func TestCheckVideos(t *testing.T) {
 	if _, fs := checkOne(t, w, with("![Karl erzählt von der Töpferei.](https://www.youtube.com/watch?v=aB3_dE-6gH9)")); len(fs) > 0 {
 		t.Errorf("a video with a caption: %v", fs)
 	}
+	if _, fs := checkOne(t, w, with("![Karl liest ein Gedicht.](https://vimeo.com/123456789)")); len(fs) > 0 {
+		t.Errorf("a video of Vimeo with a caption: %v", fs)
+	}
 	for name, c := range map[string]struct{ line, want string }{
-		"another web address": {"![Ein Film.](https://example.org/film.mp4)", "die-toepferei.md:36: picture https://example.org/film.mp4: on the web only a video on YouTube"},
+		"another web address": {"![Ein Film.](https://example.org/film.mp4)", "die-toepferei.md:36: picture https://example.org/film.mp4: on the web only a video on YouTube or Vimeo"},
+		"a channel of Vimeo":  {"![Gedichte.](https://vimeo.com/channels/gedichte)", "picture https://vimeo.com/channels/gedichte: on the web only a video"},
 		"no caption":          {"![](https://youtu.be/aB3_dE-6gH9)", "die-toepferei.md:36: video https://youtu.be/aB3_dE-6gH9 has no caption"},
 	} {
 		_, fs := checkOne(t, w, with(c.line))

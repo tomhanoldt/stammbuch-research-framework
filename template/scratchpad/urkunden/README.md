@@ -28,8 +28,8 @@ Rules:
 
 ## A video
 
-A video that is on YouTube (an interview with a grandparent, a film about the village, a clip a relative put
-there) has no file here. In the tree it is a media object like any other, with the video's address as its file,
+A video that is on YouTube or Vimeo (an interview with a grandparent, a film about the village, recitals a relative
+put there) has no file here. In the tree it is a media object like any other, with the video's address as its file,
 linked from the person it shows:
 
 ```
@@ -40,8 +40,11 @@ linked from the person it shows:
 2 TITL What the video shows, who speaks, when it was made
 ```
 
-The address is the one YouTube gives for one video (`watch?v=<id>` or `https://youtu.be/<id>`); a channel or a
-playlist is no video. `make media` leaves it alone, the app shows it among the person's pictures and plays it only
-when a reader clicks (nothing is loaded from YouTube before). A story can show it too (`GESCHICHTEN-PROMPT.md`).
+The address is the one YouTube or Vimeo gives for one video (`watch?v=<id>`, `https://youtu.be/<id>`,
+`https://vimeo.com/<number>`, and `https://vimeo.com/<number>/<key>` for a video that is not listed there); a channel
+or a playlist is no video. Before citing an address found on a blog, check that it is the video it claims to be:
+`https://www.youtube.com/oembed?url=<address>&format=json` (Vimeo: `https://vimeo.com/api/oembed.json?url=<address>`)
+returns its title and channel without loading the page. `make media` leaves it alone, the app shows it among the person's pictures and plays it only
+when a reader clicks (nothing is loaded from YouTube or Vimeo before). A story can show it too (`GESCHICHTEN-PROMPT.md`).
 Anyone can take a video down: where it carries evidence, write what it says into the tree with the video as the
 source, as for a statement of a relative, and note the day it was seen.
