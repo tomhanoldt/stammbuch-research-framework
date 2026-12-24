@@ -41,26 +41,26 @@ import (
 )
 
 const (
-	splitWork      = 1000  // pixels of the longer side the sheet is searched at
-	splitDiffer    = 0.08  // how far a pixel's brightness lies from the ground's to count as a photo's
-	splitColour    = 0.12  // or its saturation above the ground's
-	splitMinArea   = 0.012 // the share of the sheet a photo covers at least
-	splitMinSide   = 0.05  // and of the sheet's shorter side its shorter side
-	splitAskew     = 0.7   // degrees below which a photo counts as lying straight
-	splitMaxAskew  = 25.0  // and above which its edges are not trusted: it is cut as it lies
-	splitAgree     = 2.0   // degrees the four edges of a photo may disagree about how it lies
-	splitBorder    = 0.10  // how far, as a share of its shorter side, a photo's white border may reach
-	splitStep      = 0.012 // the step in brightness, averaged along a side, at which a border ends
-	splitPad       = 0.005 // the margin, as a share of the shorter side, where no border was found
-	splitEven      = 0.06  // how far the ground of a sheet varies in brightness along its rim
-	splitRim       = 0.35  // the share of the rim the ground must show at least, when photos run off the sheet
-	splitGap       = 0.015 // the share of a strip across a patch that may be photo (a hair, a speck) and the strip still ground
-	splitWhole     = 0.9   // a single piece that covers this share of the sheet in both directions is the sheet, no photo
-	splitClose     = 0.06  // prints lie close when the ground between them, halved, is at most this share of the shorter side
-	splitThin      = 0.03  // a row or column at the rim of a patch filled less than this is a hair or a speck, not the photo
-	splitQuality   = 92
-	splitOverview  = 1400 // pixels of the longer side of the picture of the sheet
-	splitMaxPieces = 60
+	splitWork       = 1000  // pixels of the longer side the sheet is searched at
+	splitDiffer     = 0.08  // how far a pixel's brightness lies from the ground's to count as a photo's
+	splitColour     = 0.12  // or its saturation above the ground's
+	splitMinArea    = 0.012 // the share of the sheet a photo covers at least
+	splitMinSide    = 0.05  // and of the sheet's shorter side its shorter side
+	splitAskew      = 0.7   // degrees below which a photo counts as lying straight
+	splitMaxAskew   = 25.0  // and above which its edges are not trusted: it is cut as it lies
+	splitAgree      = 2.0   // degrees the four edges of a photo may disagree about how it lies
+	splitBorder     = 0.10  // how far, as a share of its shorter side, a photo's white border may reach
+	splitGroundLike = 0.012 // how near the ground's brightness, averaged along a side, counts as ground: a border differs by more
+	splitPad        = 0.005 // the margin, as a share of the shorter side, where no border was found
+	splitEven       = 0.06  // how far the ground of a sheet varies in brightness along its rim
+	splitRim        = 0.35  // the share of the rim the ground must show at least, when photos run off the sheet
+	splitGap        = 0.015 // the share of a strip across a patch that may be photo (a hair, a speck) and the strip still ground
+	splitWhole      = 0.9   // a single piece that covers this share of the sheet in both directions is the sheet, no photo
+	splitClose      = 0.06  // prints lie close when the ground between them, halved, is at most this share of the shorter side
+	splitThin       = 0.03  // a row or column at the rim of a patch filled less than this is a hair or a speck, not the photo
+	splitQuality    = 92
+	splitOverview   = 1400 // pixels of the longer side of the picture of the sheet
+	splitMaxPieces  = 60
 )
 
 // Piece is one photo on a sheet: an upright rectangle after turning the sheet by -Angle around
@@ -449,8 +449,8 @@ func FindPieces(img image.Image) []Piece {
 
 // widen pushes each side of a piece out to where the photo's white border ends. The border looks
 // like the ground, so the patch ends where the picture does; beyond it the brightness, averaged
-// along the side, takes a step where the border meets the ground (or a shadow line lies). A side
-// without such a step gets what the others found. Where none found one (a border as white as a
+// along the side, shows where the border meets the ground or a shadow line lies (borderEnd). A
+// side without such an end gets what the others found. Where none found one (a border as white as a
 // white ground, a soft scan) and prints lie close, the piece takes `share` on every side: half
 // the ground between it and its nearest neighbour, which holds its border if the neighbour's is
 // as wide. Otherwise it gets a small margin.
@@ -458,7 +458,7 @@ func widen(img image.Image, p *Piece, ground float64, scale int, share float64) 
 	b := img.Bounds()
 	short := 2 * math.Min(p.HW, p.HH)
 	reach := int(splitBorder * short)
-	skip := 2*scale + 2 // the patch's own edge is known only to a few pixels
+	skip := scale + 2 // the patch's own edge is known only to a few pixels
 	// the four sides: the direction outwards (in the piece's own directions) and half the side's length
 	sides := [4]struct{ du, dv, half, far float64 }{
 		{-1, 0, p.HH, p.HW}, {1, 0, p.HH, p.HW}, {0, -1, p.HW, p.HH}, {0, 1, p.HW, p.HH},
@@ -488,21 +488,9 @@ func widen(img image.Image, p *Piece, ground float64, scale int, share float64) 
 			}
 			prof = append(prof, m)
 		}
-		best, at := 0.0, -1
-		for i := 2; i+2 < len(prof); i++ {
-			if step := math.Abs(prof[i+2] - prof[i-2]); step > best {
-				best, at = step, i
-			}
+		if at := borderEnd(prof, ground); at >= 0 {
+			found[k] = skip + at + 2
 		}
-		if at < 0 || best < splitStep {
-			continue
-		}
-		// what lies beyond must be the ground again: otherwise the step is the next photo's edge
-		beyond := min(at+max(scale, 4)+2, len(prof)-1)
-		if math.Abs(prof[beyond]-ground) > splitDiffer {
-			continue
-		}
-		found[k] = skip + at + 2
 	}
 	var seen []float64
 	for _, d := range found {
@@ -529,6 +517,51 @@ func widen(img image.Image, p *Piece, ground float64, scale int, share float64) 
 	p.CX, p.CY = p.at(du, dv)
 	p.HW += (out[0] + out[1]) / 2
 	p.HH += (out[2] + out[3]) / 2
+}
+
+// borderEnd reads a side's profile (the brightness averaged along the side, going outwards from
+// the picture) and finds where the print ends: the first place where what is not ground stops
+// and ground follows. Two things end there. A border beside the picture: the profile starts off
+// the ground and stays near it for a stretch (the border, not just the picture's soft edge), with
+// or without a shadow line after it. Or, where the border is as light as the ground, a shadow
+// line alone: a short dip that comes back to the ground. What is off the ground further out and
+// does not come back is the next print; it is never taken for this one's end. -1: nothing found.
+func borderEnd(prof []float64, ground float64) int {
+	const (
+		stretch = 4 // samples in a row near the ground that make a border
+		line    = 8 // samples a shadow line is wide at most
+	)
+	isGround := func(v float64) bool { return math.Abs(v-ground) <= splitGroundLike }
+	follows := func(i int) bool { return i+1 < len(prof) && isGround(prof[i]) && isGround(prof[i+1]) }
+	i := 0
+	if len(prof) > 0 && !isGround(prof[0]) {
+		border, run := 0, 0
+		for ; i < len(prof) && !isGround(prof[i]); i++ {
+			if math.Abs(prof[i]-ground) <= splitDiffer {
+				run++
+				border = max(border, run)
+			} else {
+				run = 0
+			}
+		}
+		if border >= stretch && follows(i) {
+			return i
+		}
+	}
+	for ; i < len(prof); i++ {
+		if isGround(prof[i]) {
+			continue
+		}
+		j := i
+		for j < len(prof) && !isGround(prof[j]) {
+			j++
+		}
+		if j-i <= line && follows(j) {
+			return j
+		}
+		return -1
+	}
+	return -1
 }
 
 // CutPiece cuts one piece out of the sheet, set straight, and turned as Turn says.

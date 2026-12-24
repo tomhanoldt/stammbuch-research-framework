@@ -44,6 +44,7 @@ type testPhoto struct {
 	border       float64 // pixels of border on every side
 	borderGrey   float64 // its grey
 	shadow       bool    // a thin dark line along its right and lower edge, as a scanner's lamp throws it
+	deckle       float64 // pixels its edge runs in and out, as old prints are cut
 }
 
 func (s *testSheet) lay(p testPhoto) {
@@ -54,6 +55,9 @@ func (s *testSheet) lay(p testPhoto) {
 			dx, dy := float64(x)+0.5-p.cx, float64(y)+0.5-p.cy
 			u, v := dx*c+dy*sn, -dx*sn+dy*c
 			au, av := math.Abs(u), math.Abs(v)
+			// a deckled edge: the print ends a little earlier here, a little later there
+			au += p.deckle * (0.5 + 0.5*math.Sin(v/6))
+			av += p.deckle * (0.5 + 0.5*math.Sin(u/6))
 			switch {
 			case au <= p.w/2-p.border && av <= p.h/2-p.border:
 				// the picture: mid greys with a pattern, never as light as paper
@@ -253,8 +257,37 @@ func TestFindPiecesWhenPrintsRunOffTheSheet(t *testing.T) {
 		if p.CX-p.HW < -0.5 || p.CX+p.HW > 1128.5 {
 			t.Errorf("piece %d reaches beyond the sheet: %+v", i+1, p)
 		}
-		if !near(p.CX-p.HW, x1, 16) || !near(p.CX+p.HW, x2, 16) || !near(p.CY, want.cy, 10) || !near(2*p.HH, want.h, 30) {
+		// the print with its border and no more: not the ground beyond it up to the next print's border
+		if !near(p.CX-p.HW, x1, 8) || !near(p.CX+p.HW, x2, 8) || !near(p.CY-p.HH, want.cy-want.h/2, 8) || !near(p.CY+p.HH, want.cy+want.h/2, 8) {
 			t.Errorf("piece %d = %.0f–%.0f × %.0f around y %.0f, want %.0f–%.0f × %v around y %v", i+1, p.CX-p.HW, p.CX+p.HW, 2*p.HH, p.CY, x1, x2, want.h, want.cy)
+		}
+	}
+}
+
+// A print with a deckled border above one with a straight border: the deckled edge is a soft
+// step when it is averaged along the side, the neighbour's straight edge a crisp one. The piece
+// ends at its own border all the same, not at the neighbour's.
+func TestAPieceEndsAtItsOwnBorder(t *testing.T) {
+	s := newSheet(1128, 1300, 254)
+	upper := testPhoto{cx: 564, cy: 330, w: 700, h: 480, border: 14, borderGrey: 244, deckle: 9}
+	lower := testPhoto{cx: 564, cy: 832, w: 700, h: 480, border: 14, borderGrey: 244}
+	s.lay(upper)
+	s.lay(lower)
+	s.soften()
+	got := FindPieces(s.img)
+	if len(got) != 2 {
+		t.Fatalf("%d pieces, want 2: %+v", len(got), got)
+	}
+	// between the two lie 22 pixels of ground: neither piece takes more than a little of it
+	if bottom := got[0].CY + got[0].HH; bottom < upper.cy+upper.h/2-8 || bottom > upper.cy+upper.h/2+8 {
+		t.Errorf("the upper piece ends at %.0f, its print at %.0f", bottom, upper.cy+upper.h/2)
+	}
+	if top := got[1].CY - got[1].HH; top < lower.cy-lower.h/2-8 || top > lower.cy-lower.h/2+8 {
+		t.Errorf("the lower piece begins at %.0f, its print at %.0f", top, lower.cy-lower.h/2)
+	}
+	for i, p := range got {
+		if 2*p.HW < 700-12 || 2*p.HW > 700+12 {
+			t.Errorf("piece %d is %.0f wide, its print 700", i+1, 2*p.HW)
 		}
 	}
 }
