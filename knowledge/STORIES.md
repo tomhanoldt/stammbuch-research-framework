@@ -31,7 +31,7 @@ Then there were the costs: 25 to 33 USD per book, over 120 USD for four, and eve
 |---|---|
 | **The unit is the story**, not the book: one thing that one would tell at the kitchen table (a day, a document, a person at a turning point, a pattern, a village, a year). It stands on its own: readable without predecessors, complete without successors. | A small unit is written once, checked once and read by everyone. Compiling costs nothing and needs no model. |
 | **One question per story.** Whoever cannot sum it up in one sentence has two stories. | Prevents the mountain of material. The field `kurz` (three, four sentences) is the test. |
-| **Length by material, never by target.** 300 words are a good story; over 1,500 are two. | Length is no mark of quality. |
+| **Length by material, never by target, and short wins.** Most stories 250 to 500 words, none above 700, a time picture 200 to 350; over 1,500 are two. | Length is no mark of quality. The first sixty stories ran to 500 and 600 words on average, and their readers found the historical background and the descriptions of objects far too long (rule of 24 Dec 2026, below). |
 | **Third person, names instead of kinship words, no form of address.** How people are related to each other is said by the tree or a line above the text, not by the paragraph. | The same story applies to all readers; the kinship word is the program's computing work, not narrative material. |
 | **No method in the text** (misreadings, archive routes, databases, "not found", disputes over dates between sources). What a source is, the tree says. A document may appear in the story as a thing. | The research path is a different genre. It stays in the tree, the proof chain and the list of contradictions. |
 | **No chains of names and dates.** Godparents, marriage witnesses and rows of siblings only if one of them acts; one year per turn. "Born then, married then, died then" is the tree. | Chains are a directory, not a narrative. When three dates stand in a row, they must be the punchline. |
@@ -171,34 +171,43 @@ As a last rule on visibility: give the role `neben` in the head only to people w
 
 ## The kinds
 
+**Short and human (rule of 24 Dec 2026).** After about seventy stories the family's verdict was: the historical
+background is far too long, and so are the descriptions of objects; nobody wants that in a warm family story. Since
+then: background in one or two sentences, only what the people's lives need at that point, the rest in a time picture
+that is linked; an object, a document, a building or a place in one sentence, no inventory; people instead of facts
+(who they were to each other, what a thing meant to them, what it changed, what ties them to the family that reads);
+fewer dates in a row, nothing explained twice. Nothing is invented for it: warmth comes from choosing and ordering
+what is known. The lengths the holdings show below were written under the older, longer limits; the stories are being
+shortened by hand, and the check warns above the new limits.
+
 The field `art` (kind) determines tone, checking and length. The values below are derived from the rules and from the holdings; the lengths are word counts of the text without head and picture lines for the finished stories (range, mean). Of the 60 finished stories, 18 belong to `leben` (life), 16 to `szene` (scene), 12 to `zeit` (time picture), 8 to `muster` (pattern), 3 to `legende` (legend), 2 to `raetsel` (riddle) and 1 to `ort` (place).
 
 ### szene
 
 **Material:** a day, a document, an action to which a date, a wording or a surviving thing can be tied: an entry with a time of day, a form, a newspaper page, a letter, a court decision, a list with numbers.
 **Structure:** opening with the thing and its date, often a wording. Then the people and their situation, briefly. Then the turn: what does the thing reveal, what stands behind it? The close goes back to the thing or to its consequence, often with a number or a short sentence that closes the arc.
-**Length:** rule up to 800 words; in the holdings 340 to 780, mean about 530.
+**Length:** rule up to 700 words, mostly 250 to 500 (until 24 Dec 2026: up to 800); in the holdings 340 to 780, mean about 530.
 **Typical faults:** the research path creeps in (how the document was found). Two scenes in one (the tell-tale sign is the phrase "and besides"). The background is told at length instead of being linked in a half-sentence. The thing is explained instead of being left standing. Invented additions: weather, clothing, thoughts.
 
 ### leben
 
 **Material:** a person at a turning point, documented in two, three sources that show a break against each other: a change of occupation, a move across a national border, loss of a position, advancement after long years, a decision that a name in the register reveals. Never a whole curriculum vitae.
 **Structure:** opening with the most exact moment of the turn (a day in the register, a wording), then a short look back at the before, then the after and, where it exists, the gap ("warum, sagt kein Papier" ["why, no paper says"]), finally a return to the opening picture or a contrast that interprets the turn.
-**Length:** rule up to 1,200; in the holdings 280 to 950, mean about 580.
+**Length:** rule up to 700, mostly 250 to 500 (until 24 Dec 2026: up to 1,200); in the holdings 280 to 950, mean about 580.
 **Typical faults:** chronicle (date after date); lists of godparents and siblings; home addresses without action; a second life in the same text; the hero is idealised instead of interpreted.
 
 ### muster
 
 **Material:** the same thing shows itself only when three or more generations or lines are laid side by side: an occupation over generations, fathers who die before their daughter's wedding, a family from which no one gets out, the rise and fall over a century.
 **Structure:** a question that the pattern poses ("Wer verlässt die Schmiede?" ["Who leaves the smithy?"]), an opening with the most concrete case, then the other cases as counterparts, not as a series of curricula vitae, then the interpretation, at the end the open question or the break in the pattern.
-**Length:** rule up to 1,200; in the holdings 440 to 780, mean about 620.
+**Length:** rule up to 700, mostly 250 to 500 (until 24 Dec 2026: up to 1,200); in the holdings 440 to 780, mean about 620.
 **Typical faults:** counting generations; name soup (the check demands "at most six names"); single lives one after another without the pattern being brought together; repetition without anything new (the second case brings nothing that the first did not show); material that would be a story of its own is taken along at length.
 
 ### ort
 
 **Material:** a village, a street, a region as the family experienced it: many relatives in one place, an influx from the neighbouring valley, a family name that every scribe spells differently.
 **Structure:** opening with an entry in which the place itself occurs, then distance, border, language, spelling of the name; then the people who arrived there; a close that shows how the newcomer became someone "from here".
-**Length:** rule up to 1,200. The holdings contain only a single story of this kind (about 680 words, basis `erschlossen`), so the derivation is thin.
+**Length:** rule up to 700 (until 24 Dec 2026: up to 1,200). The holdings contain only a single story of this kind (about 680 words, basis `erschlossen`), so the derivation is thin.
 **Typical faults:** travel guide, local chronicle instead of people. The geography is explained instead of being told as the situation of the people. A time picture is disguised as a place story.
 
 ### raetsel
@@ -219,7 +228,7 @@ The field `art` (kind) determines tone, checking and length. The values below ar
 
 **Material:** the time picture: the big history in which the family lived, explained so that a teenager understands it (manorial lordship, guilds, a world war, a divided country, emigration). The family appears in one sentence. (In the concept paper `zeit` was still "a year that struck several lines"; in the holdings it then became the time picture; see "What stayed open".)
 **Structure:** opening with a number, a law or a working day ("Bis zu zwölf Stunden stand der Geselle an der Esse" ["Up to twelve hours the journeyman stood at the forge"]), then who decides who works, then what changed and why, then numbers with an open dispute ("schwanken zwischen …" ["vary between …"]), at the end a sentence about the people of the family with a link to their story.
-**Length:** rule 300 to 500; in the holdings 440 to 500, mean about 465.
+**Length:** rule 200 to 350 (until 24 Dec 2026: 300 to 500); in the holdings 440 to 500, mean about 465.
 **Typical faults:** textbook language, pathos, unsupported numbers, an invented scene with invented people, the family at length instead of in one sentence. An epoch that is not in the fixed list.
 
 ---

@@ -437,10 +437,25 @@ func TestCheckWords(t *testing.T) {
 
 func TestCheckLength(t *testing.T) {
 	w := storyWorld(t)
+	// short and human: a story is warned about above 700 words (a riddle or a legend, which have
+	// less to tell, above 600 as before), a picture of a time above 350
 	long := strings.Replace(goodStory, "art: muster", "art: legende", 1) + strings.Repeat("Wort ", 700)
 	_, fs := checkOne(t, w, long)
 	if got := findingTexts(fs, kindWarning); !strings.Contains(got, "words, for legende at most 600") {
 		t.Errorf("warnings:\n%s", got)
+	}
+	for _, art := range []string{"szene", "leben", "muster", "ort"} {
+		_, fs := checkOne(t, w, strings.Replace(goodStory, "art: muster", "art: "+art, 1)+strings.Repeat("Wort ", 680))
+		if got := findingTexts(fs, kindWarning); !strings.Contains(got, "words, for "+art+" at most 700") {
+			t.Errorf("%s with more than 700 words: %s", art, got)
+		}
+		_, fs = checkOne(t, w, strings.Replace(goodStory, "art: muster", "art: "+art, 1)+strings.Repeat("Wort ", 600))
+		if got := findingTexts(fs, kindWarning); strings.Contains(got, "at most") {
+			t.Errorf("%s with fewer than 700 words: %s", art, got)
+		}
+	}
+	if storyMaxWords["zeit"] != 350 || storyMaxWords["raetsel"] != 600 {
+		t.Errorf("a picture of a time at most %d words (want 350), a riddle %d (want 600)", storyMaxWords["zeit"], storyMaxWords["raetsel"])
 	}
 	tooLong := goodStory + strings.Repeat("Wort ", 1600)
 	_, fs = checkOne(t, w, tooLong)
@@ -869,8 +884,8 @@ func TestZeitbildYearsHangOnTheEpoch(t *testing.T) {
 }
 
 func TestZeitbildLength(t *testing.T) {
-	src := strings.Replace(zeitStory, "kam Karl Neumann", strings.Repeat("Wort ", 480)+"kam Karl Neumann", 1)
-	if got := findingTexts(checkZeit(t, src), kindWarning); !strings.Contains(got, "for zeit at most 500") {
+	src := strings.Replace(zeitStory, "kam Karl Neumann", strings.Repeat("Wort ", 340)+"kam Karl Neumann", 1)
+	if got := findingTexts(checkZeit(t, src), kindWarning); !strings.Contains(got, "for zeit at most 350") {
 		t.Errorf("a long time picture is not reported:\n%s", got)
 	}
 }
