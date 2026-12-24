@@ -292,6 +292,44 @@ func TestAPieceEndsAtItsOwnBorder(t *testing.T) {
 	}
 }
 
+// A ground that is not one brightness, as on the real sheet: the scanner's lid at the rim is pure
+// white, the paper between the prints a little darker, by about half of what a white border
+// differs from the lid. A print still ends at its border: the border is told by the step up to
+// what lies beside it, not by one brightness the whole sheet must have.
+func TestAPieceEndsAtItsBorderOnAnUnevenGround(t *testing.T) {
+	s := newSheet(1128, 1600, 255)
+	b := s.img.Bounds()
+	for y := 24; y < b.Dy()-24; y++ {
+		for x := 24; x < b.Dx()-24; x++ {
+			s.set(x, y, 250+s.noise())
+		}
+	}
+	var photos []testPhoto
+	for row := 0; row < 3; row++ {
+		for col := 0; col < 2; col++ {
+			p := testPhoto{cx: 290 + float64(col)*548, cy: 280 + float64(row)*520, w: 500, h: 470, border: 16, borderGrey: 244}
+			photos = append(photos, p)
+			s.lay(p)
+		}
+	}
+	s.soften()
+	got := FindPieces(s.img)
+	if len(got) != 6 {
+		t.Fatalf("%d pieces, want 6: %+v", len(got), got)
+	}
+	for i, want := range photos {
+		p := got[i]
+		for side, d := range map[string]float64{
+			"left": (p.CX - p.HW) - (want.cx - want.w/2), "right": (p.CX + p.HW) - (want.cx + want.w/2),
+			"top": (p.CY - p.HH) - (want.cy - want.h/2), "bottom": (p.CY + p.HH) - (want.cy + want.h/2),
+		} {
+			if math.Abs(d) > 9 {
+				t.Errorf("piece %d: its %s edge lies %.0f pixels off the print's", i+1, side, d)
+			}
+		}
+	}
+}
+
 // Prints that touch, or one print that fills the sheet: there is nothing to tell them apart by.
 // That is said, with a picture of the sheet to read the pieces off; never one piece that is the sheet.
 func TestPhotosThatTouchAreNotGuessed(t *testing.T) {
