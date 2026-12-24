@@ -6,7 +6,9 @@ package main
 // What it does, and what it leaves to the one who looks:
 //
 //	find     what is not the ground of the sheet (the paper, the album page, the scanner's lid):
-//	         every connected patch of it large enough to be a photo
+//	         every connected patch of it large enough to be a photo; a patch is cut again
+//	         wherever a strip of ground runs right across it (prints laid close together, a
+//	         hair across the gap)
 //	straighten  a photo that lies a few degrees askew is turned upright; one that lies on its side
 //	         or head down cannot be told from its content: TURN says so after a look
 //	border   a white border looks like the paper: each side is pushed out to where the border ends
@@ -14,8 +16,10 @@ package main
 //	preview  every piece as a file of its own and one picture of the sheet with the pieces drawn
 //	         in and numbered; nothing in the folder of the facsimiles is touched
 //
-// Where it finds a photo wrongly (two that touch, one whose sky is as white as the paper), CUT
-// names the pieces by hand, in per cent of the sheet, as the report prints them.
+// Photos that touch, or that cover the rim of the sheet, cannot be told apart by their ground,
+// and where one picture ends and the next begins cannot be told from an edge inside a picture.
+// Then it says so and writes the picture of the sheet with a grid in per cent, and CUT names the
+// pieces by hand, as the report prints them for what it does find.
 //
 // Plain Go with the standard library: it reads and writes JPEG and PNG. A phone photo of a sheet
 // is first cropped and set upright by `make pictures` (it honours the camera's orientation; this
@@ -37,7 +41,7 @@ import (
 )
 
 const (
-	splitWork      = 700   // pixels of the longer side the sheet is searched at
+	splitWork      = 1000  // pixels of the longer side the sheet is searched at
 	splitDiffer    = 0.08  // how far a pixel's brightness lies from the ground's to count as a photo's
 	splitColour    = 0.12  // or its saturation above the ground's
 	splitMinArea   = 0.012 // the share of the sheet a photo covers at least
@@ -48,6 +52,11 @@ const (
 	splitBorder    = 0.10  // how far, as a share of its shorter side, a photo's white border may reach
 	splitStep      = 0.012 // the step in brightness, averaged along a side, at which a border ends
 	splitPad       = 0.005 // the margin, as a share of the shorter side, where no border was found
+	splitEven      = 0.06  // how far the rim of the sheet may vary in brightness and still be its ground
+	splitGap       = 0.015 // the share of a strip across a patch that may be photo (a hair, a speck) and the strip still ground
+	splitWhole     = 0.9   // a single piece that covers this share of the sheet in both directions is the sheet, no photo
+	splitClose     = 0.06  // prints lie close when the ground between them, halved, is at most this share of the shorter side
+	splitThin      = 0.03  // a row or column at the rim of a patch filled less than this is a hair or a speck, not the photo
 	splitQuality   = 92
 	splitOverview  = 1400 // pixels of the longer side of the picture of the sheet
 	splitMaxPieces = 60
@@ -114,8 +123,9 @@ func median(v []float64) float64 {
 	return s[len(s)/2]
 }
 
-// ground is the brightness and saturation of what the photos lie on: what the rim of the sheet shows.
-func (p *plane) ground() (float64, float64) {
+// ground is the brightness and saturation of what the photos lie on: what the rim of the sheet
+// shows. False when the rim is not even: then photos cover it, and there is no ground to tell them by.
+func (p *plane) ground() (float64, float64, bool) {
 	rim := max(min(p.w, p.h)/50, 1)
 	var l, s []float64
 	for y := 0; y < p.h; y++ {
@@ -125,7 +135,10 @@ func (p *plane) ground() (float64, float64) {
 			}
 		}
 	}
-	return median(l), median(s)
+	sorted := append([]float64(nil), l...)
+	sort.Float64s(sorted)
+	even := sorted[len(sorted)*3/4]-sorted[len(sorted)/4] <= splitEven
+	return median(l), median(s), even
 }
 
 // grow spreads a mask by r pixels (shrink: its opposite), in a square.
@@ -180,6 +193,94 @@ func patches(m []bool, w, h int) [][]int {
 		out = append(out, patch)
 	}
 	return out
+}
+
+// apart cuts a patch wherever a strip of ground runs right across it, from one side of its box
+// to the other: prints that lie close enough to count as one patch (a hair across the gap, the
+// soft edges of a compressed scan) are separate photos again. A strip may hold a little that
+// is not ground (splitGap), must be at least two pixels wide, and the widest one is cut first.
+func apart(patch []int, w int) [][]int {
+	x1, y1, x2, y2 := w, math.MaxInt, -1, -1
+	for _, p := range patch {
+		x, y := p%w, p/w
+		x1, y1, x2, y2 = min(x1, x), min(y1, y), max(x2, x), max(y2, y)
+	}
+	cols, rows := make([]int, x2-x1+1), make([]int, y2-y1+1)
+	for _, p := range patch {
+		cols[p%w-x1]++
+		rows[p/w-y1]++
+	}
+	// the widest strip of ground inside the box, as its first line and its width
+	strip := func(counts []int, across int) (int, int) {
+		allowed := int(splitGap * float64(across))
+		best, at, start := 0, -1, -1
+		for i, c := range counts {
+			if c <= allowed {
+				if start < 0 {
+					start = i
+				}
+				continue
+			}
+			if start > 0 && i-start > best { // (a strip at the very rim of the box is its ragged edge)
+				best, at = i-start, start
+			}
+			start = -1
+		}
+		return at, best
+	}
+	cx, cw := strip(cols, len(rows))
+	cy, ch := strip(rows, len(cols))
+	if max(cw, ch) < 2 {
+		return [][]int{patch}
+	}
+	var a, b []int
+	for _, p := range patch {
+		x, y := p%w-x1, p/w-y1
+		switch {
+		case cw >= ch && x < cx, cw < ch && y < cy:
+			a = append(a, p)
+		case cw >= ch && x >= cx+cw, cw < ch && y >= cy+ch:
+			b = append(b, p)
+		}
+	}
+	if len(a) == 0 || len(b) == 0 {
+		return [][]int{patch}
+	}
+	return append(apart(a, w), apart(b, w)...)
+}
+
+// trimmed is a patch without what hangs on its rim: a row or column at the edge of its box that
+// is hardly filled (splitThin) is a hair or a speck that touches the photo, not the photo.
+func trimmed(patch []int, w int) []int {
+	for {
+		x1, y1, x2, y2 := w, math.MaxInt, -1, -1
+		for _, p := range patch {
+			x, y := p%w, p/w
+			x1, y1, x2, y2 = min(x1, x), min(y1, y), max(x2, x), max(y2, y)
+		}
+		if x2-x1 < 4 || y2-y1 < 4 {
+			return patch
+		}
+		cols, rows := make([]int, x2-x1+1), make([]int, y2-y1+1)
+		for _, p := range patch {
+			cols[p%w-x1]++
+			rows[p/w-y1]++
+		}
+		thinCol, thinRow := int(splitThin*float64(len(rows))), int(splitThin*float64(len(cols)))
+		left, right, top, bottom := cols[0] <= thinCol, cols[len(cols)-1] <= thinCol, rows[0] <= thinRow, rows[len(rows)-1] <= thinRow
+		if !left && !right && !top && !bottom {
+			return patch
+		}
+		var kept []int
+		for _, p := range patch {
+			x, y := p%w, p/w
+			if (left && x == x1) || (right && x == x2) || (top && y == y1) || (bottom && y == y2) {
+				continue
+			}
+			kept = append(kept, p)
+		}
+		patch = kept
+	}
 }
 
 // lie tells how a patch lies: the angle its four edges agree on, 0 when it lies straight, when
@@ -238,23 +339,30 @@ func (p Piece) at(u, v float64) (float64, float64) {
 // FindPieces finds the photos on a sheet, in reading order: row by row, each from the left.
 func FindPieces(img image.Image) []Piece {
 	small := shrink(img)
-	gl, gs := small.ground()
+	gl, gs, even := small.ground()
+	if !even {
+		return nil
+	}
 	mask := make([]bool, small.w*small.h)
 	for i := range mask {
 		mask[i] = math.Abs(small.lum[i]-gl) > splitDiffer || small.sat[i]-gs > splitColour
 	}
-	// close small gaps inside a photo without joining two that lie apart
-	r := max(int(math.Round(0.005*float64(max(small.w, small.h)))), 1)
-	mask = grow(grow(mask, small.w, small.h, r, true), small.w, small.h, r, false)
+	// close pinholes inside a photo without joining two that lie apart
+	mask = grow(grow(mask, small.w, small.h, 1, true), small.w, small.h, 1, false)
 
 	var found []Piece
 	minSide := splitMinSide * float64(min(small.w, small.h))
-	for _, patch := range patches(mask, small.w, small.h) {
-		p := around(patch, small.w, lie(patch, small.w))
-		if 4*p.HW*p.HH < splitMinArea*float64(small.w*small.h) || 2*math.Min(p.HW, p.HH) < minSide {
-			continue
+	for _, joined := range patches(mask, small.w, small.h) {
+		for _, patch := range apart(joined, small.w) {
+			if patch = trimmed(patch, small.w); len(patch) == 0 {
+				continue
+			}
+			p := around(patch, small.w, lie(patch, small.w))
+			if 4*p.HW*p.HH < splitMinArea*float64(small.w*small.h) || 2*math.Min(p.HW, p.HH) < minSide {
+				continue
+			}
+			found = append(found, p)
 		}
-		found = append(found, p)
 	}
 	// a patch inside another's rectangle is part of that photo (a dark figure before a white sky)
 	var pieces []Piece
@@ -274,7 +382,28 @@ func FindPieces(img image.Image) []Piece {
 	for i := range pieces {
 		p := &pieces[i]
 		p.CX, p.CY, p.HW, p.HH = p.CX*f, p.CY*f, p.HW*f, p.HH*f
-		widen(img, p, gl, small.scale)
+	}
+	// one piece that is the sheet: a single print that fills it, or prints that touch all round
+	if len(pieces) == 1 && 2*pieces[0].HW >= splitWhole*float64(b.Dx()) && 2*pieces[0].HH >= splitWhole*float64(b.Dy()) {
+		return nil
+	}
+	// how much ground lies between a piece and its nearest neighbour: half of it is the piece's to take
+	room := make([]float64, len(pieces))
+	for i, p := range pieces {
+		room[i] = math.Inf(1)
+		for j, q := range pieces {
+			if i == j {
+				continue
+			}
+			dx, dy := math.Abs(p.CX-q.CX)-p.HW-q.HW, math.Abs(p.CY-q.CY)-p.HH-q.HH
+			if gap := math.Max(dx, dy); gap > 0 {
+				room[i] = math.Min(room[i], gap)
+			}
+		}
+	}
+	for i := range pieces {
+		p := &pieces[i]
+		widen(img, p, gl, small.scale, room[i]/2)
 		// never beyond the sheet
 		if p.Angle == 0 {
 			x1, y1 := math.Max(p.CX-p.HW, 0), math.Max(p.CY-p.HH, 0)
@@ -299,8 +428,11 @@ func FindPieces(img image.Image) []Piece {
 // widen pushes each side of a piece out to where the photo's white border ends. The border looks
 // like the ground, so the patch ends where the picture does; beyond it the brightness, averaged
 // along the side, takes a step where the border meets the ground (or a shadow line lies). A side
-// without such a step gets what the others found, and where none found one, a small margin.
-func widen(img image.Image, p *Piece, ground float64, scale int) {
+// without such a step gets what the others found. Where none found one (a border as white as a
+// white ground, a soft scan) and prints lie close, the piece takes `share` on every side: half
+// the ground between it and its nearest neighbour, which holds its border if the neighbour's is
+// as wide. Otherwise it gets a small margin.
+func widen(img image.Image, p *Piece, ground float64, scale int, share float64) {
 	b := img.Bounds()
 	short := 2 * math.Min(p.HW, p.HH)
 	reach := int(splitBorder * short)
@@ -357,8 +489,11 @@ func widen(img image.Image, p *Piece, ground float64, scale int) {
 		}
 	}
 	other := splitPad * short
-	if len(seen) > 0 {
+	switch {
+	case len(seen) > 0:
 		other = median(seen)
+	case share <= splitClose*short:
+		other = math.Max(other, share)
 	}
 	out := [4]float64{}
 	for k, d := range found {
@@ -447,14 +582,15 @@ func parseCut(cut string, w, h int) ([]Piece, error) {
 	return out, nil
 }
 
-// applyTurns sets the quarter turns named by hand: "2:90 5:180", the number of the piece and the degrees clockwise.
+// applyTurns sets the quarter turns named by hand: "2:90 5:180", the number of the piece and the
+// degrees it is turned clockwise (270: a quarter turn against the clock).
 func applyTurns(pieces []Piece, turn string) error {
 	for _, f := range strings.Fields(turn) {
 		n, deg, ok := strings.Cut(f, ":")
 		i, err1 := strconv.Atoi(n)
 		d, err2 := strconv.Atoi(deg)
 		if !ok || err1 != nil || err2 != nil || d%90 != 0 {
-			return fmt.Errorf("TURN %q: number of the piece, a colon, and 90, 180 or 270 degrees clockwise, e.g. 2:90", f)
+			return fmt.Errorf("TURN %q: number of the piece, a colon, and 90, 180 or 270 degrees clockwise (270: a quarter turn against the clock), e.g. 2:90", f)
 		}
 		if i < 1 || i > len(pieces) {
 			return fmt.Errorf("TURN %q: there is no piece %d (%d pieces)", f, i, len(pieces))
@@ -480,7 +616,9 @@ var splitDigits = [10][7]string{
 	{"01110", "10001", "10001", "01111", "00001", "00010", "01100"},
 }
 
-// Overview is the sheet, made small, with every piece outlined and numbered.
+// Overview is the sheet, made small, with every piece outlined and numbered. Without pieces it
+// carries a grid instead, a line every ten per cent with its number at the top and on the left:
+// what the pieces are read off by when they are named by hand.
 func Overview(img image.Image, pieces []Piece) *image.RGBA {
 	b := img.Bounds()
 	scale := math.Min(1, float64(splitOverview)/float64(max(b.Dx(), b.Dy())))
@@ -502,6 +640,31 @@ func Overview(img image.Image, pieces []Piece) *image.RGBA {
 		}
 	}
 	thick := max(w/500, 1)
+	cell := max(w/260, 2)
+	number := func(label string, lx, ly int) {
+		draw.Draw(out, image.Rect(lx-cell, ly-cell, lx+len(label)*6*cell, ly+8*cell).Intersect(out.Bounds()), &image.Uniform{line}, image.Point{}, draw.Src)
+		for i, ch := range label {
+			for row, bits := range splitDigits[ch-'0'] {
+				for col, bit := range bits {
+					if bit == '1' {
+						draw.Draw(out, image.Rect(lx+(i*6+col)*cell, ly+row*cell, lx+(i*6+col+1)*cell, ly+(row+1)*cell).Intersect(out.Bounds()),
+							&image.Uniform{color.White}, image.Point{}, draw.Src)
+					}
+				}
+			}
+		}
+	}
+	if len(pieces) == 0 {
+		for i := 1; i < 10; i++ {
+			x, y := float64(w*i)/10, float64(h*i)/10
+			for t := 0; t < max(w, h); t++ {
+				dot(x, float64(t), 0, line)
+				dot(float64(t), y, 0, line)
+			}
+			number(strconv.Itoa(i*10), int(x)+2*cell, 2*cell)
+			number(strconv.Itoa(i*10), 2*cell, int(y)+2*cell)
+		}
+	}
 	for n, p := range pieces {
 		corners := [4][2]float64{{-p.HW, -p.HH}, {p.HW, -p.HH}, {p.HW, p.HH}, {-p.HW, p.HH}}
 		for k := range corners {
@@ -514,21 +677,8 @@ func Overview(img image.Image, pieces []Piece) *image.RGBA {
 			}
 		}
 		// the number on a filled field at the top left corner, inside the piece
-		label := strconv.Itoa(n + 1)
-		cell := max(w/260, 2)
 		x0, y0 := p.at(-p.HW, -p.HH)
-		lx, ly := int(x0*scale)+2*cell, int(y0*scale)+2*cell
-		draw.Draw(out, image.Rect(lx-cell, ly-cell, lx+len(label)*6*cell, ly+8*cell).Intersect(out.Bounds()), &image.Uniform{line}, image.Point{}, draw.Src)
-		for i, ch := range label {
-			for row, bits := range splitDigits[ch-'0'] {
-				for col, bit := range bits {
-					if bit == '1' {
-						draw.Draw(out, image.Rect(lx+(i*6+col)*cell, ly+row*cell, lx+(i*6+col+1)*cell, ly+(row+1)*cell).Intersect(out.Bounds()),
-							&image.Uniform{color.White}, image.Point{}, draw.Src)
-					}
-				}
-			}
-		}
+		number(strconv.Itoa(n+1), int(x0*scale)+2*cell, int(y0*scale)+2*cell)
 	}
 	return out
 }
@@ -579,8 +729,8 @@ func SplitSheet(file, out, cut, turn string) ([]string, error) {
 		if pieces, err = parseCut(cut, b.Dx(), b.Dy()); err != nil {
 			return nil, err
 		}
-	} else if pieces = FindPieces(img); len(pieces) == 0 {
-		return nil, fmt.Errorf("%s: no photo found on the sheet. Name the pieces by hand: CUT=\"left,top,width,height …\" in per cent of the sheet", file)
+	} else {
+		pieces = FindPieces(img)
 	}
 	if err := applyTurns(pieces, turn); err != nil {
 		return nil, err
@@ -593,6 +743,13 @@ func SplitSheet(file, out, cut, turn string) ([]string, error) {
 		ext = ".jpg"
 	}
 	name := strings.TrimSuffix(filepath.Base(file), filepath.Ext(file))
+	if len(pieces) == 0 {
+		grid := filepath.Join(out, name+"-uebersicht.jpg")
+		if err := writePicture(grid, Overview(img, nil)); err != nil {
+			return nil, err
+		}
+		return nil, fmt.Errorf("%s: no separate photos found on the sheet (they touch, they cover its rim, or there is none). %s shows the sheet with a grid in per cent: name the pieces by hand, CUT=\"left,top,width,height …\"", file, grid)
+	}
 	var report []string
 	for i, p := range pieces {
 		piece := CutPiece(img, p)

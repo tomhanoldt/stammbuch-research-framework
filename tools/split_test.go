@@ -170,6 +170,90 @@ func TestAPhotoAskewIsSetStraight(t *testing.T) {
 	}
 }
 
+// soften blurs a sheet a little, as a messenger does when it compresses a scan.
+func (s *testSheet) soften() {
+	b := s.img.Bounds()
+	src := image.NewRGBA(b)
+	copy(src.Pix, s.img.Pix)
+	for y := 0; y < b.Dy(); y++ {
+		for x := 0; x < b.Dx(); x++ {
+			var sum, n float64
+			for dy := -2; dy <= 2; dy++ {
+				for dx := -2; dx <= 2; dx++ {
+					if xx, yy := x+dx, y+dy; xx >= 0 && yy >= 0 && xx < b.Dx() && yy < b.Dy() {
+						sum, n = sum+float64(src.RGBAAt(xx, yy).R), n+1
+					}
+				}
+			}
+			s.set(x, y, sum/n)
+		}
+	}
+}
+
+// What the first real sheets were like: a small, soft scan on a white lid, six prints in two
+// columns with narrow gaps, their white borders as white as the paper.
+func TestFindPiecesOnASmallSoftScanWithNarrowGaps(t *testing.T) {
+	s := newSheet(1128, 1600, 246)
+	var photos []testPhoto
+	for row := 0; row < 3; row++ {
+		for col := 0; col < 2; col++ {
+			p := testPhoto{cx: 290 + float64(col)*545, cy: 270 + float64(row)*520, w: 520, h: 496, border: 14, borderGrey: 246}
+			photos = append(photos, p)
+			s.lay(p)
+		}
+	}
+	// a hair across the gap between two prints must not make them one
+	for x := 540; x < 570; x++ {
+		s.set(x, 300, 60)
+		s.set(x, 301, 60)
+	}
+	s.soften()
+	got := FindPieces(s.img)
+	if len(got) != 6 {
+		t.Fatalf("%d pieces, want 6: %+v", len(got), got)
+	}
+	for i, want := range photos {
+		p := got[i]
+		if !near(p.CX, want.cx, 8) || !near(p.CY, want.cy, 8) {
+			t.Errorf("piece %d lies around %.0f, %.0f, want %v, %v", i+1, p.CX, p.CY, want.cx, want.cy)
+		}
+		// the whole print with its border, and nothing of the picture beside it
+		if 2*p.HW < want.w-4 || 2*p.HH < want.h-4 || 2*p.HW > want.w+26 || 2*p.HH > want.h+26 {
+			t.Errorf("piece %d is %.0f × %.0f, the print with its border %v × %v", i+1, 2*p.HW, 2*p.HH, want.w, want.h)
+		}
+	}
+}
+
+// Prints that touch, or one print that fills the sheet: there is nothing to tell them apart by.
+// That is said, with a picture of the sheet to read the pieces off; never one piece that is the sheet.
+func TestPhotosThatTouchAreNotGuessed(t *testing.T) {
+	s := newSheet(1200, 1600, 246)
+	for row := 0; row < 2; row++ {
+		for col := 0; col < 2; col++ {
+			s.lay(testPhoto{cx: 300 + float64(col)*600, cy: 400 + float64(row)*800, w: 600, h: 800})
+		}
+	}
+	if got := FindPieces(s.img); len(got) != 0 {
+		t.Errorf("pieces on a sheet whose photos touch: %+v", got)
+	}
+	dir := t.TempDir()
+	file := filepath.Join(dir, "album.jpg")
+	if err := writePicture(file, s.img); err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(dir, "teile")
+	_, err := SplitSheet(file, out, "", "")
+	if err == nil || !strings.Contains(err.Error(), "no separate photos") || !strings.Contains(err.Error(), "album-uebersicht.jpg") || !strings.Contains(err.Error(), "CUT=") {
+		t.Errorf("error: %v", err)
+	}
+	if _, err := readPicture(filepath.Join(out, "album-uebersicht.jpg")); err != nil {
+		t.Errorf("the picture of the sheet to read the pieces off: %v", err)
+	}
+	if rest, _ := filepath.Glob(filepath.Join(out, "album-[0-9]*")); len(rest) != 0 {
+		t.Errorf("pieces were written although none was found: %v", rest)
+	}
+}
+
 func TestAnEmptySheetHasNoPieces(t *testing.T) {
 	if got := FindPieces(newSheet(1200, 900, 243).img); len(got) != 0 {
 		t.Errorf("pieces on an empty sheet: %+v", got)
@@ -281,7 +365,7 @@ func TestSplitSheetWritesThePiecesAndThePictureOfTheSheet(t *testing.T) {
 	if err := writePicture(empty, newSheet(600, 400, 243).img); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := SplitSheet(empty, out, "", ""); err == nil || !strings.Contains(err.Error(), "no photo found") || !strings.Contains(err.Error(), "CUT=") {
+	if _, err := SplitSheet(empty, out, "", ""); err == nil || !strings.Contains(err.Error(), "no separate photos") || !strings.Contains(err.Error(), "CUT=") {
 		t.Errorf("an empty sheet: %v", err)
 	}
 }
