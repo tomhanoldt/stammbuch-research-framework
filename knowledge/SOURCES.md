@@ -2,7 +2,8 @@
 
 A guide to the experience in `knowledge/sources/`. The regions are those in which the initial research was
 active (central Germany, Berlin, the former Prussian eastern provinces, Slovakia and Hungary, the Soviet Union,
-East Germany); for other regions the method applies, but the sources have to be opened up anew and added here.
+East Germany) and, from a second family, Spain (`sources/spain.md`); for other regions the method applies, but the
+sources have to be opened up anew and added here.
 
 Which accounts one needs for what: `knowledge/ACCOUNTS.md`. Deadlines and offices: `knowledge/HANDBOOK.md`,
 `knowledge/REQUESTS.md`.
@@ -36,6 +37,11 @@ Which accounts one needs for what: `knowledge/ACCOUNTS.md`. Deadlines and office
 | **What does someone else's family tree have?** | read it as a lead (QUAY 1), check the editor and the origin | confirm against the original | `sources/ancestry-myheritage.md` |
 | **An illegitimate child, an unknown father** | the baptism or birth entry under the **mother's** surname, with its margin notes (acknowledgement, legitimation) | guardianship and maintenance files at the district court; for upper Hungary the father field of the civil register (`sources/familysearch-abroad.md`) | `PROOFS.md` ("The child under the mother's name") |
 | **Death after about 1990** | the death certificate (Standesamt of the place of death); the family | obituary portals of regional newspapers (searchable by the deceased's name only, from about 2013), microfilm of the newspaper | `sources/newspapers-war-persecution.md` |
+| **Ancestors in Spain**: baptism, marriage, burial | FamilySearch: is the parish filmed and open at home? then the index with collection, exact surname and exact place, the strict parents search, the full-text search over the town's films | the diocesan archive (older than about 100 years) or the parish; the film itself, with its margin | `sources/spain.md` (1, 2) |
+| … civil register, residents' lists, notaries (Spain) | the Censo-Guía de Archivos names the custodian | the civil registry (literal certificate), the municipal archive, the provincial historical archive | `sources/spain.md` (1) |
+| **A Spaniard in the press, in a court summons, on a staff list** | Hemeroteca Digital (BNE), BVPH, the regional portals; the Gaceta and BOE in full text | reading rooms for titles in copyright; provincial libraries for the paper | `sources/spain.md` (4, 5) |
+| **Civil war, repression, exile** (Spain) | PARES; the combatants' search (a person passes the bot check); the Causa General per town | the military archive the army's guide names; the French deaths file for emigrants | `sources/spain.md` (6) |
+| **Death in Spain in recent years** | esquela aggregators, then the funeral home's own PDF with the family | the town's cemetery search; the press of the region | `sources/spain.md` (7) |
 | **A filmed volume that is locked online** | the same volume in another portal (ARCHION, the state archive) | a FamilySearch centre or affiliate library, the archive's reading room | `sources/familysearch-abroad.md` |
 
 ## 2. By time (German-speaking area, roughly)
@@ -65,6 +71,9 @@ how often; it changes without notice.
 | Google Books | HTTP 429, daily quota used up | Dec 2026, once | another day; library catalogues |
 | Search engines (scripted) | answers dry up from about the middle of a session | Dec 2026, repeatedly | Wikipedia API, the portal's own search |
 | NARA catalogue | HTML instead of JSON with more than two to four parallel downloads | Dec 2026, repeatedly | at most two to four at once |
+| Wayback Machine | parallel downloads refused | 23 Dec 2026, once | one file at a time, and only the titles that matter |
+| Spanish press archives, the combatants' search | a bot check before the search or the image download | 23–24 Dec 2026, repeatedly | a person passes it; never the agent |
+| FamilySearch film viewer | 5 to 10 s per image after about 100 images | 23 Dec 2026, once | reload the page |
 
 ## 4. To record for every source
 
