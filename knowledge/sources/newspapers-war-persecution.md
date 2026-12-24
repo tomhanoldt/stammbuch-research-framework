@@ -89,6 +89,7 @@ Image and ALTO full text, however, can be fetched without a login, also by scrip
 - `fromYear`/`toYear` do not filter reliably; instead evaluate the facet of places of distribution or the volume in the result.
 - **The local paper is missing, the paper of the regional centre helps:** for a small town there was no digital local paper (control probe: search with the town's place of distribution: 0 hits, with the nearest large city: nearly 60,000). The papers of the regional centre did, however, print "Familien-Nachrichten" (family news) and provincial news with births, engagements, deaths and accidents of the surroundings. One find (death notice of a craftsman) came about only in this way.
 - **Anchor date instead of name search:** where the name search yields thousands of issues, it is better to take the known date of the event (day of death from the register) and read the issues of the following days page by page (thanks of the bereaved, death notice).
+- **Proximity search narrows an issue-wide search to a passage** (24 Dec 2026, once): the Solr field of the page text takes a phrase with a distance, `plainpagefulltext:("<place> <word>"~15)` (a place and a word of the matter, within 15 words of each other). It cut an AND search of 141 issues down to 7, the find among them. With `fl=plainpagefulltext` the full text comes along: a window of about 300 characters around the place name, filtered for subject words, makes a few hundred issues readable in one pass.
 
 **Pitfalls:**
 - **Fraktur, ligatures, swallowed letters.** Place names ending in -tz appear in print with a ß-like ligature ("Xyß" instead of "Xyz"); in one advertisement an abbreviated "W.'sche" had been shortened by the recognition to "'sche". The recognition then gives no hit on the name one is looking for. Read every important line on the page image; add word fragments to the search terms.
@@ -97,6 +98,7 @@ Image and ALTO full text, however, can be fetched without a login, also by scrip
 - **Do not take the date from the file name.** Two downloaded issues bore a wrong day's date (the file with one day in its name was the issue of the following day); only the page head may count. In a citation also name morning, midday or evening edition.
 - **Misreadings of names from small advertisements:** the first letter of a form of address ("Frau", Mrs) can get into the index as the initial of the name.
 - **A list of names without first names cannot be tied to a person.**
+- **The ALTO file and the IIIF image can differ in height** (one page: 10,759 against 11,136 pixels): a cut-out placed by ALTO coordinates then sits a little off. Look at every cut-out before keeping it.
 
 **Control probe:** A name that certainly occurs in the region (place name of the area of distribution, 177 hits) against the negative finding (the place name sought: 0). Plus a known find in the same paper and year ("the name is in the ALTO of the page and is found by the portal search").
 
@@ -197,6 +199,7 @@ Image and ALTO full text, however, can be fetched without a login, also by scrip
 - **Image detail:** `/viewer/api/v1/records/<PI>/files/images/<ORDER>.png/<x,y,w,h>/pct:100/0/default.jpg`; the page width was 2547 pixels.
 - File one page with the line read on the image (detail); the ALTO line alone is only **QUAY 2**.
 - **Gaps in volumes:** For some volumes there was no full text in the Solr index or no ALTO files, for others full-text files answered with HTTP 403. These gaps were not bypassed; they are "no statement". Every evaluation lists the volumes read and those not readable.
+- **The street part by district** (23 Dec 2026): from about 1920 the street part lists the owner and every head of household per house, by administrative district. The structure index gives the first image of each district: `PI_TOPSTRUCT:<PI of the volume> AND DOCTYPE:DOCSTRCT` on the same index query. With it one can check whether two people of the same name lived in the same house, and read the neighbourhood.
 
 **After 1943 there is no Berlin directory of residents for East Berlin** (only trade directories, telephone books and, for West Berlin from 1957, name and street parts). The ZLB offers the trade directories 1946–1956 and telephone books 1945–1955; the full text of individual volumes is blocked (403) or missing. Anyone looking for a dwelling in 1944–1955 must go to registration, housing office, pension, cemetery and party files (Landesarchiv, Bundesarchiv), not to address books. The absence is a **state of the sources**, not a negative finding about the person. (The statement that East Berlin had no address books for private persons comes from forum posts; the pages themselves were not retrieved.)
 
@@ -210,6 +213,7 @@ Image and ALTO full text, however, can be fetched without a login, also by scrip
 - **Street renamings, incorporations and renumberings** shift hits; where renumbering is possible, check across several volumes (and across trade and telephone directories) whether the same house numbers remain consistent.
 - **The authorities part names only heads and offices**, not employees: the name of an employee in the labour office is not in it, and that is no statement. The authorities part was valuable for the **correct name and competence** of the office (head office, branch, territorial competence), in order then to search in personnel files.
 - **Women** appear as widows or with birth names ("geb. …", née), which gives a second way into families.
+- **The number of the ALTO file is not always the number of the page image** (23 Dec 2026): in one volume the ALTO file `n` held the text of image `n+1`, in another part of the same volume both matched (an offset of 0 or 1 per volume or part). A cut-out by ALTO coordinates then lands on the wrong page, and a citation by the ALTO number names the wrong page. Read the page head on the image before cutting; cite image and printed page by the image, never by the ALTO file.
 
 **Control probe:** A known tenant of the same house number in the same year (example: found in the name part and the street part); the number of recognised lines of a page (e.g. 422 text lines) shows that the recognition ran. The block of the family name for each year is verified on 50–90 recognised lines and on the page heads (first and last headword of the page). Overall rating for Fraktur OCR: **weak to medium**.
 
