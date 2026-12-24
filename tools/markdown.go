@@ -2,7 +2,9 @@ package main
 
 // renderMarkdown turns the text of a story into HTML for webtrees: exactly what
 // stories use (GESCHICHTEN-PROMPT.md) - paragraphs, headings, a picture alone in
-// its paragraph as a figure with caption, quotations, italics and bold, and a
+// its paragraph as a figure with caption, a video of YouTube in a picture's place
+// as a figure with a link marked "video" (the app plays it there, a booklet prints
+// its name and address), quotations, italics and bold, and a
 // link to another story as <a href="G:<schluessel>"> (the app makes it its
 // own address). All text is escaped; no other markup gets through.
 
@@ -33,6 +35,10 @@ func renderMarkdown(md string) string {
 		switch {
 		case imageParaRe.MatchString(t):
 			m := imageParaRe.FindStringSubmatch(t)
+			if id := videoID(m[2]); id != "" {
+				b.WriteString(`<figure><a class="video" href="` + videoURL(id) + `">` + inlineMarkdown(m[1]) + "</a></figure>\n")
+				continue
+			}
 			alt, src := html.EscapeString(m[1]), html.EscapeString(m[2])
 			b.WriteString(`<figure><img src="` + src + `" alt="` + alt + `"><figcaption>` + inlineMarkdown(m[1]) + "</figcaption></figure>\n")
 		case strings.HasPrefix(t, "#"):

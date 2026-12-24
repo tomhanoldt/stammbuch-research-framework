@@ -159,6 +159,12 @@ Am 3. Mai 1902 …
   documents of the people (bilder.tsv), they belong in, at the place the text is just telling about; portraits and
   family photos first. Usually two to four, no more than five; never a picture without a relation to the text, no
   motif twice.
+- A video of YouTube about the people (bilder.tsv, kind `Video`) stands in the text like a picture, alone in its
+  paragraph, with its address in the picture's place: `![What the video shows.](https://www.youtube.com/watch?v=<id>)`
+  (also `https://youtu.be/<id>`). It is not listed under `bilder`. The caption says what is to be seen or heard and
+  when it was made; the story must read complete without it, because on paper only its name and address stand, and
+  a video can disappear. At most one or two, where the text is just telling about what it shows. No other address
+  on the web can be shown.
 - The text is plain Markdown: paragraphs, *italic*, **bold**, `> quotation`, links only to other stories
   (`[link text](G:<schluessel>)`, see REFERENCES TO OTHER STORIES). No headings, lists, tables, other links,
   footnotes, ids.

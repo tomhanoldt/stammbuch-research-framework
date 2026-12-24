@@ -54,6 +54,7 @@ const materialGed = `0 HEAD
 2 CONT über zwei Zeilen
 2 CONC  fortgesetzt.
 1 OBJE @O1@
+1 OBJE @O6@
 1 OBJE @O5@
 1 FAMC @F2@
 2 STAT PROVEN
@@ -172,6 +173,11 @@ const materialGed = `0 HEAD
 2 FORM png
 3 TYPE document
 2 TITL Eine Karte
+0 @O6@ OBJE
+1 FILE https://youtu.be/aB3_dE-6gH9?t=5
+2 FORM
+3 TYPE video
+2 TITL Karl erzählt von der Töpferei
 0 @O4@ OBJE
 1 FILE fotos/falsch.jpg
 2 FORM jpg
@@ -489,6 +495,11 @@ func TestBilderTSV(t *testing.T) {
 	kb := byObj["@O2@"]
 	if kb.Path != "archion/bilder/lindenau-taufe-1960.png" || kb.Kind != "Dokument" {
 		t.Errorf("church book row = %+v", kb)
+	}
+	// a video of YouTube is no file: its row gives the address a story shows it by
+	if video := byObj["@O6@"]; video.Kind != "Video" || video.File != "https://www.youtube.com/watch?v=aB3_dE-6gH9" || video.Path != video.File ||
+		!video.Allowed || video.Title != "Karl erzählt von der Töpferei" {
+		t.Errorf("video row = %+v", video)
 	}
 	// a FILE is its path below scratchpad/urkunden: a file of the same name elsewhere is not it
 	if karte, ok := byObj["@O5@"]; !ok || karte.Path != "" {

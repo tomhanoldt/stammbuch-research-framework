@@ -121,6 +121,10 @@ figure { margin: 6mm 0; break-inside: avoid; }
 figure img { display: block; max-width: 100%; max-height: 16cm; margin: 0 auto; border-radius: var(--fb-radius-sm); }
 figcaption { margin-top: 2mm; font-size: var(--fb-text-md); line-height: 1.45; color: var(--fb-muted); text-align: center; text-wrap: balance; }
 /* a word the dictionary explains, and the way to another story */
+/* a video of YouTube: on paper its name and where to find it (in a PDF the address is a link) */
+a.video { display: block; padding: 3mm 4mm; color: var(--fb-text); text-decoration: none; font-weight: 600; border: 1px solid var(--fb-outline-strong); border-radius: var(--fb-radius-sm); }
+a.video::before { content: "▶  "; color: var(--fb-primary); }
+a.video::after { content: attr(href); display: block; margin-top: 1mm; font-size: var(--fb-text-sm); font-weight: 400; color: var(--fb-muted); }
 a.l { text-decoration: underline dotted var(--fb-muted); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 a.g { text-decoration: underline; text-decoration-color: var(--fb-primary); text-decoration-thickness: 1.2px; text-underline-offset: 3px; }
 a.g .gn { font-size: var(--fb-text-sm); font-weight: 600; color: var(--fb-muted); text-decoration: none; display: inline-block; font-variant-numeric: tabular-nums; }

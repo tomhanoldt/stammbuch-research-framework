@@ -748,6 +748,16 @@ func (w *StoryWorld) checkHead(s *Story, add addFunc) []string {
 	}
 	for _, m := range imageLinkRe.FindAllStringSubmatchIndex(s.Body, -1) {
 		link := s.Body[m[4]:m[5]]
+		// a video of YouTube in a picture's place: no file of the folder, nothing to list
+		if isWeb(link) {
+			switch {
+			case videoID(link) == "":
+				add(kindError, s.lineAt(m[0]), "picture %s: on the web only a video on YouTube can be shown (https://www.youtube.com/watch?v=<id> or https://youtu.be/<id>)", link)
+			case strings.TrimSpace(s.Body[m[2]:m[3]]) == "":
+				add(kindError, s.lineAt(m[0]), "video %s has no caption: say what it shows", link)
+			}
+			continue
+		}
 		name, ok := strings.CutPrefix(link, "bilder/")
 		if _, listed := names[name]; !ok || !listed || strings.Contains(name, "/") {
 			add(kindError, s.lineAt(m[0]), "picture %s is not listed under bilder (link: bilder/<file name>)", link)
@@ -1562,12 +1572,17 @@ func landRegion(plac string) (land, region string) {
 }
 
 // noteBody is the story text for webtrees' notes: pictures become their caption
-// (a note cannot show the files of the stories); links to stories keep their words.
+// (a note cannot show the files of the stories), a video its caption and address;
+// links to stories keep their words.
 func noteBody(body string) string {
 	var out []string
 	for _, p := range paragraphs(body) {
 		if m := imageParaRe.FindStringSubmatch(p.text); m != nil {
-			out = append(out, tx("note.picture", "text", m[1]))
+			if id := videoID(m[2]); id != "" {
+				out = append(out, tx("note.video", "text", m[1], "url", videoURL(id)))
+			} else {
+				out = append(out, tx("note.picture", "text", m[1]))
+			}
 			continue
 		}
 		out = append(out, replaceStoryLinks(p.text, func(string) string { return "" }))

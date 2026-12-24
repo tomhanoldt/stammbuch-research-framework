@@ -25,3 +25,23 @@ Rules:
   pair). Shrink screenshots with `make pictures-small`; a cut-out of a film exposure is cropped, not shrunk: mark
   it `voll` in `server/bilder-klein.txt` before the run.
 - A downloaded file is not trusted: a file ending in `.jpg` can be an error page. Check with `file`.
+
+## A video
+
+A video that is on YouTube (an interview with a grandparent, a film about the village, a clip a relative put
+there) has no file here. In the tree it is a media object like any other, with the video's address as its file,
+linked from the person it shows:
+
+```
+0 @O31@ OBJE
+1 FILE https://www.youtube.com/watch?v=<id>
+2 FORM
+3 TYPE video
+2 TITL What the video shows, who speaks, when it was made
+```
+
+The address is the one YouTube gives for one video (`watch?v=<id>` or `https://youtu.be/<id>`); a channel or a
+playlist is no video. `make media` leaves it alone, the app shows it among the person's pictures and plays it only
+when a reader clicks (nothing is loaded from YouTube before). A story can show it too (`GESCHICHTEN-PROMPT.md`).
+Anyone can take a video down: where it carries evidence, write what it says into the tree with the video as the
+source, as for a statement of a relative, and note the day it was seen.
