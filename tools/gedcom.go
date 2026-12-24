@@ -25,13 +25,15 @@ type Person struct {
 	// OtherGiven are the given names of the further name records (another spelling, the Latin form of a
 	// register, the name after a change): someone may be named by any of them.
 	OtherGiven []string
-	AlsoKnown  []string
-	Sex        string
-	Birth      Event
-	Death      Event
-	Dead       bool
-	Occupation string
-	Notes      []string
+	// OtherSurnames are the surnames of those further name records, each as written (a compound one whole).
+	OtherSurnames []string
+	AlsoKnown     []string
+	Sex           string
+	Birth         Event
+	Death         Event
+	Dead          bool
+	Occupation    string
+	Notes         []string
 
 	// ParentLinks are all FAMC edges as written, disproven ones included as
 	// counter-evidence. FamC and ParentStatus name the one link that counts for
@@ -267,6 +269,9 @@ func Parse(r io.Reader) (*Tree, error) {
 					} else {
 						p.AlsoKnown = append(p.AlsoKnown, strings.TrimSpace(given+" "+sur))
 						p.OtherGiven = append(p.OtherGiven, strings.Fields(given)...)
+						if sur != "" {
+							p.OtherSurnames = append(p.OtherSurnames, sur)
+						}
 					}
 				case "SEX":
 					p.Sex = l.value

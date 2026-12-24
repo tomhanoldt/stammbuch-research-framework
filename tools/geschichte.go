@@ -889,16 +889,27 @@ func (w *StoryWorld) checkYears(s *Story, allowed map[int]bool, add addFunc) {
 }
 
 func (w *StoryWorld) checkNames(s *Story, add addFunc) {
+	// a compound surname (two surnames as in Spain, a double name with a hyphen) is borne part by
+	// part: its bearer may be called by either, also when someone else has that part alone
 	allowed := map[string]bool{}
+	allow := func(name string) {
+		allowed[name] = true
+		for _, part := range strings.FieldsFunc(name, func(r rune) bool { return r == ' ' || r == '-' }) {
+			allowed[part] = true
+		}
+	}
 	for _, id := range s.people(storyRoles...) {
 		if p := w.tree.People[id]; p != nil {
 			for _, n := range personSurnames(p) {
-				allowed[n] = true
+				allow(n)
+			}
+			for _, n := range p.OtherSurnames {
+				allow(foldName(n))
 			}
 		}
 	}
 	for _, l := range s.Linien {
-		allowed[foldName(l)] = true
+		allow(foldName(l))
 	}
 	reported := map[string]bool{}
 	for _, m := range capitalWordRe.FindAllStringIndex(maskLinkTargets(s.Body), -1) {
