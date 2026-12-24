@@ -141,6 +141,28 @@ stories-check: ## Check every story against the tree (anchors, years, names, wor
 stories: ## Check the stories and the lexicon, write them for webtrees to GESCHICHTEN_OUT (geschichten.json, epochen.json, lexikon.json, texte/ with the finished translations, bilder/; the texts link the words of the lexicon)
 	@$(TOOL) $(STORY_FLAGS) -stories-out "$(GESCHICHTEN_OUT)"
 
+# A sheet with several photos (an album page, a handful of prints on the scanner), cut into one file per photo
+# (split.go). It finds the photos, sets those straight that lie a little askew and keeps their white borders; the
+# pieces and a picture of the sheet with the pieces drawn in and numbered go to ../build/bilder/teile, and nothing
+# under ../scratchpad/urkunden is touched. Look at <name>-uebersicht.jpg, then run it again where needed:
+# TURN="2:90 5:180" sets a piece upright that lies on its side or head down (degrees clockwise), CUT="5,4,42,30 …"
+# names the pieces by hand, left,top,width,height in per cent of the sheet, as the run prints them for what it
+# found. The good pieces are then copied into the folder of the facsimiles under names that say what they show.
+# A phone photo of a sheet is cropped and set upright by `cd server && make pictures` first.
+TEILE ?= ../build/bilder/teile
+.PHONY: pictures-split
+pictures-split: ## Cut a scan with several photos into its photos (preview in ../build/bilder/teile, replaces nothing): make pictures-split FILE=von-anna/album-seite-3.jpg [TURN="2:90"] [CUT="5,4,42,30 52,4,43,30"]
+	@test -n "$(FILE)" || { echo 'FILE missing: make pictures-split FILE=<path of the sheet under scratchpad/urkunden> [TURN="2:90"] [CUT="left,top,width,height …"]' >&2; exit 1; }
+	@$(TOOL) -split "$(URKUNDEN)/$(FILE)" -out "$(TEILE)" $(if $(CUT),-cut "$(CUT)") $(if $(TURN),-turn "$(TURN)")
+
+# A change of the tree makes the stories about its people STALE. Where the writer has read a story against the change
+# and its text holds, this sets stand.ged to the current commit and stand.geprueft to today, instead of an edit by
+# hand. It stamps only stories the check calls STALE, and none while the tree in the folder is not committed.
+.PHONY: stories-stamp
+stories-stamp: ## A story read against a change of the tree, its text holds: set its stand.ged to the current commit: make stories-stamp KEYS="die-muehle der-brief"
+	@test -n "$(KEYS)" || { echo 'KEYS missing: make stories-stamp KEYS="<schluessel> <schluessel>"' >&2; exit 1; }
+	@$(TOOL) $(STORY_FLAGS) -stories-stamp "$(KEYS)"
+
 # After a rebase the commits have new hashes, and stand.ged of the stories names one that is no longer on the
 # branch (the check reports "the state cannot be read"). If the tree and the chains are the same at the new commit,
 # this switches the stories to it; otherwise it stops, and the stories are read against the change.

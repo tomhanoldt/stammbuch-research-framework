@@ -64,14 +64,32 @@ func restandStories(dir, oldFull, newFull, newShort string, show func(commit, fi
 }
 
 // restand replaces the commit of stand.ged in the head of a story when it names
-// oldFull. Only the lines of the key stand are touched: the stand: line and the
-// indented lines below it.
+// oldFull.
 func restand(src, oldFull, newShort string) (string, bool) {
-	lines := strings.SplitAfter(src, "\n")
-	if len(lines) == 0 || strings.TrimSpace(lines[0]) != "---" {
+	found := false
+	out := editStand(src, func(l string) string {
+		return standGedRe.ReplaceAllStringFunc(l, func(m string) string {
+			g := standGedRe.FindStringSubmatch(m)
+			if len(g[3]) < 4 || !strings.HasPrefix(oldFull, strings.ToLower(g[3])) {
+				return m
+			}
+			found = true
+			return g[1] + g[2] + newShort + g[4]
+		})
+	})
+	if !found {
 		return src, false
 	}
-	found := false
+	return out, true
+}
+
+// editStand hands every line of the key stand in the head of a story to edit and puts back what
+// it returns: the stand: line and the indented lines below it. Nothing else of the file is touched.
+func editStand(src string, edit func(line string) string) string {
+	lines := strings.SplitAfter(src, "\n")
+	if len(lines) == 0 || strings.TrimSpace(lines[0]) != "---" {
+		return src
+	}
 	inStand := false
 	for i := 1; i < len(lines); i++ {
 		l := lines[i]
@@ -85,20 +103,88 @@ func restand(src, oldFull, newShort string) (string, bool) {
 		default:
 			inStand = false
 		}
-		if !inStand {
-			continue
+		if inStand {
+			lines[i] = edit(l)
 		}
-		lines[i] = standGedRe.ReplaceAllStringFunc(l, func(m string) string {
-			g := standGedRe.FindStringSubmatch(m)
-			if len(g[3]) < 4 || !strings.HasPrefix(oldFull, strings.ToLower(g[3])) {
-				return m
-			}
+	}
+	return strings.Join(lines, "")
+}
+
+// --- the stamp: a story was read against a change of the tree ---
+
+// standCheckedRe finds the day in a line of the head's stand: "geprueft: 2026-12-22", quoted or not;
+// standStateRe whatever stand.ged names there, a commit or not.
+var (
+	standCheckedRe = regexp.MustCompile(`(\bgeprueft:\s*)("?)([0-9-]+)("?)`)
+	standStateRe   = regexp.MustCompile(`(\bged:\s*)("?)([0-9A-Za-z]+)("?)`)
+)
+
+// stamp sets stand.ged of a story to commit and stand.geprueft to today. False when the head names no stand.ged.
+func stamp(src, commit, today string) (string, bool) {
+	found := false
+	out := editStand(src, func(l string) string {
+		l = standStateRe.ReplaceAllStringFunc(l, func(m string) string {
+			g := standStateRe.FindStringSubmatch(m)
 			found = true
-			return g[1] + g[2] + newShort + g[4]
+			return g[1] + g[2] + commit + g[4]
 		})
+		return standCheckedRe.ReplaceAllString(l, "${1}${2}"+today+"${4}")
+	})
+	return out, found
+}
+
+// stampStories sets the state of the stories `keys` in dir to commit (the short hash of the
+// commit of today) and to the day they were read: what a writer does after reading a story
+// against a change of the tree that does not touch its text (make stories-stamp KEYS="a b").
+// It is the writer's word that the story was read; the tool only keeps it honest. A story the
+// check does not call stale has nothing to stamp, and one that would still be stale at commit
+// (the tree in the folder is ahead of it, or the reason is another one) is not stamped either.
+// Nothing is written unless every story can be stamped. It returns the files it changed.
+func stampStories(w *StoryWorld, dir string, keys []string, commit, today string) ([]string, error) {
+	if len(keys) == 0 {
+		return nil, fmt.Errorf(`KEYS missing: make stories-stamp KEYS="<schluessel> <schluessel>"`)
 	}
-	if !found {
-		return src, false
+	type job struct{ name, src string }
+	var jobs []job
+	for _, key := range keys {
+		name := key + ".md"
+		b, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil {
+			return nil, fmt.Errorf("no story %s in %s", key, dir)
+		}
+		s, fs := ParseStory(name, string(b))
+		if s == nil {
+			return nil, fmt.Errorf("story %s cannot be read: %v", key, fs)
+		}
+		w.Check(s)
+		if !s.Stale {
+			return nil, fmt.Errorf("story %s is not STALE: its state holds, there is nothing to stamp", key)
+		}
+		src, ok := stamp(string(b), commit, today)
+		if !ok {
+			return nil, fmt.Errorf("story %s names no stand.ged in its head", key)
+		}
+		after, fs := ParseStory(name, src)
+		if after == nil {
+			return nil, fmt.Errorf("story %s cannot be read after the stamp: %v", key, fs)
+		}
+		var why []string
+		for _, f := range w.Check(after) {
+			if f.Kind == kindStale {
+				why = append(why, f.Text)
+			}
+		}
+		if after.Stale {
+			return nil, fmt.Errorf("story %s is still STALE at %s (is the tree committed?): %s", key, commit, strings.Join(why, "; "))
+		}
+		jobs = append(jobs, job{name, src})
 	}
-	return strings.Join(lines, ""), true
+	var changed []string
+	for _, j := range jobs {
+		if err := os.WriteFile(filepath.Join(dir, j.name), []byte(j.src), 0o644); err != nil {
+			return changed, err
+		}
+		changed = append(changed, j.name)
+	}
+	return changed, nil
 }

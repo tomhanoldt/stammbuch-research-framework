@@ -48,6 +48,10 @@ func main() {
 	ahnen := flag.String("booklet", "", "write the page of the booklet of this person's ancestors (\"I1\") to -out, to be printed to PDF: what is known, the tree at a glance, their stories, a dictionary, the register and the open questions to the family")
 	ahnenPoster := flag.String("poster", "", "write the page of the poster of this person's ancestors (\"I1\") to -out, to be printed to PDF: every generation on one large page")
 	uebersetzungStand := flag.String("translation-state", "", "print the state of this story's words (schluessel), which a translation names as stand.original")
+	splitFile := flag.String("split", "", "a sheet with several photos (JPEG or PNG): cut it into its photos, written to -out with a picture of the sheet that shows the pieces; nothing else is touched")
+	splitCut := flag.String("cut", "", "with -split: the pieces by hand instead of found, each left,top,width,height in per cent of the sheet, separated by spaces")
+	splitTurn := flag.String("turn", "", "with -split: set pieces upright, number:degrees clockwise (90, 180, 270), separated by spaces, e.g. \"2:90 5:180\"")
+	stampKeys := flag.String("stories-stamp", "", "the schluessel of stories that were read against a change of the tree, separated by spaces: set their stand.ged to the current commit and stand.geprueft to today; only stories the check calls STALE")
 	standAlt := flag.String("state-old", "", "after a rebase: the commit the stories' stand.ged names; with -state-new")
 	standNeu := flag.String("state-new", "", "after a rebase: the commit that replaced -state-old; the stories are switched to it if the tree and the chains are the same at both")
 	readerLang := flag.String("reader-lang", "", "with -booklet or -poster: the language of its readers, the code of a pack: the page's own words are that pack's, and a story is taken in its finished translation into that language where there is one")
@@ -81,6 +85,27 @@ func main() {
 
 	if *standAlt != "" || *standNeu != "" {
 		if err := switchStand(*repo, *geschichtenDir, *standAlt, *standNeu); err != nil {
+			fail(err)
+		}
+		return
+	}
+
+	if *splitFile != "" {
+		if *out == "" {
+			fail(fmt.Errorf("-split needs -out <folder>"))
+		}
+		report, err := SplitSheet(*splitFile, *out, *splitCut, *splitTurn)
+		if err != nil {
+			fail(err)
+		}
+		fmt.Println(strings.Join(report, "\n"))
+		fmt.Printf("%d pieces of %s in %s; look at %s-uebersicht.jpg first\n", len(report), filepath.Base(*splitFile), *out,
+			strings.TrimSuffix(filepath.Base(*splitFile), filepath.Ext(*splitFile)))
+		return
+	}
+
+	if *stampKeys != "" {
+		if err := stampStand(si, *geschichtenDir, strings.Fields(*stampKeys)); err != nil {
 			fail(err)
 		}
 		return
@@ -190,6 +215,8 @@ modes:
   -suggestions <file>      write the family's open suggestions from the app's pending JSON
   -booklet I1 -out <file>    write the booklet of a person's ancestors (HTML, for print); -reader-lang <code> for readers of another language
   -poster I1 -out <file>  write the poster of a person's ancestors (HTML, one large page)
+  -split <file> -out <folder>    cut a sheet with several photos into its photos; -cut "l,t,w,h …" by hand, -turn "2:90" upright
+  -stories-stamp "a b"           stories read against a change of the tree: set their stand.ged to the current commit
   -state-old <c> -state-new <c>  after a rebase: switch the stories' stand.ged from one commit to the other
   -translation-state <schluessel>  print the state of a story's words, which a translation names as stand.original
 
@@ -633,6 +660,25 @@ func switchStand(repo, dir, oldC, newC string) error {
 		return nil
 	}
 	fmt.Printf("stand.ged %s -> %s in %d stories: %s\n", oldC, newShort, len(changed), strings.Join(changed, ", "))
+	return nil
+}
+
+// stampStand sets the state of stories that were read against a change of the tree to the
+// commit of today (stand.go, stampStories).
+func stampStand(si storySources, dir string, keys []string) error {
+	w, err := loadStoryWorld(si)
+	if err != nil {
+		return err
+	}
+	commit, err := gitRevParse(si.repo, "--short", "HEAD")
+	if err != nil {
+		return err
+	}
+	changed, err := stampStories(w, dir, keys, commit, time.Now().Format("2006-01-02"))
+	if err != nil {
+		return err
+	}
+	fmt.Printf("stand.ged -> %s in %d stories: %s\n", commit, len(changed), strings.Join(changed, ", "))
 	return nil
 }
 
