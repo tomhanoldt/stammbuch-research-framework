@@ -520,43 +520,59 @@ func widen(img image.Image, p *Piece, ground float64, scale int, share float64) 
 }
 
 // borderEnd reads a side's profile (the brightness averaged along the side, going outwards from
-// the picture) and finds where the print ends: the first place where what is not ground stops
-// and ground follows. Two things end there. A border beside the picture: the profile starts off
-// the ground and stays near it for a stretch (the border, not just the picture's soft edge), with
-// or without a shadow line after it. Or, where the border is as light as the ground, a shadow
-// line alone: a short dip that comes back to the ground. What is off the ground further out and
-// does not come back is the next print; it is never taken for this one's end. -1: nothing found.
+// the picture) and finds where the print ends. Two things end there. A border beside the
+// picture: after the picture's soft edge the profile stays for a stretch at one brightness that
+// can be told from the ground, and the print ends where the profile then comes clearly nearer
+// to the ground and stays there, with or without a shadow line before it. What lies beside the
+// border need not be the ground's own brightness: paper between prints is often a little darker
+// than a scanner's lid at the rim, so the border is told by the step, not by a fixed level. Or,
+// where the border is as light as the ground, a shadow line alone: a short dip that comes back
+// to the ground. What is off the ground further out and does not come back is the next print;
+// it is never taken for this one's end. -1: nothing found.
 func borderEnd(prof []float64, ground float64) int {
 	const (
-		stretch = 4 // samples in a row near the ground that make a border
-		line    = 8 // samples a shadow line is wide at most
+		stretch = 4     // samples in a row that make a border
+		line    = 8     // samples a shadow line is wide at most
+		clearly = 0.35  // the share of a border's distance from the ground the profile must come nearer by
+		atLeast = 0.008 // and at least this much
 	)
-	isGround := func(v float64) bool { return math.Abs(v-ground) <= splitGroundLike }
-	follows := func(i int) bool { return i+1 < len(prof) && isGround(prof[i]) && isGround(prof[i+1]) }
+	off := func(i int) float64 { return math.Abs(prof[i] - ground) }
 	i := 0
-	if len(prof) > 0 && !isGround(prof[0]) {
-		border, run := 0, 0
-		for ; i < len(prof) && !isGround(prof[i]); i++ {
-			if math.Abs(prof[i]-ground) <= splitDiffer {
-				run++
-				border = max(border, run)
-			} else {
-				run = 0
-			}
+	for i < len(prof) && off(i) > splitDiffer { // the picture's soft edge
+		i++
+	}
+	if i+stretch <= len(prof) {
+		levels := make([]float64, stretch)
+		for k := range levels {
+			levels[k] = off(i + k)
 		}
-		if border >= stretch && follows(i) {
-			return i
+		if border := median(levels); border > splitGroundLike && border <= splitDiffer {
+			near := border - math.Max(atLeast, clearly*border)
+			dark := 0
+			for j := i + 1; j+2 < len(prof); j++ {
+				if off(j) > splitDiffer {
+					if dark++; dark > line {
+						return -1
+					}
+					continue
+				}
+				if off(j) < near && off(j+1) < near && off(j+2) < near {
+					return j
+				}
+			}
+			return -1
 		}
 	}
+	isGround := func(i int) bool { return off(i) <= splitGroundLike }
 	for ; i < len(prof); i++ {
-		if isGround(prof[i]) {
+		if isGround(i) {
 			continue
 		}
 		j := i
-		for j < len(prof) && !isGround(prof[j]) {
+		for j < len(prof) && !isGround(j) {
 			j++
 		}
-		if j-i <= line && follows(j) {
+		if j-i <= line && j+1 < len(prof) && isGround(j) && isGround(j+1) {
 			return j
 		}
 		return -1
