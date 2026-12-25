@@ -58,7 +58,8 @@ with its `3 QUAY`: the record that names the child together with the parent or p
 the child's birth or baptism. That is usually the child's own birth or baptism entry; a marriage entry or a
 parent's burial entry that names the parents serves as well. A record that proves the link only at second hand (a
 grandchild's entry that names the grandparents) is cited with the QUAY it has for this link, not for the event it
-records. A `CHALLENGED` link may cite its clue the same way. A note alone does not count: the app reads the
+records, because that rating is what the app counts for the link (section 5). A `CHALLENGED` link may cite its
+clue the same way. A note alone does not count: the app reads the
 evidence for a link from the citation under the `FAMC`, not from text (section 5).
 
 ```gedcom
@@ -255,11 +256,12 @@ The chain is a product. Each step multiplies two factors:
 | **Link** (`STAT`) | PROVEN 1.0 · none given 0.85 · CHALLENGED 0.5 · DISPROVEN 0.0 |
 | **Evidence** (best `QUAY`) | 3 → 1.0 · 2 → 0.9 · 1 → 0.7 · 0 → 0.5 · no evidence 0.8 |
 
-The evidence of a step is the better of two: the best `QUAY` anywhere in the record of the person reached (at
-the person, under the name, an event or a residence), and the best `QUAY` of a citation under the child's `FAMC`
-for that link. So a parent named in a child's primary birth record counts fully on that step even where the
-parent's own record holds nothing of that rank, and a proven link without a citation leaves the parent at the
-weight of their own record. Only the first `FAMC` of a person is followed.
+Where the link itself is cited, that citation is the evidence of the step: the best `QUAY` of a citation under
+the child's `FAMC`. A parent named in a child's primary birth record counts fully on that step even where the
+parent's own record holds nothing of that rank, and a link known only from a secondary record counts 0.9 however
+well the parent is documented otherwise. Without a citation on the link, the evidence is the best `QUAY` anywhere
+in the record of the person reached (at the person, under the name, an event or a residence). Only the first
+`FAMC` of a person is followed.
 
 The calculation runs over the **strongest** path, not the shortest. From this follows by itself: the further back,
 the less certain, and an ancestor can never be more certain than their descendant. The figures are low at the start
