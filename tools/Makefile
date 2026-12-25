@@ -188,7 +188,7 @@ suggestions: ## Write the family's open suggestions to OPEN (COUNT=1 prints only
 	@$(TOOL) -suggestions "$(PENDING)" -archive "$(ARCHIVE)" -done "$(DONE)" -open "$(OPEN)" $(if $(COUNT),-count,)
 
 .PHONY: sources
-sources: ## Every person and every shown claim needs a SOUR: list the gaps, exit 1 if there are any (WARN=1 only reports)
+sources: ## Every person and every shown claim needs a SOUR: list the gaps, exit 1 if there are any (WARN=1 only reports); proven links to the parents without a citation are listed as a warning
 	@$(TOOL) -sources "$(GED)" $(if $(WARN),-warn,)
 
 .PHONY: test

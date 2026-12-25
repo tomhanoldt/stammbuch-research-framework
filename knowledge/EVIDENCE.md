@@ -53,6 +53,29 @@ GEDCOM calls it Child Linkage Status:
 
 (The note reads: INDIZ: name, age and place of origin fit; the marriage entry names no parents. Would tip if …)
 
+**A proven link cites what proves it.** Every `1 FAMC` with `2 STAT PROVEN` carries at least one `2 SOUR @S…@`
+with its `3 QUAY`: the record that names the child together with the parent or parents, with the rating it has at
+the child's birth or baptism. That is usually the child's own birth or baptism entry; a marriage entry or a
+parent's burial entry that names the parents serves as well. A record that proves the link only at second hand (a
+grandchild's entry that names the grandparents) is cited with the QUAY it has for this link, not for the event it
+records. A `CHALLENGED` link may cite its clue the same way. A note alone does not count: the app reads the
+evidence for a link from the citation under the `FAMC`, not from text (section 5).
+
+```gedcom
+1 FAMC @F10@
+2 PEDI birth
+2 STAT PROVEN
+2 SOUR @S12@
+3 PAGE Taufen 1887, Nr. 11
+3 QUAY 3
+2 NOTE BELEG: Der Taufeintrag nennt beide Eltern mit Beruf und Wohnort.
+```
+
+(The note reads: BELEG: the baptism entry names both parents with occupation and residence.)
+
+`cd tools && make sources` lists, as a warning, every proven link without such a citation, and every citation
+there that lacks its `QUAY`.
+
 **The gap in the standard:** there is no counterpart for marriage links (`FAMS`). The uncertainty of a marriage is
 carried by the `QUAY` on the source reference of the `MARR` event, supplemented by a note. The same goes for
 occupations, places and dates: the citation always carries the rating. `PEDI` names the kind of descent (`birth`,
@@ -81,7 +104,8 @@ and for portals the date of access.
 4. **Create a positive link only when it deserves at least CHALLENGED; a disproved one always.** Mere sameness of
    name and place is not a link but a note. If a claimed connection has been checked and rejected, it goes into the
    data as counter-evidence (section 4a), so that nobody checks it a second time.
-5. **When upgrading to PROVEN, name in the commit which document decided it.**
+5. **When upgrading to PROVEN, cite the document that decided it under the `FAMC`** (section 2), and name it in
+   the commit.
 6. **A negative finding from machine recognition is not a negative finding.** It only says that the machine found
    nothing. Text recognition systematically misreads Kurrent and Fraktur (German handwriting and blackletter type),
    and precisely the letter sequences that are common in family names. Before any negative finding: a control probe
@@ -229,7 +253,13 @@ The chain is a product. Each step multiplies two factors:
 | Factor | Values |
 |---|---|
 | **Link** (`STAT`) | PROVEN 1.0 · none given 0.85 · CHALLENGED 0.5 · DISPROVEN 0.0 |
-| **Person** (best `QUAY`) | 3 → 1.0 · 2 → 0.9 · 1 → 0.7 · 0 → 0.5 · no evidence 0.8 |
+| **Evidence** (best `QUAY`) | 3 → 1.0 · 2 → 0.9 · 1 → 0.7 · 0 → 0.5 · no evidence 0.8 |
+
+The evidence of a step is the better of two: the best `QUAY` anywhere in the record of the person reached (at
+the person, under the name, an event or a residence), and the best `QUAY` of a citation under the child's `FAMC`
+for that link. So a parent named in a child's primary birth record counts fully on that step even where the
+parent's own record holds nothing of that rank, and a proven link without a citation leaves the parent at the
+weight of their own record. Only the first `FAMC` of a person is followed.
 
 The calculation runs over the **strongest** path, not the shortest. From this follows by itself: the further back,
 the less certain, and an ancestor can never be more certain than their descendant. The figures are low at the start

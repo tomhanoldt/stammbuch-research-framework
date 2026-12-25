@@ -234,3 +234,125 @@ func TestCheckSourcesIgnoresRESN(t *testing.T) {
 		t.Errorf("RESN must not change the report: %+v", rep.Facts)
 	}
 }
+
+// A link to the parents that is called PROVEN names the record that proves it: a citation under
+// the FAMC, with its QUAY (knowledge/EVIDENCE.md, section 2). A note alone is no citation. The
+// app reads the evidence for the link there.
+const linksGed = `0 HEAD
+0 @I1@ INDI
+1 NAME Anna /Muster/
+1 SOUR @S1@
+1 FAMC @F1@
+2 PEDI birth
+2 STAT PROVEN
+2 SOUR @S1@
+3 PAGE Blatt 4
+3 QUAY 3
+0 @I2@ INDI
+1 NAME Bernd /Muster/
+1 SOUR @S1@
+1 FAMC @F1@
+2 STAT proven
+2 NOTE BELEG: Taufeintrag nennt beide Eltern (Quelle S1)
+0 @I3@ INDI
+1 NAME Carla /Muster/
+1 SOUR @S1@
+1 FAMC @F1@
+2 STAT PROVEN
+2 SOUR @S1@
+3 PAGE Blatt 9
+0 @I4@ INDI
+1 NAME Dora /Muster/
+1 SOUR @S1@
+1 FAMC @F1@
+2 STAT CHALLENGED
+2 NOTE INDIZ: Name und Ort passen
+0 @I5@ INDI
+1 NAME Emil /Muster/
+1 SOUR @S1@
+1 FAMC @F1@
+0 @I6@ INDI
+1 NAME Frieda /Muster/
+1 SOUR @S1@
+1 FAMC @F2@
+2 STAT DISPROVEN
+2 NOTE WIDERLEGT: anderer Vater im Taufeintrag
+1 FAMC @F1@
+2 STAT PROVEN
+0 @I7@ INDI
+1 NAME Gustav /Muster/
+1 SOUR @S1@
+1 FAMS @F1@
+0 @I8@ INDI
+1 NAME Helene /Beispiel/
+1 SOUR @S1@
+1 FAMS @F1@
+0 @F1@ FAM
+1 HUSB @I7@
+1 WIFE @I8@
+0 @F2@ FAM
+0 @S1@ SOUR
+1 TITL Kirchenbuch Musterdorf
+0 TRLR
+`
+
+func TestProvenLinksNeedACitation(t *testing.T) {
+	rep := runQuellen(t, linksGed)
+	if len(rep.Links) != 3 {
+		t.Fatalf("want 3 links to report (a note only, a citation without QUAY, no citation at all), got %d: %+v", len(rep.Links), rep.Links)
+	}
+	want := []struct {
+		xref, detail string
+		line         int
+	}{
+		{"I2", "F1 (Gustav Muster + Helene Beispiel): no SOUR", 14},
+		{"I3", "F1 (Gustav Muster + Helene Beispiel): SOUR without a QUAY", 20},
+		{"I6", "F1 (Gustav Muster + Helene Beispiel): no SOUR", 40},
+	}
+	for i, w := range want {
+		g := rep.Links[i]
+		if g.Xref != w.xref || g.Tag != "FAMC" || g.Detail != w.detail || g.Line != w.line {
+			t.Errorf("link %d: got %+v, want %+v", i, g, w)
+		}
+	}
+	if rep.Links[0].Name != "Bernd Muster" {
+		t.Errorf("the child's name: %q", rep.Links[0].Name)
+	}
+}
+
+// The links are a warning: they are listed and counted for themselves, and neither the number
+// of findings nor the exit of make sources depends on them.
+func TestProvenLinksAreAWarning(t *testing.T) {
+	rep := runQuellen(t, linksGed)
+	if rep.Count() != 0 {
+		t.Errorf("links without a citation count as findings: %d", rep.Count())
+	}
+	txt := rep.Text()
+	for _, s := range []string{
+		"## Proven links to the parents without a citation (warning: knowledge/EVIDENCE.md, section 2)",
+		"- I2 Bernd Muster | FAMC | F1 (Gustav Muster + Helene Beispiel): no SOUR | line 14",
+		"- I3 Carla Muster | FAMC | F1 (Gustav Muster + Helene Beispiel): SOUR without a QUAY | line 20",
+		"- Proven links to the parents without a citation (warning): 3",
+		"- Findings in total: 0 in 0 records",
+	} {
+		if !strings.Contains(txt, s) {
+			t.Errorf("the report lacks %q:\n%s", s, txt)
+		}
+	}
+	if strings.Contains(txt, "### I2 ") {
+		t.Errorf("a warning stands among the findings by person:\n%s", txt)
+	}
+	clean := runQuellen(t, "0 @I1@ INDI\n1 NAME A /B/\n1 SOUR @S1@\n1 FAMC @F1@\n2 STAT PROVEN\n2 SOUR @S1@\n3 QUAY 2\n0 @F1@ FAM\n0 @S1@ SOUR\n1 TITL T\n0 TRLR\n")
+	if len(clean.Links) != 0 || !strings.Contains(clean.Text(), "- Proven links to the parents without a citation (warning): 0") {
+		t.Errorf("a cited link is reported: %+v", clean.Links)
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "t.ged")
+	if err := os.WriteFile(path, []byte(linksGed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	if n, err := reportSources(path, &buf); err != nil || n != 0 {
+		t.Errorf("warnings stop make sources: n=%d err=%v", n, err)
+	}
+}
