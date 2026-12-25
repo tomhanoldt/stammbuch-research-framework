@@ -167,7 +167,9 @@ then costs one part, not the whole report.
      with TASK "Nachführung: <what has changed>" (update), or by hand; then set `stand.ged` to the current
      commit. Where the change does not touch the story's text (you have read the story against it), commit the
      tree and run `cd tools && make stories-stamp KEYS="<schluessel> <schluessel>"`: it sets `stand.ged` and
-     `geprueft` for stories the check calls STALE and refuses for any other.
+     `geprueft` for stories the check calls STALE. `make stories-check` ends on that command with the keys of
+     all stale stories; a key whose story is current is left as it is and named. The stamp is your word that
+     you read each story against the change: take a key out of the list rather than stamp a story unread.
    - A story in another language (`GESCHICHTEN-PROMPT.md`, "Translations"): `cd server && make translation
      KEY=<schluessel> LANG=<code>` writes `geschichten/<schluessel>.<code>.md`; only when the family has
      readers of that language, and only of stories that are `fertig`. A story whose words change afterwards makes

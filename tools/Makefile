@@ -161,6 +161,8 @@ pictures-split: ## Cut a scan with several photos into its photos (preview in ..
 # A change of the tree makes the stories about its people STALE. Where the writer has read a story against the change
 # and its text holds, this sets stand.ged to the current commit and stand.geprueft to today, instead of an edit by
 # hand. It stamps only stories the check calls STALE, and none while the tree in the folder is not committed.
+# make stories-check ends on the line with the stale keys, ready to hand over; a key in the list whose story is
+# current is left as it is and named, so the list need not be trimmed after a first stamp.
 .PHONY: stories-stamp
 stories-stamp: ## A story read against a change of the tree, its text holds: set its stand.ged to the current commit: make stories-stamp KEYS="die-muehle der-brief"
 	@test -n "$(KEYS)" || { echo 'KEYS missing: make stories-stamp KEYS="<schluessel> <schluessel>"' >&2; exit 1; }

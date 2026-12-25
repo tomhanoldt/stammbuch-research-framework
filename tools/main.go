@@ -574,6 +574,9 @@ func loadCheckedStories(si storySources, dir, only string) (*StoryWorld, []*Stor
 	if all, shown := translationCount(stories); all > 0 {
 		fmt.Printf("%d translations, %d of them for the app (finished and made from the story as it is)\n", all, shown)
 	}
+	if hint := staleHint(stories); hint != "" {
+		fmt.Println(hint)
+	}
 	if count[kindError] > 0 {
 		return nil, nil, fmt.Errorf("%d errors in the stories (GESCHICHTEN-PROMPT.md)", count[kindError])
 	}
@@ -674,11 +677,14 @@ func stampStand(si storySources, dir string, keys []string) error {
 	if err != nil {
 		return err
 	}
-	changed, err := stampStories(w, dir, keys, commit, time.Now().Format("2006-01-02"))
+	changed, current, err := stampStories(w, dir, keys, commit, time.Now().Format("2006-01-02"))
 	if err != nil {
 		return err
 	}
 	fmt.Printf("stand.ged -> %s in %d stories: %s\n", commit, len(changed), strings.Join(changed, ", "))
+	if len(current) > 0 {
+		fmt.Printf("not STALE, left as they are: %s\n", strings.Join(current, ", "))
+	}
 	return nil
 }
 
