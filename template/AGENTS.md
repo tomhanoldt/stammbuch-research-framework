@@ -194,6 +194,9 @@ back into the framework.
   and CHIL/HUSB/WIFE on both sides; `QUAY` only under `SOUR`; no blank lines; exactly one `TRLR`; every
   `DATE` line valid under GEDCOM 5.5.1 (`knowledge/EVIDENCE.md` §4d).
 - Source requirement: `cd tools && make sources` reports no finding (`knowledge/EVIDENCE.md` §3).
+- A link to the parents with `STAT PROVEN` cites the record that names child and parents: `2 SOUR @S…@` with
+  `3 QUAY` under the `FAMC`, not only a note (`knowledge/EVIDENCE.md` §2). `make sources` lists the links that
+  lack it, as a warning.
 - Place details as in `knowledge/EVIDENCE.md` §4b, each with `3 MAP`/`4 LATI`/`4 LONG`.
 - Deceased people without a known date: `1 DEAT Y` (otherwise webtrees takes them for living).
 - Media: `1 FILE <path>` is the path of the file under `scratchpad/urkunden/`; `make media` copies exactly

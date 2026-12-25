@@ -5,6 +5,10 @@ package main
 // statement from the family (a SOUR with REFN FAMILIENANGABE) counts as a source
 // too. This part reads the GEDCOM file line by line and reports what carries no
 // SOUR. It changes nothing; the sources are entered by hand.
+//
+// It also names, as a warning, every link to the parents that is called PROVEN
+// and does not cite the record that proves it (knowledge/EVIDENCE.md, section 2):
+// the app reads the evidence for a link from the citation under the FAMC.
 
 import (
 	"bufio"
@@ -41,6 +45,9 @@ type SourceReport struct {
 	Persons []SourceGap // persons without any SOUR
 	Facts   []SourceGap // claims without a SOUR of their own
 	Counter []SourceGap // counter-evidence persons (WIDERLEGT, HILFSPERSON) without any SOUR
+	// Links are links to the parents that are called PROVEN and do not cite the record that
+	// proves them (Tag "FAMC"). A warning: they are listed, not counted among the findings.
+	Links []SourceGap
 }
 
 // Count is the number of findings; the exit code of -sources depends on it.
@@ -55,6 +62,15 @@ type claim struct {
 	typ        string
 }
 
+// parentLink is one FAMC of a person with what stands below it.
+type parentLink struct {
+	family string
+	line   int
+	proven bool // 2 STAT PROVEN
+	cited  bool // a 2 SOUR that points to a source record: a note alone is no citation
+	rated  bool // one of those citations carries its 3 QUAY
+}
+
 type srcRecord struct {
 	xref, kind string // kind: INDI or FAM
 	line       int
@@ -63,6 +79,7 @@ type srcRecord struct {
 	counter    bool // REFN WIDERLEGT or NOTE HILFSPERSON
 	anySour    bool
 	claims     []*claim
+	links      []*parentLink
 }
 
 // CheckSources reads a GEDCOM file and lists persons and claims without a SOUR.
@@ -70,6 +87,8 @@ func CheckSources(r io.Reader) (*SourceReport, error) {
 	var recs []*srcRecord
 	var cur *srcRecord
 	var blk *claim
+	var link *parentLink // the FAMC the lines below level 1 belong to
+	inCite := false      // the lines at level 3 belong to a citation of that FAMC
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 0, 64*1024), 4*1024*1024)
 	n := 0
@@ -80,7 +99,7 @@ func CheckSources(r io.Reader) (*SourceReport, error) {
 			continue
 		}
 		if l.level == 0 {
-			cur, blk = nil, nil
+			cur, blk, link = nil, nil, nil
 			if l.tag == "INDI" || l.tag == "FAM" {
 				cur = &srcRecord{xref: l.xref, kind: l.tag, line: n}
 				recs = append(recs, cur)
@@ -96,8 +115,23 @@ func CheckSources(r io.Reader) (*SourceReport, error) {
 				blk.sourced = true
 			}
 		}
+		if link != nil && l.level == 2 {
+			inCite = l.tag == "SOUR" && l.xref != ""
+			switch {
+			case inCite:
+				link.cited = true
+			case l.tag == "STAT":
+				link.proven = strings.EqualFold(strings.TrimSpace(l.value), "PROVEN")
+			}
+		} else if link != nil && l.level == 3 && inCite && l.tag == "QUAY" {
+			link.rated = true
+		}
 		if l.level == 1 {
-			blk = nil
+			blk, link = nil, nil
+			if l.tag == "FAMC" && cur.kind == "INDI" {
+				link = &parentLink{family: l.xref, line: n}
+				cur.links = append(cur.links, link)
+			}
 			switch l.tag {
 			case "NAME":
 				if cur.name == "" {
@@ -143,11 +177,31 @@ func CheckSources(r io.Reader) (*SourceReport, error) {
 			names[rec.xref] = rec.name
 		}
 	}
+	parents := map[string]string{}
+	for _, rec := range recs {
+		if rec.kind == "FAM" {
+			parents[rec.xref] = familyName(names[rec.husb], names[rec.wife])
+		}
+	}
 	rep := &SourceReport{}
 	for _, rec := range recs {
 		name := rec.name
 		if rec.kind == "FAM" {
 			name = familyName(names[rec.husb], names[rec.wife])
+		}
+		for _, k := range rec.links {
+			if !k.proven || k.cited && k.rated {
+				continue
+			}
+			what := "no SOUR"
+			if k.cited {
+				what = "SOUR without a QUAY"
+			}
+			family := k.family
+			if p := parents[k.family]; p != "" {
+				family += " (" + p + ")"
+			}
+			rep.Links = append(rep.Links, SourceGap{Xref: rec.xref, Name: name, Tag: "FAMC", Detail: family + ": " + what, Line: k.line})
 		}
 		if rec.kind == "INDI" && !rec.anySour {
 			gap := SourceGap{Xref: rec.xref, Name: name, Tag: "INDI", Line: rec.line}
@@ -169,6 +223,7 @@ func CheckSources(r io.Reader) (*SourceReport, error) {
 	sortGaps(rep.Persons)
 	sortGaps(rep.Facts)
 	sortGaps(rep.Counter)
+	sortGaps(rep.Links)
 	return rep, nil
 }
 
@@ -254,6 +309,7 @@ func (r *SourceReport) Text() string {
 	sortGaps(found)
 	section("Findings (a person without any SOUR: INDI; otherwise a claim without a SOUR of its own)", found)
 	section("Counter-evidence persons without a SOUR (WIDERLEGT, HILFSPERSON)", r.Counter)
+	section("Proven links to the parents without a citation (warning: knowledge/EVIDENCE.md, section 2)", r.Links)
 
 	b.WriteString("## By person\n\n")
 	all := append(append(append([]SourceGap{}, r.Persons...), r.Facts...), r.Counter...)
@@ -297,6 +353,7 @@ func (r *SourceReport) Text() string {
 	fmt.Fprintf(&b, "- Persons without a SOUR: %d\n", len(r.Persons))
 	fmt.Fprintf(&b, "- Claims without a SOUR: %d (persons %d, families %d)\n", len(r.Facts), len(r.Facts)-famFacts, famFacts)
 	fmt.Fprintf(&b, "- Counter-evidence persons without a SOUR: %d\n", len(r.Counter))
+	fmt.Fprintf(&b, "- Proven links to the parents without a citation (warning): %d\n", len(r.Links))
 	fmt.Fprintf(&b, "- Findings in total: %d in %d records\n", r.Count(), affected)
 	return b.String()
 }
