@@ -154,8 +154,8 @@ func TestStampSetsTheStateOfAStaleStory(t *testing.T) {
 	if s, _ := checkOne(t, w, goodStory); !s.Stale {
 		t.Fatal("the story of the test is not stale")
 	}
-	done, err := stampStories(w, dir, []string{"die-toepferei"}, "neu1234", "2026-12-24")
-	if err != nil || len(done) != 1 || done[0] != "die-toepferei.md" {
+	done, left, err := stampStories(w, dir, []string{"die-toepferei"}, "neu1234", "2026-12-24")
+	if err != nil || len(done) != 1 || done[0] != "die-toepferei.md" || len(left) != 0 {
 		t.Fatalf("stamped %v, %v", done, err)
 	}
 	b, _ := os.ReadFile(file)
@@ -169,8 +169,74 @@ func TestStampSetsTheStateOfAStaleStory(t *testing.T) {
 		t.Errorf("stale after the stamp: %v", fs)
 	}
 	// a second stamp finds nothing to do and says so
-	if _, err := stampStories(w, dir, []string{"die-toepferei"}, "neu1234", "2026-12-25"); err == nil || !strings.Contains(err.Error(), "die-toepferei is not STALE") {
+	if _, _, err := stampStories(w, dir, []string{"die-toepferei"}, "neu1234", "2026-12-25"); err == nil || !strings.Contains(err.Error(), "die-toepferei is not STALE") {
 		t.Errorf("a story that is current: %v", err)
+	}
+}
+
+// A list of keys may name stories that are current beside stale ones (the keys of a whole folder,
+// or a list from before another stamp): the stale ones are stamped, the current ones are left as
+// they are and named. Only a list with nothing to stamp at all is an error.
+func TestStampLeavesCurrentStoriesAlone(t *testing.T) {
+	changed := strings.Replace(storyGed, "1 OCCU Töpfer\n2 DATE BET 1985 AND 1987", "1 OCCU Töpfermeister\n2 DATE BET 1985 AND 1987", 1)
+	base := storyWorld(t)
+	w, err := NewStoryWorld(StoryInputs{GED: changed, Chains: storyChains, Zeitbilder: storyZeitbilder, Prompt: storyPrompt, Epochen: testEpochen,
+		Places: storyPlaces, Urkunden: base.urkunden,
+		Old: func(commit, file string) (string, error) {
+			switch {
+			case file == "BEWEISKETTEN.md":
+				return storyChains, nil
+			case commit == "neu1234":
+				return changed, nil
+			}
+			return storyGed, nil
+		}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	current := strings.Replace(goodStory, "stand: {ged: alt, geprueft: 2026-12-22}", "stand: {ged: neu1234, geprueft: 2026-12-23}", 1)
+	current = strings.Replace(current, "schluessel: die-toepferei", "schluessel: der-brennofen", 1)
+	if current == goodStory || !strings.Contains(current, "schluessel: der-brennofen") {
+		t.Fatal("the story of the test has changed")
+	}
+	writeFiles(t, dir, map[string]string{"die-toepferei.md": goodStory, "der-brennofen.md": current})
+
+	done, left, err := stampStories(w, dir, []string{"der-brennofen", "die-toepferei"}, "neu1234", "2026-12-24")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(done) != 1 || done[0] != "die-toepferei.md" {
+		t.Errorf("stamped %v, want the stale story only", done)
+	}
+	if len(left) != 1 || left[0] != "der-brennofen" {
+		t.Errorf("left alone %v, want the current story", left)
+	}
+	if got := readFile(t, filepath.Join(dir, "der-brennofen.md")); got != current {
+		t.Error("a current story was written")
+	}
+	if got := readFile(t, filepath.Join(dir, "die-toepferei.md")); !strings.Contains(got, "stand: {ged: neu1234, geprueft: 2026-12-24}") {
+		t.Errorf("the stale story was not stamped:\n%s", got)
+	}
+
+	// a story that does not exist still stops everything: a typing mistake must not pass as "current"
+	writeFiles(t, dir, map[string]string{"die-toepferei.md": goodStory})
+	if _, _, err := stampStories(w, dir, []string{"die-toepferei", "gibt-es-nicht"}, "neu1234", "2026-12-24"); err == nil || !strings.Contains(err.Error(), "no story gibt-es-nicht") {
+		t.Errorf("a key without a story: %v", err)
+	}
+	if got := readFile(t, filepath.Join(dir, "die-toepferei.md")); got != goodStory {
+		t.Error("a refused stamp wrote a file")
+	}
+}
+
+// The check names the stale stories in one line that can be handed to make stories-stamp.
+func TestStaleKeysForTheStamp(t *testing.T) {
+	stories := []*Story{{Schluessel: "die-muehle", Stale: true}, {Schluessel: "der-brief"}, {Schluessel: "am-fluss", Stale: true}}
+	if got := staleHint(stories); got != `stale stories, to read against the change: make stories-stamp KEYS="am-fluss die-muehle"` {
+		t.Errorf("the hint: %q", got)
+	}
+	if got := staleHint([]*Story{{Schluessel: "der-brief"}}); got != "" {
+		t.Errorf("no stale story, but a hint: %q", got)
 	}
 }
 
@@ -188,7 +254,7 @@ func TestStampRefusesWhatItCannotStamp(t *testing.T) {
 		"no such story":   {[]string{"gibt-es-nicht"}, "no story gibt-es-nicht"},
 		"a current story": {[]string{"die-toepferei"}, "die-toepferei is not STALE"},
 	} {
-		if _, err := stampStories(w, dir, c.keys, "neu1234", "2026-12-24"); err == nil || !strings.Contains(err.Error(), c.want) {
+		if _, _, err := stampStories(w, dir, c.keys, "neu1234", "2026-12-24"); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
@@ -211,7 +277,7 @@ func TestStampRefusesWhileTheTreeIsNotCommitted(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "die-toepferei.md"), []byte(goodStory), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := stampStories(w, dir, []string{"die-toepferei"}, "neu1234", "2026-12-24"); err == nil || !strings.Contains(err.Error(), "still STALE at neu1234") {
+	if _, _, err := stampStories(w, dir, []string{"die-toepferei"}, "neu1234", "2026-12-24"); err == nil || !strings.Contains(err.Error(), "still STALE at neu1234") {
 		t.Errorf("an uncommitted tree: %v", err)
 	}
 	if b, _ := os.ReadFile(filepath.Join(dir, "die-toepferei.md")); string(b) != goodStory {
