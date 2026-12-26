@@ -48,7 +48,6 @@ Each with a date and who made it. They count as rules for all agents.
 | Difficult topics | <tell / only in the tree / do not include; exceptions> | |
 | Own memories of the person doing the research | <stay as tradition / are deleted as soon as documented or disproved> | |
 | Weak circumstantial evidence as a visible line | <yes, with a note / no> | |
-| Downloading and photographing from portals | <yes / no / per portal> | |
 | Contact with strangers | <no / only by the person doing the research> | |
 | DNA | <…> | |
 

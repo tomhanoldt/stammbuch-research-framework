@@ -162,10 +162,9 @@ The research runs with a **main thread** and many **background agents**.
   other one (December 2026, several agents, a public archive whose image server failed on about half the
   requests). So for sources without a login (public archive portals, digitised newspapers, address books) an
   agent takes the list of images once from the page of the unit and fetches the files with `curl` in a container:
-  a plain, honest user agent, about one request every two to three seconds, the portal's terms of use and
-  `robots.txt` respected, and only where the person has decided that images may be downloaded there
-  (`FAMILY.md`). Files at full resolution go straight into the private archive (`lokal/`); the browser stays
-  free.
+  a plain, honest user agent and about one request every two to three seconds. Images, PDFs, archives and any
+  other file a portal offers may always be downloaded or taken as screenshots for the private archive; what
+  counts is the portal's limits. Files at full resolution go straight into `lokal/`; the browser stays free.
 - **A logged-in session never leaves the browser.** For a portal that needs a login the agent works only in the
   browser. Never copy session cookies or tokens out of the browser into `curl` or a script: that is handling the
   person's credentials, the same as typing their password. (A cookie that a public site hands to the script
