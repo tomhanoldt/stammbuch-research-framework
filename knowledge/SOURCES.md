@@ -71,6 +71,7 @@ how often; it changes without notice.
 | A memorial site's book of the dead | HTTP 429 (Retry-After 30 s), also later | Dec 2026, repeatedly | open it in the browser |
 | Google Books | HTTP 429, daily quota used up; the public interface without a key shares its quota and answered 429 on the first call | Dec 2026, twice | another day; library catalogues; the Internet Archive's full text |
 | Internet Archive, full-text search | errors (HTTP 400) after about twenty quick queries | 24 Dec 2026, once | query slowly, stop at the first error |
+| A public archive's image server (no login) | about half of all requests HTTP 502, the next try often answers | Dec 2026, over hours | `curl` in a container instead of the shared browser: a few retries at once, then a catch-up list every ten minutes at the latest (`knowledge/METHOD.md` §4 and §5) |
 | Search engines (scripted) | answers dry up from about the middle of a session | Dec 2026, repeatedly | Wikipedia API, the portal's own search |
 | NARA catalogue | HTML instead of JSON with more than two to four parallel downloads | Dec 2026, repeatedly | at most two to four at once |
 | Wayback Machine | parallel downloads refused | 23 Dec 2026, once | one file at a time, and only the titles that matter |
