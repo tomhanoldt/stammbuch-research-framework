@@ -157,6 +157,18 @@ The research runs with a **main thread** and many **background agents**.
   (`knowledge/ACCOUNTS.md`). Several agents in the same portal each open a tab of their own, do not touch other
   tabs and close theirs at the end. Open records by their address in your own tab rather than by a click: a click
   on MyHeritage opened a second tab that the tool could not close (22 December 2026).
+- **The shared browser is for what needs a login; public sources are fetched without it.** All agents share one
+  browser, and its actions run one after another: an agent that loads or stitches large scans there stalls every
+  other one (December 2026, several agents, a public archive whose image server failed on about half the
+  requests). So for sources without a login (public archive portals, digitised newspapers, address books) an
+  agent takes the list of images once from the page of the unit and fetches the files with `curl` in a container:
+  a plain, honest user agent and about one request every two to three seconds. Images, PDFs, archives and any
+  other file a portal offers may always be downloaded or taken as screenshots for the private archive; what
+  counts is the portal's limits. Files at full resolution go straight into `lokal/`; the browser stays free.
+- **A logged-in session never leaves the browser.** For a portal that needs a login the agent works only in the
+  browser. Never copy session cookies or tokens out of the browser into `curl` or a script: that is handling the
+  person's credentials, the same as typing their password. (A cookie that a public site hands to the script
+  itself, without any login, is not that.)
 - **Portals throttle per account, not per agent.** Limits add up across every agent and the person working in the
   same account. Observed in December 2026: MyHeritage broke off searches when several agents searched at once and
   ran without a message with one agent and 45 to 90 seconds between two result lists (22 December, three runs);
@@ -184,6 +196,18 @@ The research runs with a **main thread** and many **background agents**.
   quality of the original, not scaled down as a whole: shrinking destroys exactly the strokes a Kurrent reading
   depends on. A tone correction (ImageMagick `-level 15%,100%`, in Docker) makes pale films readable (23 December
   2026). Keep the page head (year, page number) as a crop of its own beside the entry.
+- **A flaky server is retried, a limit is not.** A server that answers some requests with HTTP 502 or 503 and the
+  next one correctly (several machines behind one address, one of them failing) is no limit: retry the same file a
+  few times at once, 5 to 15 seconds apart and, where the portal offers them, alternating between image sizes;
+  what still fails goes on a catch-up list that is gone through again at least every ten minutes, never later,
+  until it is empty. Compare the number of files with the list at the end. HTTP 429 or a limit message stays what
+  it is: stop at once and report it as OFFEN (section 4).
+- **Read an unindexed register as contact sheets.** Where a register has no index, cut from every scan the band
+  that holds the deciding line (the names of the couple in a marriage register, the line of the mother in a
+  baptism register), at full resolution, and put the bands of many pages on one sheet (ImageMagick `montage`, in
+  Docker). A sheet is read in the time one page takes; every hit is then read on its full page, and the citation
+  names that page. A band shows only what was cut: a name outside it is not a negative finding (control probe
+  with an entry known to be in the volume).
 - **Keep the repository small** in other ways: `cd server && make pictures` crops and straightens phone photos (look
   first, then replace), `make pictures-small` shrinks phone photos and scans whose size carries nothing. Whole
   newspaper issues, whole film images and large raw files stay in `lokal/` (not in Git); the repository holds the

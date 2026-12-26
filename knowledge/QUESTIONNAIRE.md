@@ -87,24 +87,22 @@ any time.
     tradition (as with all others), or be deleted so that only what is documented remains?
 24. **Weak circumstantial evidence in the tree:** May a parental line that is only suspected be visible in the tree
     (dashed, with a note) so that the lead can be seen, or only what is at least well founded?
-25. **Portals:** May agents download records, images and photos from portals into the private archive or
-    photograph them? (Never allowed: uploading, confirming matches, messages, purchases.)
-26. **Contact with strangers:** May owners of other people's family trees or local historians be written to? If so:
+25. **Contact with strangers:** May owners of other people's family trees or local historians be written to? If so:
     only by you yourself, with a draft by the agent.
-27. **DNA:** Has anyone taken a test, or is it being considered? (Supports or disproves a hypothesis up to about the
+26. **DNA:** Has anyone taken a test, or is it being considered? (Supports or disproves a hypothesis up to about the
     fourth or fifth generation; does not replace a certificate.)
 
 ## F. Means
 
-28. **Accounts:** Which already exist (FamilySearch, ARCHION, Ancestry, MyHeritage, library card)? Which would you
+27. **Accounts:** Which already exist (FamilySearch, ARCHION, Ancestry, MyHeritage, library card)? Which would you
     create or pay for, and up to what amount per month? (`knowledge/ACCOUNTS.md`: what pays off when.)
-29. **Fees:** Up to what amount may a single request to an office or archive cost without asking back?
-30. **Model runs:** Stories are written by a model run (about $1 to $2 per story, as of December 2026), research
+28. **Fees:** Up to what amount may a single request to an office or archive cost without asking back?
+29. **Model runs:** Stories are written by a model run (about $1 to $2 per story, as of December 2026), research
     runs with background agents. Is there a ceiling per day or month?
-31. **Time:** How much do you want to do yourself (logging in, opening pages, asking relatives, sending letters,
+30. **Time:** How much do you want to do yourself (logging in, opening pages, asking relatives, sending letters,
     proofreading stories)? Every story needs your eyes once before the family sees it.
-32. **Operation:** On which computer does the app run, and how does the family reach it (only at home, via a
+31. **Operation:** On which computer does the app run, and how does the family reach it (only at home, via a
     private network such as Tailscale)? Where do the backups go?
-33. **Reading rooms nearby:** Is there a FamilySearch centre or affiliate library (some films are locked online and
+32. **Reading rooms nearby:** Is there a FamilySearch centre or affiliate library (some films are locked online and
     open only there), a library or archive with the Ancestry Library Edition, a state or church archive within
     reach? Who in the family could go there?

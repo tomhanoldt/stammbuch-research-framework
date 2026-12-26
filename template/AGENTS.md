@@ -82,8 +82,12 @@ In working files, persons are named by their ID (`@I12@`); check before use with
   family trees. If a session expires: stop, report, the human logs in again. Which accesses exist and what applies
   there: `FAMILY.md` and `knowledge/ACCOUNTS.md`.
 - **In portals only search and read.** Never upload family data, confirm matches, write messages to tree owners,
-  make entries in other people's trees. Whether records and images may be downloaded or photographed is decided
-  by the person who does the research, per portal (`FAMILY.md`). Respect quotas.
+  make entries in other people's trees. Records, images and any other file a portal offers (PDFs, archives,
+  pictures) may always be downloaded or taken as screenshots for the private archive. Respect quotas.
+- **Public sources by `curl`, logged-in portals only in the browser.** Images and files of sources without a
+  login are fetched with `curl` in a container (about one request every two to three seconds), so the shared
+  browser stays free. A logged-in session is used only through the browser: never copy its cookies or tokens
+  into `curl` or a script (`knowledge/METHOD.md` §4).
 - **Stop at HTTP 429 or a limit message**, at once, and report it as OFFEN (open), never as a negative finding. A
   limit counts for the whole account, across all agents and the person: one agent that keeps querying uses up the
   searches of everyone (`knowledge/ACCOUNTS.md`).
