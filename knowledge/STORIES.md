@@ -146,7 +146,11 @@ A family with readers of more than one language does not write its stories twice
 translation is a second file beside it that carries only the words, one per language, and the check holds it to
 the story: the same years, the same names, the same pictures, the words checked with the rules of that language.
 The translation names the state of the story's words it was made from, so a story that is corrected later drops
-its translations from the app until they are brought up, instead of showing two versions that disagree. This was
+its translations from the app until they are brought up, instead of showing two versions that disagree. A
+translation has no status of its own: it is shown wherever its story is, so releasing a story releases what was
+translated from it, and `status: entwurf` in a translation holds that one back for a reader of its language
+(decided on 27 December 2026; before that every translation was a draft until someone set it to `fertig`, which
+left finished stories without the translations made for them). This was
 added on 23 December 2026, when a family with relatives who read another language was started from this
 framework; no real story had been translated yet at that point, so the rules in `GESCHICHTEN-PROMPT.md` ("Translations") are a first version.
 

@@ -188,8 +188,8 @@ then costs one part, not the whole report.
    - A story in another language (`GESCHICHTEN-PROMPT.md`, "Translations"): `cd server && make translation
      KEY=<schluessel> LANG=<code>` writes `geschichten/<schluessel>.<code>.md`; only when the family has
      readers of that language, and only of stories that are `fertig`. A story whose words change afterwards makes
-     its translations STALE: the same command brings them up. Someone who reads that language reads a translation
-     before it is set to `fertig`.
+     its translations STALE: the same command brings them up. A translation has no status of its own: it is shown
+     wherever its story is. `status: entwurf` in its head holds it back for someone who reads that language.
    - The family's memories become stories with `grundlage: erinnert` and their origin, not warnings.
    - After proofreading, the person who does the research sets `status: fertig`; only then do members see it.
 

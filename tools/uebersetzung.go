@@ -14,8 +14,10 @@ package main
 //	staleness  the words of the story changed since stand.original: the translation is left out, and that
 //	           is all that is said about it until it is brought up to the story
 //
-// For the app a finished translation that is not stale becomes an entry of the
-// story's "sprachen" in geschichten.json and a text texte/<schluessel>.<code>.html.
+// A translation follows its story: without a status of its own it is shown wherever the
+// story is; "status: entwurf" holds it back until someone has read it. For the app a
+// translation that is not held back and not stale becomes an entry of the story's
+// "sprachen" in geschichten.json and a text texte/<schluessel>.<code>.html.
 
 import (
 	"crypto/sha256"
@@ -33,7 +35,7 @@ var (
 	// <schluessel>.<code>.md, the code as the app writes its languages: en, pt-BR, zh-Hans
 	translationFileRe = regexp.MustCompile(`^([a-z0-9]+(?:-[a-z0-9]+)*)\.([a-z]{2,3}(?:-[A-Z][A-Za-z]{1,3})?)\.md$`)
 	translationKeys   = []string{"schluessel", "sprache", "titel", "untertitel", "herkunft", "kurz", "orte", "bilder", "stand", "status"}
-	translationNeeds  = []string{"schluessel", "sprache", "titel", "untertitel", "kurz", "stand", "status"}
+	translationNeeds  = []string{"schluessel", "sprache", "titel", "untertitel", "kurz", "stand"}
 	translationStates = []string{"entwurf", "fertig"}
 )
 
@@ -49,7 +51,7 @@ type Translation struct {
 	Orte       []StoryPlace   // the notes at places of the story: ort, text, and jahr where the story names the place twice
 	Bilder     []StoryPicture // the captions of pictures of the story: datei as in the story, text
 	Stand      string         // originalState of the story when the translation was made
-	Status     string
+	Status     string // "" = the story's: shown wherever the story is; entwurf holds it back
 	Body       string
 	BodyLine   int
 
@@ -132,8 +134,10 @@ func ParseTranslation(file, src string) (*Translation, []Finding) {
 			d.bad(n.Line, "stand.original is missing (the state of the story the translation was made from; make stories-check names it)")
 		}
 	}
-	t.Status = d.scalar(m["status"], "status")
-	d.oneOf(m["status"], "status", t.Status, translationStates)
+	if n := m["status"]; n != nil {
+		t.Status = d.scalar(n, "status")
+		d.oneOf(n, "status", t.Status, translationStates)
+	}
 	if strings.TrimSpace(body) == "" {
 		d.bad(bodyLine, "the text is missing")
 	}
@@ -373,8 +377,9 @@ type versionPlace struct {
 	Text string `json:"text"`
 }
 
-// shown tells whether the app gets a translation: finished, and made from the story as it is.
-func (t *Translation) shown() bool { return t.Status == "fertig" && !t.Stale }
+// shown tells whether the app gets a translation: not held back as a draft, and made from the
+// story as it is. Whether a reader sees it then is decided by the status of its story.
+func (t *Translation) shown() bool { return t.Status != "entwurf" && !t.Stale }
 
 // version is a translation as the app gets it. Where the story's note on its origin is made from
 // the family's sources, it is made in the language of the translation.
