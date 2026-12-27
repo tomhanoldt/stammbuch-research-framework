@@ -71,6 +71,27 @@ pictures-small: ## Shrink facsimiles in ../scratchpad/urkunden (PNG 8 bit/grey, 
 	docker run --rm --entrypoint sh -e ONLY=$(ONLY) -v "$(abspath ../scratchpad/urkunden):/u" -v "$(CURDIR):/s:ro" \
 		dpokidov/imagemagick /s/pictures-small.sh
 
+# The shrinking tried on made-up pictures in a throwaway folder (run by the framework's `make test`): a picture
+# that lies on its side with a note in its metadata saying how to turn it must come out upright in its pixels,
+# whether shrinking saves anything or not. (The scripts have no other test; a renamed variable once stopped
+# pictures-small.sh at its first file, and nobody ran it to notice.)
+.PHONY: pictures-test
+pictures-test:
+	@t=$$(mktemp -d) && trap 'rm -rf "$$t"' EXIT && mkdir "$$t/u" && \
+	docker run --rm --entrypoint sh -v "$$t/u:/u" -v "$(CURDIR):/s:ro" dpokidov/imagemagick -c ' \
+		set -eu; \
+		magick -size 3000x1800 gradient:white-gray40 -rotate 270 -orient right-top /u/large.png; \
+		magick -size 300x180 xc:white -rotate 270 -orient right-top /u/small.png; \
+		sh /s/pictures-small.sh > /u/out.txt; \
+		for f in large small; do \
+			set -- $$(magick identify -format "%w %h %[orientation]" /u/$$f.png); \
+			[ "$$1" -gt "$$2" ] || { echo "pictures-test: $$f.png still lies on its side ($$1 x $$2)"; cat /u/out.txt; exit 1; }; \
+			case "$$3" in TopLeft|Undefined) ;; *) echo "pictures-test: $$f.png still carries the note $$3"; exit 1 ;; esac; \
+		done; \
+		sh /s/pictures-small.sh > /u/again.txt; \
+		[ ! -s /u/again.txt ] || { echo "pictures-test: a second run touched the pictures again:"; cat /u/again.txt; exit 1; }' && \
+	echo "pictures-test: ok"
+
 # Crop, straighten and brighten phone photos (book pages, certificates): pictures.sh in the ImageMagick container.
 # Processed are the photos not yet committed and those released with "ersetzen" in bilder.txt
 # (we replace a committed photo only if it becomes clearly better). First `make pictures`, look at the pairs in

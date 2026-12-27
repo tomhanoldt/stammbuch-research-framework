@@ -211,6 +211,20 @@ The research runs with a **main thread** and many **background agents**.
   machine itself you need only Docker, Go, `make`, `git`, `sqlite3` and `rsync`.
 - **Downloaded files are not trustworthy.** Each in a folder of its own, never start scripts from there; a file
   ending in `.jpg` can be an error page (check with `file`).
+- **A picture is saved upright in its pixels.** A phone photo often lies on its side in its pixels and carries a
+  note in its metadata (EXIF orientation) that says how to turn it. Whatever crops, converts or strips metadata
+  without reading that note first (a crop by coordinates, a conversion to PNG, `-strip`) drops it and leaves the
+  picture lying: in the app it stands rotated, and nothing in the file says so any more (December 2026, several
+  pictures). So every ImageMagick call that writes a picture into `scratchpad/urkunden/` begins with
+  `-auto-orient` (`magick <in> -auto-orient …`, in Docker). `make pictures` does it; `make pictures-small` turns
+  every PNG and JPEG that still carries such a note, whether it shrinks it or not.
+- **Whoever files a picture turns it the right way up.** The agent that takes a photo or a scan into the archive
+  reads it anyway, so it is the one who sees whether the writing stands: after `-auto-orient` it looks at the
+  picture, and if the page still lies on its side or stands on its head (the note was missing or wrong, the
+  book was photographed sideways) it turns it at once (`-rotate 90`, `180` or `270`) and files it upright. No
+  picture is filed lying to be turned later: later nobody knows which way it belongs without reading it again.
+  A picture that already lies in the archive without the note can only be found by looking: turn it by hand
+  (`magick <file> -rotate 90 <file>`, or `drehen=90` in `bilder.txt` for `make pictures`).
 - **Crop, do not shrink, what you read.** A large film or register image (a FamilySearch download was
   6300 × 10700 pixels, grey and pale) is cut to the page head and the entry at full resolution and in the
   quality of the original, not scaled down as a whole: shrinking destroys exactly the strokes a Kurrent reading

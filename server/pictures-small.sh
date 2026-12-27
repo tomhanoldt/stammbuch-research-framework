@@ -18,6 +18,10 @@
 #         Text (source reference) and links stay. Whole newspaper issues (*/ganze-ausgaben/) never.
 #   .tif and everything else stays as it is.
 #
+# Upright: a PNG or JPEG that lies on its side and is turned only by a note in its metadata (EXIF orientation)
+# gets its pixels turned, whether shrinking it saves anything or not. Not every program reads that note, and
+# the next one that touches the file may drop it and leave the picture lying on its side for good.
+#
 # Exceptions in bilder-klein.txt (ANGABEN), one line per file or shell pattern (./familysearch/*-ausschnitt.png):
 #   grau | farbig   PNG: greyscale or colour, instead of the measurement
 #   voll            keep the size: a cut-out of a film exposure or a scan is kept at the resolution it was cut
@@ -78,10 +82,10 @@ png() {
     if awk -v f="$(fremdfarbe "$1")" 'BEGIN { exit !(f < 0.00005) }'; then art=grau; else art=farbig; fi
   fi
   if [ $art = grau ]; then
-    magick "$1[0]" -alpha off -colorspace Gray -depth 8 ${groesse:+-resize "$groesse"} -strip \
+    magick "$1[0]" -auto-orient -alpha off -colorspace Gray -depth 8 ${groesse:+-resize "$groesse"} -strip \
       -define png:color-type=0 -define png:bit-depth=8 -define png:compression-level=9 -define png:compression-filter=5 "$T/neu.png"
   else
-    magick "$1[0]" -alpha off -depth 8 ${groesse:+-resize "$groesse"} -strip \
+    magick "$1[0]" -auto-orient -alpha off -depth 8 ${groesse:+-resize "$groesse"} -strip \
       -define png:color-type=2 -define png:bit-depth=8 -define png:compression-level=9 -define png:compression-filter=5 "$T/neu.png"
   fi
   NEW=$T/neu.png
@@ -144,6 +148,17 @@ fi | while IFS= read -r f; do
   [ -z "$ONLY" ] || [ "$ONLY" = $gruppe ] || continue
   summe=$(sha256sum "$f" | cut -d' ' -f1)
   if [ -z "$OUT" ] && grep -qxF "$summe  $f" "$LISTE"; then continue; fi
+  # Lying on its side, turned only by the note in its metadata: first of all its pixels are turned, in the
+  # format and with everything else it has, whatever the shrinking below then does with it.
+  if [ $gruppe != pdf ] && [ -z "$OUT" ]; then
+    case "$(magick identify -format '%[orientation]' "$f[0]" 2>/dev/null)" in
+      ''|Undefined|TopLeft) ;;
+      *)
+        magick "$f[0]" -auto-orient "$T/gedreht.${f##*.}"
+        echo "turned	$(wc -c < "$f")	$(wc -c < "$T/gedreht.${f##*.}")	$f"
+        cp "$T/gedreht.${f##*.}" "$f" ;;
+    esac
+  fi
   vorher=$(wc -c < "$f")
   NEW=
   $gruppe "$f" < /dev/null
@@ -151,12 +166,12 @@ fi | while IFS= read -r f; do
   # at least 10 % (recomputing a newspaper page at quality 33 saves almost nothing otherwise).
   grenze=$vorher
   [ $gruppe = png ] || grenze=$((vorher * 9 / 10))
-  if [ -n "$NEU" ] && [ "$(wc -c < "$NEU")" -lt "$grenze" ]; then
-    nachher=$(wc -c < "$NEU")
+  if [ -n "$NEW" ] && [ "$(wc -c < "$NEW")" -lt "$grenze" ]; then
+    nachher=$(wc -c < "$NEW")
     if [ -n "$OUT" ]; then
-      mkdir -p "$OUT/$(dirname "$f")"; cp "$NEU" "$OUT/$f"
+      mkdir -p "$OUT/$(dirname "$f")"; cp "$NEW" "$OUT/$f"
     else
-      cp "$NEU" "$f"
+      cp "$NEW" "$f"
     fi
     echo "$art	$vorher	$nachher	$f"
   else

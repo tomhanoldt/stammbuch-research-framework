@@ -150,7 +150,9 @@ KNOWLEDGE: read knowledge/sources/<file>.md on this portal beforehand.
 TASKS: <numbered, with holdings, years, spelling variants from FAMILY.md>.
 
 RULES: Transcribe entries word for word, mark uncertain readings with [?]. Save images to
-scratchpad/urkunden/<source>/ with a descriptive name; crop a film exposure or a scan to the entry at full
+scratchpad/urkunden/<source>/ with a descriptive name, the right way up: every ImageMagick call begins with
+-auto-orient, and you read the picture anyway, so if the writing still lies on its side or stands on its head,
+turn it (-rotate 90, 180 or 270) before you file it. Crop a film exposure or a scan to the entry at full
 resolution, never shrink it. Every negative finding with a control probe; report a technical failure (error message,
 limit, empty page) as OFFEN (open), not as a negative finding. On HTTP 429 or a limit message stop at once: the limit
 counts for the whole account. Mark namesakes. Note the working call (URL, filter) word for word. Own tab, close it
@@ -344,6 +346,11 @@ facsimiles under names that say what they show; the sheet itself stays as the so
 Film exposures and scans from portals are cropped to the entry, not shrunk: a whole exposure is large and pale, the
 entry cut out at full resolution stays readable. `make pictures-small` shrinks facsimiles; mark cut-outs `voll` in
 `server/bilder-klein.txt` (a path or a pattern) before it runs, because what was shrunk cannot be enlarged again.
+A picture is filed the right way up, by whoever files it: a phone photo is turned only by a note in its metadata,
+and a crop or a conversion that drops the note leaves it lying on its side in the app. Begin every ImageMagick
+call that writes a picture with `-auto-orient`, look at the result (you read it anyway), and turn what still
+lies or stands on its head (`-rotate 90`, `180`, `270`) before it is filed. `make pictures-small` turns what
+still carries the note (`knowledge/METHOD.md` §5).
 
 Open requests to the family (missing pages, requests to archives, questions to older relatives) are in `TODO.md` and
 as tasks (`_TODO`) in the tree, so that the family finds them in the app.
