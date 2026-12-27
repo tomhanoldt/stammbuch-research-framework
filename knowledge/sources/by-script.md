@@ -86,7 +86,8 @@ https://archive.org/download/<id>/page/n<leaf>.jpg
 
 - The older `/fulltext/inside.php` answers "Item not available" for lending books, and `advancedsearch.php` searches
   metadata and free texts only. After about twenty quick queries the full-text backend answered with errors (HTTP
-  400): query slowly and stop at the first error.
+  400): query slowly and stop at the first error. On another day it answered HTTP 502 on about half of the
+  requests and correctly about six seconds later: that is a flaky server, to be retried (`METHOD.md` §5).
 - Of a free item `…_djvu.txt` is the text recognition and `…_page_numbers.json` maps the leaf to the printed page.
   Read the decisive lines on the page image, not only in the recognised text.
 - **Google Books:** the public interface (`googleapis.com/books/v1/volumes`) runs without a key on a quota shared with

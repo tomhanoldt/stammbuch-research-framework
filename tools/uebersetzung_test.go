@@ -530,3 +530,27 @@ func TestTheBookletLinksNoWordsOfTheLexiconInATranslatedText(t *testing.T) {
 		t.Errorf("the translated text: %s", inEnglish[0].Body)
 	}
 }
+
+// a translation without a status of its own follows its story: wherever the story is shown, it is
+func TestATranslationWithoutAStatusFollowsItsStory(t *testing.T) {
+	w := storyWorld(t)
+	inherits := strings.Replace(goodTranslation, "status: fertig\n", "", 1)
+	tr, fs := ParseTranslation("die-toepferei.en.md", inherits)
+	if len(fs) > 0 || tr == nil || tr.Status != "" {
+		t.Fatalf("a head without status: %+v, %v", tr, fs)
+	}
+	stories, fs, _ := loadTranslated(t, w, map[string]string{"die-toepferei.en.md": inherits})
+	if findingTexts(fs, kindError) != "" {
+		t.Fatalf("load: %v", fs)
+	}
+	out := filepath.Join(t.TempDir(), "build")
+	if err := w.WriteStories(stories, nil, out); err != nil {
+		t.Fatal(err)
+	}
+	if js := readFile(t, filepath.Join(out, "geschichten.json")); !strings.Contains(js, `"sprachen"`) {
+		t.Errorf("the translation is not carried:\n%s", js)
+	}
+	if _, err := os.Stat(filepath.Join(out, "texte", "die-toepferei.en.html")); err != nil {
+		t.Errorf("the text of the translation: %v", err)
+	}
+}

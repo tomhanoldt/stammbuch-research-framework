@@ -162,7 +162,7 @@ orte:                               # only ids from orte.geojson (in orte.json: 
 zeit: {von: 1902-05-01, bis: 1902-09-30}  # YYYY, YYYY-MM or YYYY-MM-DD
 epochen: [Kaiserreich]              # only names from epochen.tsv (fixed list; enter a new epoch there first)
 belege: [K1, K2, "@S3@"]            # chains and sources; the app shows them beside the text
-zeitbilder: []                      # ### headings from ZEITBILDER.md whose years the text names
+zeitbilder: []                      # ### headings from ZEITBILDER.md whose years the text names (never the key of a time-picture story: that goes under verwandt)
 bilder:                             # path under scratchpad/urkunden/
   - {datei: von-anna/foto-toepferei.jpeg, text: "Ein Satz Bildunterschrift."}
 verwandt: [der-brief]               # optional: stories that belong with this one without the text linking them
@@ -239,7 +239,9 @@ quellen:
 
 The check tests: epochen and quellen are there, personen only genannt, no kanten. Years may stand within the epochs and
 the time span; the other rules (names, words, length, address) apply as usual. A story that touches an epoch links
-its time picture only where a half sentence already fits, and otherwise names it under `verwandt`.
+its time picture only where a half sentence already fits, and otherwise names it under `verwandt`. The field
+`zeitbilder` is not for this: it takes `###` headings of `ZEITBILDER.md` (material whose years the text names),
+never the key of a time-picture story.
 
 ## Lexicon (`lexikon/<schluessel>.md`)
 
@@ -289,7 +291,8 @@ orte:                               # optional: the sentence for the map at a pl
 bilder:                             # optional: the caption of a picture of the story, datei as in the story
   - {datei: von-anna/foto-toepferei.jpeg, text: "One sentence of caption."}
 stand: {original: 0123456789ab}     # the state of the story's words it was made from: make -C tools translation-state KEY=…
-status: entwurf                     # entwurf (draft) fertig (done): only a finished translation reaches the app
+# status: entwurf                   # optional. Without the line the translation follows its story: it is shown
+                                    # wherever the story is. entwurf (draft) holds it back until someone has read it
 ---
 
 On 3 May 1902 …
@@ -315,7 +318,9 @@ On 3 May 1902 …
 - **When the story changes**, its translations are STALE: the check names the state the story is at now. Until
   the translation is brought up and `stand.original` is set to that state, the app shows the story without it.
   Only the words count: a moved anchor makes no translation stale.
-- A translation is read by someone who reads that language before it is set to `fertig`, as a story is.
+- **A translation follows its story.** It has no status of its own: once the story is `fertig`, its translations
+  are shown with it, and a draft story keeps them back. Where someone who reads that language is to read a
+  translation first, `status: entwurf` in its head holds it back until the line is removed.
 
 ## Tasks
 
@@ -350,8 +355,9 @@ FAMILY.md says so): not as a legend, but rewrite it as documented or delete the 
 **Translation** (Übersetzung; `cd server && make translation KEY=… LANG=<code>`). Read this file completely
 (especially "Translations"), the story `geschichten/<KEY>.md` and the language pack of LANG (first its
 section "For the writer", then its word lists). Write exactly one file, `geschichten/<KEY>.<LANG>.md`, with
-the front matter of a translation (`stand.original` = STATE, `status: entwurf`). If the file is there already, the
-story has moved on: read both, bring the translation up to the story and change only what the story changed. Then
+the front matter of a translation (`stand.original` = STATE, no `status` line: it follows its story). If the file
+is there already, the story has moved on: read both, bring the translation up to the story and change only what
+the story changed; a `status` line that stands there stays as it is. Then
 check with `make -s -C tools stories-check KEY=<KEY>` (exactly so) and fix every finding of your
 file until no ERROR comes any more; never change the story. Report as answer, three lines: what was hard to carry
 over, which words stayed in the original, what a reader of that language should look at.

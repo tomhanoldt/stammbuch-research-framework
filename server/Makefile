@@ -253,7 +253,8 @@ U_WERKZEUGE = Read Grep Glob "Edit(/$(GESCHICHTEN_ORDNER)/$(KEY).$(TO_LANG).md)"
 U_AUFTRAG = Read GESCHICHTEN-PROMPT.md completely and carry out the task “Translation”. \
 	KEY = $(KEY), LANG = $(TO_LANG), STATE = $(U_STAND). The story is geschichten/$(KEY).md; the language you \
 	write in is that of the language pack tools/lang/$(U_PACK).md (read its section “For the writer” first). \
-	Write exactly one file, $(U_DATEI). You give your report as the answer.
+	Write exactly one file, $(U_DATEI), without a status line in its head (a translation follows its story; \
+	a status line that is already there stays). You give your report as the answer.
 U_KORREKTUR = Correction according to GESCHICHTEN-PROMPT.md, task “Translation”. make stories-check reports for \
 	$(U_DATEI): $$(grep -F "$(KEY).$(TO_LANG).md" "$(U_LOG)/check.txt") Fix every finding; write only this file.
 # (the check prints the findings of the story and of all its translations: only those of this file count here)

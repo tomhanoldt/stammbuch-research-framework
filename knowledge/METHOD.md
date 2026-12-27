@@ -157,6 +157,14 @@ The research runs with a **main thread** and many **background agents**.
   (`knowledge/ACCOUNTS.md`). Several agents in the same portal each open a tab of their own, do not touch other
   tabs and close theirs at the end. Open records by their address in your own tab rather than by a click: a click
   on MyHeritage opened a second tab that the tool could not close (22 December 2026).
+- **Say at once when a person is needed.** A step only the person can take is asked for the moment it comes up, in
+  one message that can be followed as it stands (address, exact action, setting, which tab stays open), and the
+  work goes on with the rest. Parked as OFFEN for the end of the round it costs the round: in December 2026
+  downloads failed quietly, a robot check and a consent wall stood as OFFEN in the reports, and the person had to
+  ask where to log in. Blocks a person lifts in a minute: a robot check (the person passes it, the agent then reads
+  the open tab), the browser's block on several downloads from one site (in Chrome
+  `chrome://settings/content/automaticDownloads`, allow `[*.]<domain>`), a free account that is missing (the
+  person creates it). The agent never does any of these itself.
 - **The shared browser is for what needs a login; public sources are fetched without it.** All agents share one
   browser, and its actions run one after another: an agent that loads or stitches large scans there stalls every
   other one (December 2026, several agents, a public archive whose image server failed on about half the
@@ -165,6 +173,8 @@ The research runs with a **main thread** and many **background agents**.
   a plain, honest user agent and about one request every two to three seconds. Images, PDFs, archives and any
   other file a portal offers may always be downloaded or taken as screenshots for the private archive; what
   counts is the portal's limits. Files at full resolution go straight into `lokal/`; the browser stays free.
+  A public portal that answers `curl` with HTTP 403 refuses scripts. That is a refusal, not something to get
+  round with a borrowed user agent or copied headers: its files are taken in the browser (section 5).
 - **A logged-in session never leaves the browser.** For a portal that needs a login the agent works only in the
   browser. Never copy session cookies or tokens out of the browser into `curl` or a script: that is handling the
   person's credentials, the same as typing their password. (A cookie that a public site hands to the script
@@ -202,6 +212,13 @@ The research runs with a **main thread** and many **background agents**.
   what still fails goes on a catch-up list that is gone through again at least every ten minutes, never later,
   until it is empty. Compare the number of files with the list at the end. HTTP 429 or a limit message stays what
   it is: stop at once and report it as OFFEN (section 4).
+- **Where a portal refuses scripts, download through the browser's own viewer.** Open the address of the file so
+  that the browser's PDF viewer shows it, wait until it has rendered, then click the viewer's download button. The
+  person must have allowed automatic downloads for the site (section 4). A fetch by script from inside the page
+  returned the page's frame, not the PDF. A click can leave no file and no error: compare the files that arrived
+  with the list (number, size, `file`). Seen in December 2026 at two public press archives: single pages of 300
+  to 500 KB arrived every time (21 of 21), whole issues of 35 to 65 MB one time in five. For large files take the
+  single pages or the page images, or ask the person to save the file.
 - **Read an unindexed register as contact sheets.** Where a register has no index, cut from every scan the band
   that holds the deciding line (the names of the couple in a marriage register, the line of the mother in a
   baptism register), at full resolution, and put the bands of many pages on one sheet (ImageMagick `montage`, in

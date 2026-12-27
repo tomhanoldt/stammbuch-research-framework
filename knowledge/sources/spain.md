@@ -153,7 +153,9 @@ General experience: `sources/ancestry-myheritage.md`. What is particular:
   substrings. Page images: `/es/media/object-view.do` with the image id and `formato=jpg`. It holds many provincial
   bulletins and trade journals (a book-trade journal lists authors with their address) and few titles after 1953.
   **Measure a bulletin's coverage first** with one common word, the title filter and windows of two years: one
-  bulletin had three stretches of a few years only.
+  bulletin had three stretches of a few years only. The OCR text of one page:
+  `/es/catalogo_imagenes/descargarTextoOCR.do?path=<group>&posicion=<n>`. Searching the OCR of every hit page for
+  the full name removes the namesakes and the chance hits, and serves as the control probe.
 - **Regional portals:** the press of the Canary Islands on two university portals with a shared GET pattern (one
   partly restricted after about 1980). **Galiciana:** the metadata search on galiciana.gal does not search the text;
   the full-text press search is on biblioteca.galiciana.gal. Accents change the hits. The OCR of a page can be
@@ -162,6 +164,8 @@ General experience: `sources/ancestry-myheritage.md`. What is particular:
   pass it.
 - **The OCR turns surnames into other surnames.** Before a name counts as a different person, read the image or the
   same notice in another paper.
+- **An interview that continues on another page** can go on at the top of the same block there, not at the foot
+  of the column where the eye looks for it: read the whole page before the text counts as cut off.
 - **Court columns around 1910:** a provincial court published its lists of jury trials three times a year, about a
   month before each four-month term, in the dailies of the region; a case absent from a list was not set for that
   term. Notices of files received name the court of origin and the first accused ("against X and others, for …").
@@ -178,6 +182,10 @@ General experience: `sources/ancestry-myheritage.md`. What is particular:
   text layer is in columns and jumbled: read the page. Where a town's virtual museum is offline, see section 8.
 - **The ISBN database** of the ministry of culture (advanced search by author) lists every registered book of a
   self-publishing author with year and publisher, not before about 1972.
+- **The national library's linked data (datos.bne.es):** an author who published with a small press or alone often
+  stands as the publisher with the own street address, so the editions give an address history. Every field of
+  an edition is in `/resource/<id>.ttl`; the authority page of a co-author lists titles that are missing under the
+  first author.
 
 ## 5. Official bulletins and court summonses
 
@@ -251,15 +259,20 @@ General experience: `sources/ancestry-myheritage.md`. What is particular:
   refuses to show a page's text is a limit as well: do not reshape the text to get past it; report the block and use
   what is visible.
 - **A site that is down may be in the Wayback Machine.** `https://web.archive.org/web/2025id_/<address>` returns the
-  raw file, and the CDX interface lists every archived file of a site. One file at a time (parallel requests were
-  refused). **Cap a bulk download:** a few hundred PDFs took over an hour, half the value came from a handful of
+  raw file, and the CDX interface lists every archived file of a site (it is offline at times). One file at a time
+  (parallel requests were refused). The raw replay cut files at exactly 1,048,576 bytes: check the size, a large
+  PDF cannot be read this way. **Cap a bulk download:** a few hundred PDFs took over an hour, half the value came from a handful of
   titles, and about a fifth were images without text, which a text search misses. List the titles first, fetch the
   periodicals likely to name the family, keep the rest as a list.
-- **A press archive that refuses scripts serves its PDFs to the browser:** open the page, read the frame's PDF
-  address, fetch it in the page and save it. The browser allows one automatic download per site and then blocks the
-  rest until the person allows automatic downloads for that site: ask, do not change the setting yourself.
+- **A press archive that refuses scripts serves its PDFs to the browser:** open the PDF's address so that the
+  browser's own viewer shows it, wait until it has rendered and click the viewer's download button (a fetch by
+  script from inside the page returned the frame, not the PDF). The browser allows one automatic download per site
+  and then blocks the rest until the person allows automatic downloads for that site: ask at once, do not change
+  the setting yourself. Page PDFs arrive reliably, whole issues of tens of megabytes mostly do not: count the
+  files (`knowledge/METHOD.md` §5).
 - **Local blogs and a town's virtual museum can hold the only biography of a local figure, and blogs turn
-  private:** take screenshots early. A web search restricted to a site's domain still returns its text while the
+  private:** take screenshots early. The prologue an author wrote for a local-history book can be autobiography
+  (the year of arrival, the street, scenes of childhood), and the museum's scans carry a text layer. A web search restricted to a site's domain still returns its text while the
   site is down.
 - **Check a video before citing it:** YouTube's public oEmbed address
   (`https://www.youtube.com/oembed?url=<video address>&format=json`) returns the title and the channel of one video
