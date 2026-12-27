@@ -150,8 +150,8 @@ KNOWLEDGE: read knowledge/sources/<file>.md on this portal beforehand.
 TASKS: <numbered, with holdings, years, spelling variants from FAMILY.md>.
 
 RULES: Transcribe entries word for word, mark uncertain readings with [?]. Save images to
-scratchpad/urkunden/<source>/ with a descriptive name; crop a film exposure or a scan to the entry at full
-resolution, never shrink it. Every negative finding with a control probe; report a technical failure (error message,
+scratchpad/urkunden/<source>/ with a descriptive name, upright in their pixels (every ImageMagick call begins with
+-auto-orient); crop a film exposure or a scan to the entry at full resolution, never shrink it. Every negative finding with a control probe; report a technical failure (error message,
 limit, empty page) as OFFEN (open), not as a negative finding. On HTTP 429 or a limit message stop at once: the limit
 counts for the whole account. Mark namesakes. Note the working call (URL, filter) word for word. Own tab, close it
 at the end. No logins, no forms, no purchases, upload nothing, confirm nothing. If the session expires: stop, report.
@@ -344,6 +344,10 @@ facsimiles under names that say what they show; the sheet itself stays as the so
 Film exposures and scans from portals are cropped to the entry, not shrunk: a whole exposure is large and pale, the
 entry cut out at full resolution stays readable. `make pictures-small` shrinks facsimiles; mark cut-outs `voll` in
 `server/bilder-klein.txt` (a path or a pattern) before it runs, because what was shrunk cannot be enlarged again.
+A picture is saved upright in its pixels: a phone photo is turned only by a note in its metadata, and a crop or a
+conversion that drops the note leaves it lying on its side in the app. Begin every ImageMagick call that writes
+a picture with `-auto-orient`; `make pictures-small` turns what still carries the note
+(`knowledge/METHOD.md` §5).
 
 Open requests to the family (missing pages, requests to archives, questions to older relatives) are in `TODO.md` and
 as tasks (`_TODO`) in the tree, so that the family finds them in the app.
