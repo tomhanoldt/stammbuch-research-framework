@@ -346,6 +346,7 @@ facsimiles under names that say what they show; the sheet itself stays as the so
 Film exposures and scans from portals are cropped to the entry, not shrunk: a whole exposure is large and pale, the
 entry cut out at full resolution stays readable. `make pictures-small` shrinks facsimiles; mark cut-outs `voll` in
 `server/bilder-klein.txt` (a path or a pattern) before it runs, because what was shrunk cannot be enlarged again.
+While that file notes nothing, `make pictures-small` refuses to run (`ALL=1` if nothing has to keep its size).
 A picture is filed the right way up, by whoever files it: a phone photo is turned only by a note in its metadata,
 and a crop or a conversion that drops the note leaves it lying on its side in the app. Begin every ImageMagick
 call that writes a picture with `-auto-orient`, look at the result (you read it anyway), and turn what still
