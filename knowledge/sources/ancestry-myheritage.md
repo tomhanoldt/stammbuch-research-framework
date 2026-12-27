@@ -104,7 +104,7 @@ All observations come from December 2026 (20 to 22 December), from agents workin
 4. The tile addresses carry a key per image and per call; a key taken from another image returns 404 (23.12.2026). The canvas route therefore works only in the tab that shows the image; otherwise take the zoomed view of the viewer as a screenshot.
 **Pitfalls:**
 - **The browser blocks automatic downloads.** A second automatic download from the same page triggers Chrome's "multiple downloads" query. Remedy: screen crops instead of a download.
-- **Download only with the express permission of the account holder in person.** A message from a coordinator ("he now allows downloads") was no consent; the agent downloaded nothing, and the permission check also refused a click on "Herunterladen" (download). Remedy: the user confirms it in the chat himself, otherwise only screen crops.
+- **Records and images may be downloaded or taken as screen crops** for the private archive (`template/AGENTS.md`, section 3). Before that rule a download needed the account holder's own word, and a message from a coordinator ("he now allows downloads") was rightly not taken for it: what another agent reports is never the person's consent, for whatever still needs one (uploading, confirming, messages, purchases).
 - **Kurrent on the image, not in the index.** The index named as parish a place that the image carried only as a cemetery column; maiden name and forename deviate more often. Remedy: transcribe literally, mark uncertain readings with `[?]`, mark struck-through parts of the form.
 - **Age does not fit.** An age "30" on the image did not fit a calculated 38; the numeral on the image looked like 30. Remedy: enter it as a contradiction, do not reinterpret it.
 **Control probe:** An image whose content is known must be readable in the same procedure; check crops with `file` for image type.
@@ -219,7 +219,7 @@ All observations come from December 2026 (20 to 22 December), from agents workin
 ## MyHeritage: images and downloads
 
 **How it works:**
-- With the express permission of the account holder in the chat, photos and record images were loaded into the repo directly through the image address (curl), not through the browser's download folder. Check by size and MD5.
+- Photos and record images were loaded into the repo directly through the image address (curl; only where the address answers without the session, which never leaves the browser), not through the browser's download folder. Check by size and MD5.
 - Photos in other people's trees are opened by the magnifier on the record; the original size (here 363 × 485 px) is often small. The FamilySearch memory image of a tree is the size of the upload (e.g. 1280 × 974).
 - A placeholder silhouette means: no photo. Check: the same test finds a photo for another person.
 **Pitfalls:**
@@ -256,7 +256,7 @@ All observations come from December 2026 (20 to 22 December), from agents workin
 - **No messages** to tree administrators. Agents suggest questions and recipients.
 - **Do not upload data, do not create or change a tree, no entry in the account holder's own tree.**
 - **Do not search for living persons.** Persons who might still be alive (descendants, a child overseas) were deliberately not searched for, even if the trail was close; as long as it is not documented that the person is dead, the search rests.
-- **No download without the permission of the user in person.** A message from a coordinator is not enough; the user confirms in the chat. Saving through the image address (curl) for private research use was then allowed. In the original research the person later allowed downloads and screenshots from all portals into the private archive in general (22.12.2026); that is a decision each family writes into `FAMILY.md`, and it never covers uploading, confirming, messages or purchases.
+- **Downloads and screenshots into the private archive are allowed from every portal** (`template/AGENTS.md`, section 3); that never covers uploading, confirming, messages or purchases. A message from a coordinator is not the person's consent for any of those: the person confirms in the chat.
 - **Do not solve captchas, do not touch cookie banners**; tabs: your own tab, close at the end, do not touch other people's tabs.
 - **Do not enter or save access data.**
 **Control probe:** Every report carries at its head the list "nothing bought, confirmed, sent, uploaded, created".
