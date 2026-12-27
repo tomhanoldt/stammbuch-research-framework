@@ -107,6 +107,14 @@ gives name, burial date and cemetery only. People born after about the 1910s are
 - Download: in the image view the toolbar icon saves the full-size picture at once (`<DGS>_<image>.jpg`); in the
   transcript view the same icon opened a dialog that delivered nothing. When it fails: full screen and a zoomed
   screenshot.
+- **Take a film's number from the catalogue, not from an earlier report.** The catalogue's "Film/Digital Notes"
+  list every film of a place with its DGS number; a number carried over from a report turned out to be a census
+  of another country. A book without an index can be read image by image through the machine transcript
+  (`view=fullText` on the image's address); it misreads surnames badly, so search for the second surname or the
+  parents as well. The full-text search can fail on one film while others answer: a control search on another
+  film tells a broken film from a broken service. The distance between folio and image number shifts within a
+  book: check the date on the image. With the transcript panel open, a click by coordinates can land on "Save
+  record": click by element reference.
 
 ## 3. Ancestry and MyHeritage for Spain
 
@@ -127,10 +135,17 @@ General experience: `sources/ancestry-myheritage.md`. What is particular:
   town's name. `ln.<surname>` plus place lists everyone of that surname, also as second surname. Spouse and parent
   fields still only rank. Search lists at 20 to 60 seconds apart met no throttle.
 - MyHeritage mirrors the FamilySearch tree; tree records carry years without sources, and a misread year is copied
-  from tree to tree. Its sidebar leads to trees on other platforms with the parents' names.
+  from tree to tree. Its sidebar leads to trees on other platforms with the parents' names. **Small private trees
+  write a birth year into the death field** (a man "died" a quarter of a century before his own wedding): read
+  every date against the rest of the record. For a compound surname, search the rare second surname with a place;
+  Ancestry takes compound surnames as they are.
+- **Reading many result pages from a page script:** load them in an iframe that lies off screen (one hidden with
+  `display:none` does not render) and keep every wait under about 25 seconds, because the tool call ends at 45.
+  About 35 searches with gaps mostly over 45 seconds ran without throttling.
 - **OldNews on MyHeritage** indexes the Gaceta de Madrid, the BOE and provincial bulletins. Court summonses there
   give age, trade, birthplace and the parents' first names. Its summary can misstate the court and the charge: read
-  the image (section 5).
+  the image (section 5). It also covers regional papers of the 1920s and 1930s, whose notices name a married woman
+  as "X de Y" with her husband's surname: a way to find a couple.
 - Villages with similar names mix in prefix searches. Geneanet indexes the electoral rolls of 1946 per village;
   snippets appear in web searches, the pages need a login, and its anonymous search turns into a login wall after a
   few views.
@@ -153,7 +168,8 @@ General experience: `sources/ancestry-myheritage.md`. What is particular:
   substrings. Page images: `/es/media/object-view.do` with the image id and `formato=jpg`. It holds many provincial
   bulletins and trade journals (a book-trade journal lists authors with their address) and few titles after 1953.
   **Measure a bulletin's coverage first** with one common word, the title filter and windows of two years: one
-  bulletin had three stretches of a few years only. The OCR text of one page:
+  bulletin had three stretches of a few years only, and a run can miss single years (`busq_periodo=<YYYY>` with
+  a common word shows it) before a name is called absent. The OCR text of one page:
   `/es/catalogo_imagenes/descargarTextoOCR.do?path=<group>&posicion=<n>`. Searching the OCR of every hit page for
   the full name removes the namesakes and the chance hits, and serves as the control probe.
 - **Regional portals:** the press of the Canary Islands on two university portals with a shared GET pattern (one
@@ -161,7 +177,31 @@ General experience: `sources/ancestry-myheritage.md`. What is particular:
   the full-text press search is on biblioteca.galiciana.gal. Accents change the hits. The OCR of a page can be
   downloaded (`descargarTextoOCR.do?path=…&posicion=…`), a search restricted to a year (`busq_periodo=YYYY`) and
   sorted by date (`campoOrden=fechapublicacionorden`). The download of a page image asks for a robot check: do not
-  pass it.
+  pass it. From inside an open page of the portal a script can fetch the OCR text, the word coordinates (ALTO) and
+  the search counts, and the full page image opens at `/gl/media/object-view.do?id=<image id>&formato=jpg`; the
+  image id of page n is the id of page 1 plus n − 1, which gives exact crops without the download. Read boxed
+  adverts on the image, never from the OCR: it dropped the second surname that identified the man. Provincial
+  bulletins of the 1970s (electoral lists, tax lists, licences, candidate lists) place whole groups of siblings
+  in one town.
+- **A region's virtual library can hold what the national portals lack** (seen with the Biblioteca Virtual de
+  Castilla-La Mancha, `ceclmdigital.uclm.es`, which is not the region's heritage portal): a daily from the 1940s
+  to today with full text and open page images, titles still in copyright included, the provincial bulletin from
+  the 1830s and town bulletins. Earlier rounds had concluded that the daily sat only behind the national
+  library's copyright wall and that the bulletin was not digitised: look for the region's own library before
+  writing that down. `curl` gets HTTP 403 (a browser check that passes silently in a normal tab): use the browser.
+  Search: `/results.vm?o=&w=<query>&f=&l=50&t=%2Bcreation&g=pages&s=<offset>&c=1&lang=es&view=prensa`; a page as
+  an image: `/pdf.raw?query=id:<id>&page=<n>&jpeg=true`, without `&jpeg=true` a one-page PDF with a text layer.
+  Searches take 5 to 15 seconds. **Its word index misses a name with one wrong OCR letter.** The portal lists
+  every issue of a title by date: download a run of issues (a few hundred pages) and search their text locally
+  to find what the index misses.
+- **What the local press and the bulletins carry:** the centenary column of a local paper ("a hundred years ago
+  today") can hold a wedding that the surviving old press no longer has; edicts on the re-registration of land
+  ("expedientes de dominio", "reanudación del tracto") list the old registered co-owners by full name, often a
+  whole set of siblings; provincial bulletins print extracts of council minutes (appointments) and the
+  subscription lists after a disaster, with every municipal employee and his post. They print no complete
+  conscription lists, only edicts for absent conscripts.
+- **Copyright pages of the national library's press portal give their text as search snippets:** further probe
+  words in the query bring up further snippets of the same item.
 - **The OCR turns surnames into other surnames.** Before a name counts as a different person, read the image or the
   same notice in another paper.
 - **An interview that continues on another page** can go on at the top of the same block there, not at the foot
@@ -170,7 +210,13 @@ General experience: `sources/ancestry-myheritage.md`. What is particular:
   month before each four-month term, in the dailies of the region; a case absent from a list was not set for that
   term. Notices of files received name the court of origin and the first accused ("against X and others, for …").
 - **Paywalls:** one large daily's archive returns dates and pages after a person passes the bot check, but every
-  page needs a paid subscription: use it to find the day, then read that day elsewhere. Two regional dailies show
+  page needs a paid subscription: use it to find the day, then read that day elsewhere. With the subscription:
+  its index matches words across commas, so line-ups and lists give many false hits; the yearly box "a year ago
+  today" lists the city's deaths of a year earlier, a cheap source of death dates; the page PDFs lie on a
+  separate host that answers 403 without the session, and their path changes with period and supplement: take it
+  from the preview page and save in a tab on that host, never build it and never copy cookies. The bot check came
+  after fast fetches by script and again after about 40 quick page views; at about 20 seconds per view more than
+  50 went through. An empty HTTP 202 is the challenge, not zero hits. Two regional dailies show
   their archive only after accepting personalised advertising or subscribing (declining leads to a second wall).
   The printed issues are in the national library's reading rooms and in the regional conservation centres;
   provincial public libraries keep the paper: a visit task with the exact headline and page.
@@ -208,6 +254,8 @@ General experience: `sources/ancestry-myheritage.md`. What is particular:
   columns are masked or must not be copied. No birth date: the identification stays "very probable". For living
   people this is evidence of work, to be used with the restraint the family's rules ask for.
 - Some provincial bulletin servers refuse automated access altogether: a limit, not a negative; a person opens it.
+- **The same court warrant in two prints can differ in a detail** (the provincial bulletin and the Gaceta gave a
+  different civil status): read both prints before it counts as a contradiction about the person.
 
 ## 6. Army, civil war, repression
 

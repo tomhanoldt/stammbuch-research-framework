@@ -164,7 +164,13 @@ The research runs with a **main thread** and many **background agents**.
   ask where to log in. Blocks a person lifts in a minute: a robot check (the person passes it, the agent then reads
   the open tab), the browser's block on several downloads from one site (in Chrome
   `chrome://settings/content/automaticDownloads`, allow `[*.]<domain>`), a free account that is missing (the
-  person creates it). The agent never does any of these itself. **A report is too late for this.** A background
+  person creates it). The agent never does any of these itself. **Ask for the download permission before the
+  round, for every portal at once:** Chrome lets the first one or few downloads of a site through and then drops
+  the rest without a word (on one portal only after about ten images), so each portal met the block in the middle
+  of its run, five times in one day (27 December 2026). Before a round that downloads, the main thread gives the
+  person the list of the portals the agents will use, to be added as `[*.]<domain>` under "Allowed to
+  automatically download multiple files". Every agent still checks that each download left a file, by its exact
+  name. **A report is too late for this.** A background
   agent's report reaches the main thread only when the agent has finished, often 20 to 40 minutes on: a robot
   check met in the third minute reached the person in the thirtieth, together with the rest of the round
   (December 2026). So the agent sends the step to the main thread as a message the moment it meets it and goes

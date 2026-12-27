@@ -79,6 +79,8 @@ how often; it changes without notice.
 | Internet Archive, full-text search | HTTP 502 on about half of the requests | Dec 2026, repeatedly | the same query again after about 6 s (`knowledge/METHOD.md` §5) |
 | Two public press archives (no login) | HTTP 403 to `curl` | Dec 2026, every request | a refusal, not worked around: the browser's PDF viewer and its download button, automatic downloads allowed by the person (`knowledge/METHOD.md` §5) |
 | Browser download of whole newspaper issues (35 to 65 MB) | the click leaves no file and no error; one of five arrived | Dec 2026, once | single pages or page images; or the person saves the file |
+| A large daily's archive (with a subscription) | bot check after fast fetches by script and after about 40 quick page views; an empty HTTP 202 is the challenge | 27 Dec 2026, repeatedly | about 20 s per page view: more than 50 went through; a person passes the check |
+| Chrome, several downloads from one site | the first one or few arrive, the rest are dropped without a message | 27 Dec 2026, five portals | the person allows automatic downloads for all portals of the round beforehand (`knowledge/METHOD.md` §4) |
 | Spanish press archives, the combatants' search | a bot check before the search or the image download | 23–24 Dec 2026, repeatedly | a person passes it; never the agent |
 | FamilySearch film viewer | 5 to 10 s per image after about 100 images | 23 Dec 2026, once | reload the page |
 

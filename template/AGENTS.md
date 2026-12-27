@@ -131,7 +131,10 @@ The **main thread** distributes, reads, records and commits. The actual searchin
 **background agents**, one per independent question (one line, one archive, one legend). Every agent works in a
 browser tab of its own, opens it at the start, never touches another tab and closes its own at the end. Portals with
 a search limit get exactly one agent (`knowledge/ACCOUNTS.md`). When it starts several agents, the main thread
-tells the person in one line that steps for them will come in as they arise, not at the end.
+tells the person in one line that steps for them will come in as they arise, not at the end. Before a round that
+downloads, it gives the person the list of the portals the agents will use and asks for Chrome's permission for
+automatic downloads for all of them at once (`[*.]<domain>` under `chrome://settings/content/automaticDownloads`):
+otherwise each portal stops in the middle of its run (`knowledge/METHOD.md` §4).
 
 ### Template: research commission
 
