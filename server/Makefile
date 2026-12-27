@@ -66,8 +66,18 @@ media: ## Copy the facsimiles the tree names (1 FILE = path under ../scratchpad/
 # exceptions checked by hand in bilder-klein.txt: colour (grau, farbig) and cut-outs of film exposures that keep
 # their size (voll; patterns like ./familysearch/*-ausschnitt.png). Processes only what is not yet in
 # ../scratchpad/urkunden/.verkleinert with its current checksum. ONLY=png|jpg|pdf narrows it down.
+# What is shrunk cannot be enlarged again, and a cut-out of a film exposure keeps its size only if bilder-klein.txt
+# says so. A file without a single note (only the examples it came with) means that nobody has looked yet: then
+# nothing is shrunk, unless ALL=1 says that there really is nothing to keep.
+# (KLEIN: the file that is looked at; another one only for pictures-test.)
+KLEIN ?= bilder-klein.txt
 .PHONY: pictures-small
 pictures-small: ## Shrink facsimiles in ../scratchpad/urkunden (PNG 8 bit/grey, JPEG 2400 px Q85, PDF 330 dpi), only those not yet shrunk
+	@[ -n "$(ALL)" ] || grep -q '^[[:space:]]*[^#[:space:]]' "$(KLEIN)" 2>/dev/null || { \
+		echo 'ERROR: $(KLEIN) notes no picture that keeps its size. Every facsimile would be shrunk, also the cut-outs' >&2; \
+		echo '       of film exposures and register scans, and what is shrunk cannot be enlarged again. Mark those' >&2; \
+		echo '       folders or files "voll" there first (OUT=<folder> in pictures-small.sh tries a run without' >&2; \
+		echo '       replacing anything), or say ALL=1 if nothing has to keep its size.' >&2; exit 1; }
 	docker run --rm --entrypoint sh -e ONLY=$(ONLY) -v "$(abspath ../scratchpad/urkunden):/u" -v "$(CURDIR):/s:ro" \
 		dpokidov/imagemagick /s/pictures-small.sh
 
@@ -90,6 +100,9 @@ pictures-test:
 		done; \
 		sh /s/pictures-small.sh > /u/again.txt; \
 		[ ! -s /u/again.txt ] || { echo "pictures-test: a second run touched the pictures again:"; cat /u/again.txt; exit 1; }' && \
+	{ ! $(MAKE) --no-print-directory pictures-small KLEIN=/dev/null 2>/dev/null || { echo "pictures-test: pictures-small ran although no picture is noted to keep its size"; exit 1; }; } && \
+	printf '# an example only\n./familysearch/* voll\n' > "$$t/klein.txt" && \
+	{ $(MAKE) --no-print-directory -n pictures-small KLEIN="$$t/klein.txt" | grep -q pictures-small.sh || { echo "pictures-test: pictures-small would not run with a note in the file"; exit 1; }; } && \
 	echo "pictures-test: ok"
 
 # Crop, straighten and brighten phone photos (book pages, certificates): pictures.sh in the ImageMagick container.
