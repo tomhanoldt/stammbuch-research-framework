@@ -164,7 +164,11 @@ The research runs with a **main thread** and many **background agents**.
   ask where to log in. Blocks a person lifts in a minute: a robot check (the person passes it, the agent then reads
   the open tab), the browser's block on several downloads from one site (in Chrome
   `chrome://settings/content/automaticDownloads`, allow `[*.]<domain>`), a free account that is missing (the
-  person creates it). The agent never does any of these itself.
+  person creates it). The agent never does any of these itself. **A report is too late for this.** A background
+  agent's report reaches the main thread only when the agent has finished, often 20 to 40 minutes on: a robot
+  check met in the third minute reached the person in the thirtieth, together with the rest of the round
+  (December 2026). So the agent sends the step to the main thread as a message the moment it meets it and goes
+  on, and the main thread passes it on before anything else; the report lists it once more.
 - **The shared browser is for what needs a login; public sources are fetched without it.** All agents share one
   browser, and its actions run one after another: an agent that loads or stitches large scans there stalls every
   other one (December 2026, several agents, a public archive whose image server failed on about half the

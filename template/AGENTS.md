@@ -86,8 +86,10 @@ In working files, persons are named by their ID (`@I12@`); check before use with
   missing, a download that leaves no file), the main thread tells the person immediately, in one message that can
   be followed as it stands: the address, the exact action, the setting and its pattern, which tab to leave open.
   Then it goes on with everything that does not depend on it. A line under OFFEN at the end of the round is not
-  enough, and stopping quietly is a fault. An agent writes such a step under NEEDS A HUMAN in its report; the main
-  thread passes it on when the report arrives (`knowledge/METHOD.md` §4).
+  enough, and stopping quietly is a fault. A background agent does not keep such a step for its report, which
+  arrives only when the agent has finished: it sends it to the main thread as a message the moment it meets it
+  (in Claude Code `SendMessage` to `main`), and the main thread passes it on to the person as soon as it arrives,
+  before anything else (`knowledge/METHOD.md` §4).
 - **In portals only search and read.** Never upload family data, confirm matches, write messages to tree owners,
   make entries in other people's trees. Records, images and any other file a portal offers (PDFs, archives,
   pictures) may always be downloaded or taken as screenshots for the private archive. Respect quotas.
@@ -128,7 +130,8 @@ In working files, persons are named by their ID (`@I12@`); check before use with
 The **main thread** distributes, reads, records and commits. The actual searching is done by
 **background agents**, one per independent question (one line, one archive, one legend). Every agent works in a
 browser tab of its own, opens it at the start, never touches another tab and closes its own at the end. Portals with
-a search limit get exactly one agent (`knowledge/ACCOUNTS.md`).
+a search limit get exactly one agent (`knowledge/ACCOUNTS.md`). When it starts several agents, the main thread
+tells the person in one line that steps for them will come in as they arise, not at the end.
 
 ### Template: research commission
 
@@ -150,8 +153,9 @@ limit, empty page) as OFFEN (open), not as a negative finding. On HTTP 429 or a 
 counts for the whole account. Mark namesakes. Note the working call (URL, filter) word for word. Own tab, close it
 at the end. No logins, no forms, no purchases, upload nothing, confirm nothing. If the session expires: stop, report.
 A step only a person can take (login, robot check, consent wall, browser setting, missing account, a download that
-leaves no file): do not try around it. Write it under NEEDS A HUMAN with the address, the exact action and the tab
-to leave open, and go on with the rest.
+leaves no file): do not try around it. Send it to the main thread AT ONCE as a message (SendMessage to "main"; one
+line: the address, the exact action, the tab to leave open), go on with the rest, and list it again under NEEDS A
+HUMAN in the report.
 Do NOT touch stammbaum/familie.ged, commit nothing.
 
 RESULT: scratchpad/recherche/<topic>.md. Report briefly: NEEDS A HUMAN (first, if anything), NEWLY DOCUMENTED,
