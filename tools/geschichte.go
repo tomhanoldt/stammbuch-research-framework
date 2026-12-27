@@ -722,7 +722,7 @@ func (w *StoryWorld) checkHead(s *Story, add addFunc) []string {
 	}
 	for _, z := range s.Zeitbilder {
 		if _, ok := w.zeitbilder[z]; !ok {
-			add(kindError, 0, "time picture %q is no ### heading in ZEITBILDER.md", z)
+			add(kindError, 0, "time picture %q is no ### heading in ZEITBILDER.md (a time-picture story, art: zeit, is linked under verwandt or in the text, not here)", z)
 		}
 	}
 	for _, e := range s.ErinnertVon {

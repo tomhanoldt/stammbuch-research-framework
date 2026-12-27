@@ -326,7 +326,7 @@ func TestCheckAnchorsExist(t *testing.T) {
 	_, fs := checkOne(t, w, src)
 	got := findingTexts(fs, kindError)
 	for _, want := range []string{"@I99@", "edge @I4@=@I3@", "line Zwerg", "@F7@", "place atlantis", "K9", "@S9@",
-		"time picture \"Warum der Mond\"", "fotos/fehlt.jpg", "bilder/toepferei-1985.jpg"} {
+		"time picture \"Warum der Mond\"", "is linked under verwandt", "fotos/fehlt.jpg", "bilder/toepferei-1985.jpg"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("no finding with %q in:\n%s", want, got)
 		}
