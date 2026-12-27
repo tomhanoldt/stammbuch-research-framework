@@ -51,7 +51,7 @@ type Translation struct {
 	Orte       []StoryPlace   // the notes at places of the story: ort, text, and jahr where the story names the place twice
 	Bilder     []StoryPicture // the captions of pictures of the story: datei as in the story, text
 	Stand      string         // originalState of the story when the translation was made
-	Status     string // "" = the story's: shown wherever the story is; entwurf holds it back
+	Status     string         // "" = the story's: shown wherever the story is; entwurf holds it back
 	Body       string
 	BodyLine   int
 
