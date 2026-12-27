@@ -75,6 +75,10 @@ how often; it changes without notice.
 | Search engines (scripted) | answers dry up from about the middle of a session | Dec 2026, repeatedly | Wikipedia API, the portal's own search |
 | NARA catalogue | HTML instead of JSON with more than two to four parallel downloads | Dec 2026, repeatedly | at most two to four at once |
 | Wayback Machine | parallel downloads refused | 23 Dec 2026, once | one file at a time, and only the titles that matter |
+| Wayback Machine, raw replay (`id_`) | files cut at exactly 1,048,576 bytes; the CDX interface offline at times | Dec 2026, several files | check the size of every file; a large PDF cannot be read this way |
+| Internet Archive, full-text search | HTTP 502 on about half of the requests | Dec 2026, repeatedly | the same query again after about 6 s (`knowledge/METHOD.md` §5) |
+| Two public press archives (no login) | HTTP 403 to `curl` | Dec 2026, every request | a refusal, not worked around: the browser's PDF viewer and its download button, automatic downloads allowed by the person (`knowledge/METHOD.md` §5) |
+| Browser download of whole newspaper issues (35 to 65 MB) | the click leaves no file and no error; one of five arrived | Dec 2026, once | single pages or page images; or the person saves the file |
 | Spanish press archives, the combatants' search | a bot check before the search or the image download | 23–24 Dec 2026, repeatedly | a person passes it; never the agent |
 | FamilySearch film viewer | 5 to 10 s per image after about 100 images | 23 Dec 2026, once | reload the page |
 

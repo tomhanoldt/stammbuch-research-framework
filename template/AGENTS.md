@@ -81,6 +81,13 @@ In working files, persons are named by their ID (`@I12@`); check before use with
   archive requests, buy nothing, take out or renew no subscription, change nothing on accounts or on other people's
   family trees. If a session expires: stop, report, the human logs in again. Which accesses exist and what applies
   there: `FAMILY.md` and `knowledge/ACCOUNTS.md`.
+- **A step that needs a human is asked for at once.** When the work meets something only the person can do (a
+  login, a robot check, a consent wall, a browser setting such as automatic downloads, a free account that is
+  missing, a download that leaves no file), the main thread tells the person immediately, in one message that can
+  be followed as it stands: the address, the exact action, the setting and its pattern, which tab to leave open.
+  Then it goes on with everything that does not depend on it. A line under OFFEN at the end of the round is not
+  enough, and stopping quietly is a fault. An agent writes such a step under NEEDS A HUMAN in its report; the main
+  thread passes it on when the report arrives (`knowledge/METHOD.md` §4).
 - **In portals only search and read.** Never upload family data, confirm matches, write messages to tree owners,
   make entries in other people's trees. Records, images and any other file a portal offers (PDFs, archives,
   pictures) may always be downloaded or taken as screenshots for the private archive. Respect quotas.
@@ -142,10 +149,14 @@ resolution, never shrink it. Every negative finding with a control probe; report
 limit, empty page) as OFFEN (open), not as a negative finding. On HTTP 429 or a limit message stop at once: the limit
 counts for the whole account. Mark namesakes. Note the working call (URL, filter) word for word. Own tab, close it
 at the end. No logins, no forms, no purchases, upload nothing, confirm nothing. If the session expires: stop, report.
+A step only a person can take (login, robot check, consent wall, browser setting, missing account, a download that
+leaves no file): do not try around it. Write it under NEEDS A HUMAN with the address, the exact action and the tab
+to leave open, and go on with the rest.
 Do NOT touch stammbaum/familie.ged, commit nothing.
 
-RESULT: scratchpad/recherche/<topic>.md. Report briefly: NEWLY DOCUMENTED, NEW LEAD, NEGATIVE FINDING, OPEN,
-SIDE FINDINGS FOR THE STORIES, and what was learnt about the source itself (for knowledge/NOTES.md).
+RESULT: scratchpad/recherche/<topic>.md. Report briefly: NEEDS A HUMAN (first, if anything), NEWLY DOCUMENTED,
+NEW LEAD, NEGATIVE FINDING, OPEN, SIDE FINDINGS FOR THE STORIES, and what was learnt about the source itself (for
+knowledge/NOTES.md).
 ```
 
 ### Template: working a report in
