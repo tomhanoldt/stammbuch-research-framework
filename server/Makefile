@@ -288,15 +288,22 @@ G_KORREKTUR = Correction according to $(STORY_PROMPT), task “Correction”. ma
 G_BEFUND = grep -qE '^(ERROR|WARNING) $(KEY)\.md' "$(G_LOG)/check.txt"
 G_FEHLER = { grep -q '^ERROR $(KEY)\.md' "$(G_LOG)/check.txt" || ! grep -qE '^[0-9]+ stories:' "$(G_LOG)/check.txt"; }
 
+# The people of a story that is there already (its head): a rewrite gets the material of the story's own people,
+# whatever IDS names. A review of the first rewrites found packages made for other people: the model then took
+# the dates of the story's main person from the tree itself, without that person's file.
+G_OWN_IDS = $(shell grep -hoE 'id: *"@I[0-9]+@"' "$(STORIES)/$(KEY).md" 2>/dev/null | grep -oE 'I[0-9]+' | sort -u)
+G_IDS = $(sort $(subst @,,$(subst $(comma), ,$(IDS))) $(G_OWN_IDS))
+comma := ,
+
 .PHONY: story
 story: ## Write one story (Opus, about 1-2 USD): make story KEY=die-toepferei IDS="I2 I3" [TASK="…" CHAPTERS="…" MATERIAL=<folder>]
 	@[ -n "$(STAND)" ] || { echo 'ERROR: this research folder has no commit yet. Commit it first: a story names the commit it was checked against.' >&2; exit 1; }
-	@[ -n "$(KEY)" ] && [ -n "$(IDS)$(MATERIAL)" ] || { echo 'ERROR: make story KEY=<schluessel> IDS="I2 I3" [TASK="…"]' >&2; exit 1; }
+	@[ -n "$(KEY)" ] && [ -n "$(G_IDS)$(MATERIAL)" ] || { echo 'ERROR: make story KEY=<schluessel> IDS="I2 I3" [TASK="…"] (IDS may be left out for a story that is there: its own people are taken)' >&2; exit 1; }
 	@# a time picture that is there already is rewritten as one, by its own rules and length: as a story it doubles
 	@if [ "$(G_ART)" != "Time picture" ] && grep -qsE '^art: *zeit *$$' "$(STORIES)/$(KEY).md"; then \
 		echo 'ERROR: $(STORIES_NAME)/$(KEY).md is a time picture (art: zeit): rewrite it with make time-picture KEY=$(KEY) IDS="…" TASK="…"' >&2; exit 1; fi
 	@mkdir -p "$(G_LOG)"
-	@[ -n "$(MATERIAL)" ] || $(TOOLS) story-material IDS="$(IDS)" OUT="$(G_MAT)" > "$(G_LOG)/material.txt"
+	@[ -n "$(MATERIAL)" ] || $(TOOLS) story-material IDS="$(G_IDS)" OUT="$(G_MAT)" > "$(G_LOG)/material.txt"
 	@RUN_MODEL=$(STORY_MODEL) $(LAUF) schreiben "$(G_LOG)" "$(G_AUFTRAG)" $(G_WERKZEUGE)
 	@$(TOOLS) stories-check KEY=$(KEY) > "$(G_LOG)/check.txt" 2>&1 || true
 	@if $(G_BEFUND); then \
