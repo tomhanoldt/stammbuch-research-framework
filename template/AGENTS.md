@@ -115,6 +115,11 @@ In working files, persons are named by their ID (`@I12@`); check before use with
 - **Keep documentation and conjecture apart.** Every negative finding needs a control probe. Text recognition
   systematically misreads Kurrent (old German handwriting) and Fraktur (blackletter). An index is not the original
   (QUAY 2; only the image that has been read is QUAY 3).
+- **A printed text is evidence only with its text.** A newspaper article, a page of a book or a printed list that
+  is cited as a source is filed as a facsimile: the whole article, every page it runs over, under
+  `scratchpad/urkunden/<source>/` with a descriptive name. Its title, date and page number in a note are a
+  lead, not evidence: what the article says is the source, and a portal may be gone tomorrow. Where a portal
+  offers no download, a screenshot at a zoom that leaves the text readable serves.
 - **Do not delete evidence.** A facsimile is replaced only if the new shot is better; then change all references
   (OBJE/FILE, reports, chains) to the new file.
 - **Do not tidy contradictions away.** What is superseded stays, marked "ÜBERHOLT am <date>: …" (superseded on
@@ -172,7 +177,9 @@ RULES: Transcribe entries word for word, mark uncertain readings with [?]. Save 
 scratchpad/urkunden/<source>/ with a descriptive name, the right way up: every ImageMagick call begins with
 -auto-orient, and you read the picture anyway, so if the writing still lies on its side or stands on its head,
 turn it (-rotate 90, 180 or 270) before you file it. Crop a film exposure or a scan to the entry at full
-resolution, never shrink it. Every negative finding with a control probe; report a technical failure (error message,
+resolution, never shrink it. A newspaper article, a page of a book or a printed list you cite: file the whole
+article as an image, every page it runs over (no download: a screenshot at a zoom that leaves the text readable);
+title, date and page number alone are a lead, not evidence. Every negative finding with a control probe; report a technical failure (error message,
 limit, empty page) as OFFEN (open), not as a negative finding. On HTTP 429 or a limit message stop at once: the limit
 counts for the whole account. Mark namesakes. Note the working call (URL, filter) word for word. Own tab, close it
 at the end. No logins, no forms, no purchases, upload nothing, confirm nothing. If the session expires: stop, report.
