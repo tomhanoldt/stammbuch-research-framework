@@ -297,7 +297,7 @@ The close shuts the story without moralising. Three forms in the holdings:
 - **Return to the opening thing.** The picture from the beginning returns with different weight.
 - **Contrast.** The sentence that shows what has turned into its opposite ("Die Tochter des Schmieds, der Händler geworden war, starb als Schmiedin" ["The daughter of the smith who had become a trader died as a smith's wife"]).
 - **The named gap.** The close says clearly what is not known and breaks off there.
-Avoid: references to the next story, admonition, generalisation ("So war es damals" ["That is how it was back then"]), unless the data carry it. A single general sentence, in the narrator's voice and recognisable as interpretation, is allowed.
+Avoid: references to the next story, admonition, generalisation ("So war es damals" ["That is how it was back then"]), unless the data carry it. A single general sentence, in the narrator's voice and recognisable as interpretation, is allowed inside the story; since the review of 28 Dec 2026 it stands neither first nor last (a rewrite had moved its moral from the end to the opening).
 
 ### Interpretation
 

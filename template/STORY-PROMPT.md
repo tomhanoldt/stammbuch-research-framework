@@ -41,7 +41,9 @@ BEFORE YOU WRITE (in your head or in notes, not in the file)
 
 HOW IT IS TOLD
 - Open inside a moment chosen from what is known: a day, a wording, a thing in someone's hands, a line in a
-  register. Not with a birth and not with the century. Who, where and when follow in the next sentences.
+  register. Not with a birth and not with the century. Who, where and when follow in the next sentences. Where no
+  source gives a moment, open on the thing or the register line as it is: a scene arranged around a fact (someone
+  "telling it casually", a microphone "in front of him") is invented.
 - Close up and far away. Tell the moments that carry the story closely (what was done, written, said, kept) and the
   years between them in a sentence. A life told from one distance throughout is a chronicle.
 - One telling particular instead of three general ones: the name of the dog, the price of the plot, the word the
@@ -53,7 +55,8 @@ HOW IT IS TOLD
 - What people felt shows in what they did, wrote and kept, or in what a relative tells of them. The narrator does
   not feel for them: compassion yes, invented feelings and thoughts no.
 - The narrator may interpret, once or twice, recognisably and resting on what is documented ("This is how a house
-  becomes a home: stone by stone, in one summer."; in the language of the stories: language pack).
+  becomes a home: stone by stone, in one summer."; in the language of the stories: language pack). An interpreting
+  sentence stands inside the story, never first and never last.
 - History enters where it changes what someone could do that day, in one or two sentences. The rest belongs in a
   time picture: link it (field `zeitbilder`). No paragraph of history before the people appear.
 - An object, a document, a building or a place in one sentence, no inventory (shape, colour, marks, measures):
@@ -95,7 +98,9 @@ take a thousand words, and that is right too.
 The measure is the paragraph: each one brings something new from a source, a moment told closely, or a turn. A
 paragraph that does none of these goes, however true it is.
 What is padding: facts that change nothing for these people (every office held, every address, each award with its
-date), general history, a second telling of what was told, sentences about how remarkable something is. Cut those,
+date), general history, a second telling of what was told, sentences about how remarkable something is. A document
+that is itself a list (a curriculum vitae, a census sheet, a list of books or of honours) gives the one line that
+shows the person, never its items. Cut those,
 and what is left is the length. Do not stretch a thin story, and do not starve a rich one.
 Most stories come out between 250 and 700 words: that is what the material of one question usually carries, not a
 length to write towards. Above 1,500 words the check reports an error: by then it is two stories, each with its own
@@ -114,22 +119,30 @@ DO NOT (the check tests part of this)
    everything the field post had reported") or as a short note on how we know something ("so it stands in the church
    book"), never as a find spot.
 2. No chains of names: names yes, where people act. Godparents, wedding witnesses, rows of siblings only if one of
-   them acts; otherwise "all their relatives stood at the font". Rarely more than six.
+   them acts; otherwise "all their relatives stood at the font". Never a written-out row of siblings or children:
+   their number, and the one or two who act. Rarely more than six names in a story.
 3. No chronicle: "born then, married then, died then" is the tree. An exact date gladly, if it matters (a birthday,
    the day of a letter), but no sequence of life dates.
 4. No address of the reader: never "you", "your", "our", never "great-grandfather" from a reader's point of view
    (the words of the language: language pack, "Forms of address" and "Forbidden words"). Kinship among the people
    yes ("his daughter Anna"). Quotations from letters may address their reader, in the quotation marks of the
    language or as a block "> …".
-5. Invent nothing: no dialogue, no weather, no clothing without a source. Uncertain things sound uncertain
+5. Invent nothing: no dialogue, no weather, no clothing without a source; no weekday, hour, gesture, manner of
+   speaking, prop or room that the source does not give (a date is not a weekday). What a source says is not made
+   sharper than it says it (a cause of death is not "no bullet"). Uncertain things sound uncertain
    ("probably", "much suggests that"; in the language of the stories: language pack). A family tale is called a
    family tale.
-6. Material of other stories only in a half sentence ("Her father had once been a carter and then a smith.").
+6. Material of other stories only in a half sentence ("Her father had once been a carter and then a smith."). A
+   particular that stands in another story's kurz (geschichten.tsv) belongs to that story: here a half sentence
+   and a link, never the particular itself.
 
 THE LIVING
 A story about someone alive is read first by that person. No quotations from private papers (letters to an office,
 court or custody files), even where such a paper gives a date. Divorce, custody, adoption, health and quarrels stay out
-unless the TASK says the person wants them told. What is open is not told as lost ("nobody knows today"): leave it
+unless the TASK says the person wants them told. This holds even where a newspaper printed it, and in a rewrite:
+what the old text told of a living person's divorce, health or love life is cut, not retold. A manner or a feeling
+is not ascribed to someone alive ("she tells it as if nobody had ever doubted it"). A gap about a living person is
+never the ending. What is open is not told as lost ("nobody knows today"): leave it
 out and name it in the report as a question to that person. A caption does not guess who is in a picture: name in
 the report what the family has to settle before the story is finished.
 
@@ -143,6 +156,8 @@ ONLY WHAT IS DOCUMENTED (the check tests it)
 - Every year in the text stands as a DATE at an anchored person or family, as the jahr of a place anchor, in an
   anchored chain (belege), in an anchored source, or in an anchored time picture (zeitbilder). Otherwise: leave the
   year out or add the anchor.
+- A year of general history (an event the people did not take part in) is anchored by a time picture, not by a
+  person who happens to have a date in that year.
 - Every surname from the tree in the text belongs to an anchored person (haupt, neben or genannt) or to a line
   (linien) in the front matter.
 - grundlage belegt: no year in the text may rest only on family sources. Family sources are recognised by the REFN
@@ -387,7 +402,10 @@ with its values. MATERIAL is a folder written by Go (`make story-material`): `pe
 `personen/<ID>.md` (everything about one person), `stoff.md` (the sections from RAW-MATERIAL.md, chains, contradictions and
 time pictures about these people, with a table of contents of lines at the top), `bilder.tsv` (pictures with a path
 under `scratchpad/facsimiles/`), `orte.json` (places with `schluessel` = id from places.geojson), `geschichten.tsv` (all
-existing stories: schluessel, titel, kurz, hauptpersonen; the targets for references).
+existing stories: schluessel, titel, kurz, hauptpersonen; the targets for references). For a story that is there
+already the package holds the story's own people, whatever IDS names. The package is the material: a facsimile that
+`bilder.tsv` lists may be read for what it shows, and a particular taken from it that no person file carries is
+named in the report, so that it can be entered in the tree; other files of the folder are not material.
 
 **New or harvest** (Neu oder Ernte). Read this file completely, then the TASK, then from MATERIAL what you need
 (stoff.md through the table of contents, not entirely). If there is CHAPTERS (chapters from an older family book): they
@@ -400,12 +418,16 @@ another story? Then check it with `make -s -C tools stories-check KEY=<KEY>` and
 comes any more. The caller checks once more afterwards.
 
 If `stories/<KEY>.md` is there already, the run is a **rewrite**: the old text is material like a chapter, not a
-draft to polish. Tell the story anew by these rules from the person files and stoff.md; keep what carried, and keep the
+draft to polish. Tell the story anew by these rules from the person files and stoff.md; keep what carried (an old
+opening that already stands inside a moment stays), and keep the
 anchors of the front matter unless the new text needs others. `stand.ged` = STATE, `status: entwurf`: the family
 reads it again before it is shown. A rewrite is told better, not longer: where it grows, each paragraph it adds
 has to pass the measure of LENGTH, and what another story of the folder already tells stays a half sentence with a
-link (`geschichten.tsv` in the material package lists them). Say in the report what the old text had that the new
-one leaves out, and both lengths.
+link (`geschichten.tsv` in the material package lists them). What the old text said with doubt ("probably", "much
+suggests that") stays in doubt unless a chain in stoff.md now proves it: a rewrite never turns an indication (a chain
+whose status is not the documented one) into a fact, and never states more than the old text did without a source
+for it. Say in the report what the old text had that the new one leaves out, both lengths, every word of doubt
+that was dropped and why, and every particular that is new, with where it stands in the material.
 
 **Correction** (Korrektur). The findings of the check are in the task, errors and warnings. Fix each in
 `stories/<KEY>.md`: add an anchor if the tree carries the statement (look it up in the person file), otherwise
@@ -434,7 +456,9 @@ over, which words stayed in the original, what a reader of that language should 
 the person files of the family members (IDS) for the one sentence about them, `geschichten.tsv` for the link to their
 story. Look up the general history with WebSearch and WebFetch (general terms only); sparingly: usually three to five
 good sources, do not read every page found. Write exactly one file, `stories/<KEY>.md`, with the full
-front matter (`art: zeit`, `quellen`, `stand.ged` = STATE, `status: entwurf`), check it with `make -s -C tools
+front matter (`art: zeit`, `quellen`, `stand.ged` = STATE, `status: entwurf`); if the file is there already, this
+is a rewrite by the same rules and within the same length (a time picture is never rewritten as a story: it would
+grow into one). Check it with `make -s -C tools
 stories-check KEY=<KEY>` (exactly so, with the relative path and without cd: only this call is
 allowed) and fix every finding. Report as answer, three lines: what the time picture explains, which sources, what
 stayed uncertain.
