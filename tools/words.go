@@ -188,8 +188,12 @@ func swapWholeWord(s, from, to string) string {
 }
 
 // marksIn puts the marks that may stand anywhere in a text into the folder's language: the word
-// for "superseded", and a status or "to be checked" in square brackets.
+// for "superseded" (with the word that leads to its date, "ÜBERHOLT am"), and a status or "to be
+// checked" in square brackets.
 func marksIn(s string) string {
+	for _, w := range formatWords("mark.superseded_on") {
+		s = swapWholeWord(s, w, own("mark.superseded_on"))
+	}
 	for _, w := range formatWords("mark.superseded") {
 		s = swapWholeWord(s, w, own("mark.superseded"))
 	}

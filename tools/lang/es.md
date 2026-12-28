@@ -655,6 +655,7 @@ folder's files into its own. A task's note is read in one language: the one most
 - status.refuted: REFUTADO
 - status.open: ABIERTO
 - mark.superseded: SUPERADO
+- mark.superseded_on: SUPERADO el
 - mark.check: POR COMPROBAR
 - mark.helper: PERSONA AUXILIAR
 - type.refuted: Dato refutado

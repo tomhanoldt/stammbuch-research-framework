@@ -119,7 +119,7 @@ func TestRewriteWordsPutsAFamilysFilesIntoItsLanguage(t *testing.T) {
 	useLanguage(t, "es")
 	got, n := rewriteChains(chains)
 	want := "# Beweisketten\n\n## K1. Anna ist die Tochter von Karl.\nEstado: INDICIO (stark) · Fecha: 1.1.2026 · Commit(s): abc\nPersonas: @I1@\n\n" +
-		"Eslabones:\n1. Taufbuch (@S1@)\n   Dice literalmente: „Anna, Tochter des Karl“ — Facsímil: keines\n\nConexión: Name und Ort.\n\nDescartado: Ein Namensvetter. SUPERADO am 2.1.2026: doch derselbe.\n\n" +
+		"Eslabones:\n1. Taufbuch (@S1@)\n   Dice literalmente: „Anna, Tochter des Karl“ — Facsímil: keines\n\nConexión: Name und Ort.\n\nDescartado: Ein Namensvetter. SUPERADO el 2.1.2026: doch derselbe.\n\n" +
 		"Caería si: ein zweiter Karl auftaucht.\n\n## K2. Eine alte Frage (suprimida)\nEstado: ABIERTO\n\n# Cadenas abiertas\n\n| a | b |\n"
 	if got != want {
 		t.Errorf("chains rewritten:\n%s\nwant:\n%s", got, want)
@@ -143,7 +143,7 @@ func TestRewriteWordsInTheTree(t *testing.T) {
 		"1 NOTE An: kein Abschnitt, nur eine Notiz\n0 @S1@ SOUR\n1 TITL Mündliche Auskunft Anna Beispiel, 1.1.2026\n0 TRLR\n"
 	useLanguage(t, "es")
 	got, n := rewriteTree(ged)
-	want := "0 HEAD\n0 @I1@ INDI\n1 NAME Anna /Beispiel/\n1 NOTE PERSONA AUXILIAR: verbindet zwei Quellen.\n1 NOTE SUPERADO am 1.1.2026: war ein Irrtum [INDICIO].\n" +
+	want := "0 HEAD\n0 @I1@ INDI\n1 NAME Anna /Beispiel/\n1 NOTE PERSONA AUXILIAR: verbindet zwei Quellen.\n1 NOTE SUPERADO el 1.1.2026: war ein Irrtum [INDICIO].\n" +
 		"1 OCCU Müller\n2 TYPE Dato refutado\n1 _TODO Taufe suchen\n2 _CAT archive\n2 NOTE Por qué: fehlt\n3 CONT Para: Archiv\n3 CONT Asunto: Taufe\n3 CONT Texto: Guten Tag,\n3 CONT Para: gehört zum Brief? Nein, ein neuer Abschnitt.\n3 CONT Después: hochladen\n" +
 		"1 NOTE An: kein Abschnitt, nur eine Notiz\n0 @S1@ SOUR\n1 TITL Información oral Anna Beispiel, 1.1.2026\n0 TRLR\n"
 	if got != want {

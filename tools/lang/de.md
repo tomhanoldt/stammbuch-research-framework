@@ -647,6 +647,7 @@ folder's files into its own. A task's note is read in one language: the one most
 - status.refuted: WIDERLEGT
 - status.open: OFFEN
 - mark.superseded: ÜBERHOLT
+- mark.superseded_on: ÜBERHOLT am
 - mark.check: ZU PRÜFEN
 - mark.helper: HILFSPERSON
 - type.refuted: Widerlegte Angabe
