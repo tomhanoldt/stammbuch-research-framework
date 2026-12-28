@@ -292,6 +292,9 @@ G_FEHLER = { grep -q '^ERROR $(KEY)\.md' "$(G_LOG)/check.txt" || ! grep -qE '^[0
 story: ## Write one story (Opus, about 1-2 USD): make story KEY=die-toepferei IDS="I2 I3" [TASK="…" CHAPTERS="…" MATERIAL=<folder>]
 	@[ -n "$(STAND)" ] || { echo 'ERROR: this research folder has no commit yet. Commit it first: a story names the commit it was checked against.' >&2; exit 1; }
 	@[ -n "$(KEY)" ] && [ -n "$(IDS)$(MATERIAL)" ] || { echo 'ERROR: make story KEY=<schluessel> IDS="I2 I3" [TASK="…"]' >&2; exit 1; }
+	@# a time picture that is there already is rewritten as one, by its own rules and length: as a story it doubles
+	@if [ "$(G_ART)" != "Time picture" ] && grep -qsE '^art: *zeit *$$' "$(STORIES)/$(KEY).md"; then \
+		echo 'ERROR: $(STORIES_NAME)/$(KEY).md is a time picture (art: zeit): rewrite it with make time-picture KEY=$(KEY) IDS="…" TASK="…"' >&2; exit 1; fi
 	@mkdir -p "$(G_LOG)"
 	@[ -n "$(MATERIAL)" ] || $(TOOLS) story-material IDS="$(IDS)" OUT="$(G_MAT)" > "$(G_LOG)/material.txt"
 	@RUN_MODEL=$(STORY_MODEL) $(LAUF) schreiben "$(G_LOG)" "$(G_AUFTRAG)" $(G_WERKZEUGE)

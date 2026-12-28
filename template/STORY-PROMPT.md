@@ -434,7 +434,9 @@ over, which words stayed in the original, what a reader of that language should 
 the person files of the family members (IDS) for the one sentence about them, `geschichten.tsv` for the link to their
 story. Look up the general history with WebSearch and WebFetch (general terms only); sparingly: usually three to five
 good sources, do not read every page found. Write exactly one file, `stories/<KEY>.md`, with the full
-front matter (`art: zeit`, `quellen`, `stand.ged` = STATE, `status: entwurf`), check it with `make -s -C tools
+front matter (`art: zeit`, `quellen`, `stand.ged` = STATE, `status: entwurf`); if the file is there already, this
+is a rewrite by the same rules and within the same length (a time picture is never rewritten as a story: it would
+grow into one). Check it with `make -s -C tools
 stories-check KEY=<KEY>` (exactly so, with the relative path and without cd: only this call is
 allowed) and fix every finding. Report as answer, three lines: what the time picture explains, which sources, what
 stayed uncertain.
