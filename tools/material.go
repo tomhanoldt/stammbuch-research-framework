@@ -1,6 +1,6 @@
 package main
 
-// The material package of a story run (GESCHICHTEN-PROMPT.md, "Tasks"):
+// The material package of a story run (STORY-PROMPT.md, "Tasks"):
 // everything a writer needs about the people of a story, already cut to them.
 // The rules of descent live here in code, not in fifty greps of an agent:
 //
@@ -8,7 +8,7 @@ package main
 //	personen/<ID>.md  every fact, note, source and picture of one person
 //	stoff.md          the sections of the narrative files that concern them
 //	bilder.tsv        their pictures, with path, kind and caption
-//	orte.json         their places with coordinates (schluessel = id of orte.geojson)
+//	orte.json         their places with coordinates (schluessel = id of places.geojson)
 //	geschichten.tsv   every story there is, the targets of links
 
 import (
@@ -270,10 +270,10 @@ var skipFacts = map[string]bool{
 
 // MaterialSources is what the package is made from.
 type MaterialSources struct {
-	GED      string         // stammbaum/familie.ged
-	Stoff    []StoffFile    // STOFF.md, BEWEISKETTEN.md, WIDERSPRUECHE.md, ZEITBILDER.md
-	Places   []PlaceFeature // orte.geojson
-	Urkunden string         // scratchpad/urkunden, where the pictures lie
+	GED      string         // tree/family.ged
+	Stoff    []StoffFile    // RAW-MATERIAL.md, PROOF-CHAINS.md, CONTRADICTIONS.md, TIME-PICTURES.md
+	Places   []PlaceFeature // places.geojson
+	Urkunden string         // scratchpad/facsimiles, where the pictures lie
 	Stories  []*Story       // geschichten/, for geschichten.tsv: what a new story may link
 }
 
@@ -755,7 +755,7 @@ func (w personWriter) detail(b *strings.Builder, n *gedNode, indent string) {
 // values of art and erlaubt are data format, the same in every language.
 type MediaRow struct {
 	File    string `json:"datei"`  // flat name under bilder/ of the stories; of a video its address
-	Path    string `json:"pfad"`   // below scratchpad/urkunden/, empty if the file is missing; of a video its address
+	Path    string `json:"pfad"`   // below scratchpad/facsimiles/, empty if the file is missing; of a video its address
 	Object  string `json:"objekt"` // @O1@
 	Persons string `json:"personen"`
 	Kind    string `json:"art"` // Foto, Video (of YouTube or Vimeo), Ausschnitt, Dokument
@@ -838,7 +838,7 @@ func mediaRows(nodes map[string]*gedNode, t *Tree, c *Circle, urkunden string) [
 		if base[name] > 1 {
 			name = strings.ReplaceAll(filepath.Dir(file.Value), "/", "-") + "-" + name
 		}
-		// a FILE of the GEDCOM is its path below scratchpad/urkunden (server/Makefile, target media)
+		// a FILE of the GEDCOM is its path below scratchpad/facsimiles (server/Makefile, target media)
 		path := ""
 		if st, err := os.Stat(filepath.Join(urkunden, file.Value)); err == nil && !st.IsDir() {
 			path = file.Value
@@ -900,16 +900,16 @@ func mediaTSV(rows []MediaRow) string {
 
 // --- orte.json ---
 
-// PlaceFeature is a point of orte.geojson with what a story needs of it.
+// PlaceFeature is a point of places.geojson with what a story needs of it.
 type PlaceFeature struct {
 	ID, Name, Today, Gebiet, Status string
-	Land, Region                    string // for a point the tree has no place for (land, region in orte.geojson)
+	Land, Region                    string // for a point the tree has no place for (land, region in places.geojson)
 	Lat, Lon                        float64
 	Personen, NebenwegBezug         []string
 	Ereignisse                      []string
 }
 
-// ParsePlaceFeatures reads orte.geojson.
+// ParsePlaceFeatures reads places.geojson.
 func ParsePlaceFeatures(r io.Reader) ([]PlaceFeature, error) {
 	var fc struct {
 		Features []struct {
@@ -957,7 +957,7 @@ type MaterialPlace struct {
 	Status   string   `json:"status,omitempty"`
 	Lat      float64  `json:"lat"`
 	Lon      float64  `json:"lon"`
-	Source   string   `json:"koordinaten_quelle"` // orte.geojson, MAP, or empty: no point
+	Source   string   `json:"koordinaten_quelle"` // places.geojson, MAP, or empty: no point
 	Persons  []string `json:"personen"`
 	Years    []string `json:"jahre"`
 	Events   []string `json:"ereignisse"`
@@ -1144,7 +1144,7 @@ func materialPlaces(nodes map[string]*gedNode, t *Tree, c *Circle, features []Pl
 	for key, p := range places {
 		if f, ok := byID[key]; ok {
 			p.Name, p.Today, p.Gebiet, p.Status = f.Name, f.Today, f.Gebiet, f.Status
-			p.Lat, p.Lon, p.Source = f.Lat, f.Lon, "orte.geojson"
+			p.Lat, p.Lon, p.Source = f.Lat, f.Lon, sourceOrte
 			p.Short = firstPart(f.Today)
 			if p.Short == "" {
 				p.Short = firstPart(f.Name)

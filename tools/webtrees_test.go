@@ -125,8 +125,8 @@ func TestParseChainsRejectsDuplicateNumber(t *testing.T) {
 }
 
 func TestDocumentNote(t *testing.T) {
-	n := DocumentNote("../METHODIK.md", "# Methodik\n\nText.\n")
-	if n.ID != "NMETHODIK" || n.Refn != "METHODIK" || n.Type != "Forschungsdokument" {
+	n := DocumentNote("../METHODS.md", "# Methodik\n\nText.\n")
+	if n.ID != "NMETHODS" || n.Refn != "METHODS" || n.Type != "Forschungsdokument" {
 		t.Errorf("document note header wrong: %+v", n)
 	}
 	if n.Text != "# Methodik\n\nText." || len(n.People) != 0 {
@@ -188,7 +188,7 @@ func buildFixture(t *testing.T) (string, ImportReport) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	notes = append(notes, DocumentNote("METHODIK.md", "Methodik"))
+	notes = append(notes, DocumentNote("METHODS.md", "Methodik"))
 	places, err := ParsePlaces(strings.NewReader(importOrte))
 	if err != nil {
 		t.Fatal(err)
@@ -232,7 +232,7 @@ func TestBuildImportLinksPeopleAtEndOfBlock(t *testing.T) {
 	if strings.Contains(strings.Join(block(t, out, "0 @F1@ FAM"), "\n"), "NOTE") {
 		t.Error("families named in a chain are not linked, only people")
 	}
-	if strings.Contains(out, "1 NOTE @NMETHODIK@") {
+	if strings.Contains(out, "1 NOTE @NMETHODS@") {
 		t.Error("research documents are not linked to anyone")
 	}
 	if rep.Links != 3 || rep.People != 3 {
@@ -297,8 +297,8 @@ func TestBuildImportWritesNotesAndOneTrailer(t *testing.T) {
 	if !strings.Contains(k1, "1 REFN K1\n2 TYPE Beweiskette") {
 		t.Errorf("chain note record: %s", k1)
 	}
-	doc := strings.Join(block(t, out, "0 @NMETHODIK@ NOTE Methodik"), "\n")
-	if !strings.Contains(doc, "1 REFN METHODIK\n2 TYPE Forschungsdokument") {
+	doc := strings.Join(block(t, out, "0 @NMETHODS@ NOTE Methodik"), "\n")
+	if !strings.Contains(doc, "1 REFN METHODS\n2 TYPE Forschungsdokument") {
 		t.Errorf("document note record: %s", doc)
 	}
 	if !strings.Contains(out, "0 @N1@ NOTE Eine handgeschriebene Notiz\n") {

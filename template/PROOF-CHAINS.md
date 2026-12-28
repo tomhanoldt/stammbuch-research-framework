@@ -28,7 +28,7 @@ is excluded · **OFFEN** = begun, a link is missing (list at the end).
 Status: BELEG · Stand: <date> · Commit(s): <hash>
 Personen: <name> @I2@, <name> @I3@
 Glieder:
-1. <archive, book, years, entry, image> (@S4@) — Faksimile: `scratchpad/urkunden/<path>`
+1. <archive, book, years, entry, image> (@S4@) — Faksimile: `scratchpad/facsimiles/<path>`
    Sagt wörtlich: „…“
 2. <…> (index only) — Faksimile: none
    Sagt (Index): …

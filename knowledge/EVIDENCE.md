@@ -1,11 +1,11 @@
 # Evidence: how certain a statement is, and how the tree records it
 
-The family tree (`stammbaum/familie.ged`, GEDCOM 5.5.1) is the only source of facts. This file sets out how the
+The family tree (`tree/family.ged`, GEDCOM 5.5.1) is the only source of facts. This file sets out how the
 tree records **how well** something is documented, what has been **disproved**, and how places are written. None of
 this needs inventions of our own: since 5.5.1 GEDCOM has had evidence quality and link certainty, and webtrees 2.2
 displays both. The tools in `tools/` read exactly these conventions.
 
-Closed results with all their load-bearing links are in `BEWEISKETTEN.md`; how a chain is built is in
+Closed results with all their load-bearing links are in `PROOF-CHAINS.md`; how a chain is built is in
 `knowledge/PROOFS.md`.
 
 ---
@@ -115,12 +115,12 @@ and for portals the date of access.
    still gives status, age, witnesses and, through the date, whether children are missing before the first known
    child. For a family tree, new names count; for the stories, everything else counts too.
 8. **Do not clear away contradictions.** The counter-finding belongs in the record as much as the hit; two dates for
-   the same event are both named, with their mechanism in `WIDERSPRUECHE.md`.
+   the same event are both named, with their mechanism in `CONTRADICTIONS.md`.
 9. **Mark what is superseded, do not delete it.** A statement that no longer holds stays with
    "ÜBERHOLT am <date>: …" (superseded on <date>), the valid version beside it with its chain.
 10. **The original can be wrong, and it can have been corrected.** A clearly written age that does not fit is an
     error of the entry, not of the reader: the citation keeps QUAY 3 for "the entry says so", the date goes in as a
-    contradiction (section 4a, `WIDERSPRUECHE.md`). A later correction by the office (margin note, overwriting,
+    contradiction (section 4a, `CONTRADICTIONS.md`). A later correction by the office (margin note, overwriting,
     court order) is cited with its date; the event takes the corrected version, the first version goes into the
     note ("Ortsangabe wörtlich" or a `NOTE` with both readings).
 11. **An index citation names what was not seen.** `PAGE` says "nur Index" (index only) until the image is read;
@@ -166,7 +166,7 @@ disproved.
 **Check command before every new thesis:**
 
 ```bash
-grep -n "WIDERLEGT\|DISPROVEN\|REFN INDIZ" stammbaum/familie.ged
+grep -n "WIDERLEGT\|DISPROVEN\|REFN INDIZ" tree/family.ged
 ```
 
 ## 4b. Place names (`PLAC`)
@@ -188,13 +188,13 @@ webtrees builds the place tree from the commas of the `PLAC`. So that only state
 - **Do not resolve what is uncertain.** `PLAC` is the certain common level ("A or B" becomes the federal state). If
   there is none (a place name read with doubt, only a vanished state), `PLAC` is left out; the text goes in the
   NOTE. For journeys ("from … to …") `PLAC` is the certain place of departure.
-- **Coordinates directly on the PLAC:** `3 MAP` / `4 LATI` / `4 LONG`. The point comes from `orte.geojson` (a
+- **Coordinates directly on the PLAC:** `3 MAP` / `4 LATI` / `4 LONG`. The point comes from `places.geojson` (a
   building point if the `ADDR` has one, otherwise the place point), otherwise from a gazetteer such as Nominatim.
   Only the place name goes there, at most one request per second, never a person's name.
 - **Always think of places with a year.** District, Kreis and municipality borders move; the same address lay in
   different districts in different years.
 
-`ORTE.md` and `orte.geojson` list every place with key, coordinate, persons and status; the two are always changed
+`PLACES.md` and `places.geojson` list every place with key, coordinate, persons and status; the two are always changed
 together. Whoever moves a point there also changes the `MAP` of the events at that place.
 
 ## 4c. Statements by the family as a source
@@ -222,8 +222,8 @@ information gets a source record with an identifier by which the tools recognise
   for review. The stories check reports stories that rest on this source until they are clarified.
 
 The citation records when who said what (`3 PAGE` or `3 NOTE` with a date). If a statement contradicts a document,
-it is added as a NOTE and goes to `WIDERSPRUECHE.md`, not silently into the data. In the stories, a year that hangs
-only on a family source must not appear as documented (`GESCHICHTEN-PROMPT.md`).
+it is added as a NOTE and goes to `CONTRADICTIONS.md`, not silently into the data. In the stories, a year that hangs
+only on a family source must not appear as documented (`STORY-PROMPT.md`).
 
 **An age told from memory is weak**, also between people who know each other well: "she is a few years older than
 me" was thirteen years off in one case, and a document gave the date the same day (seen once, 24 Dec 2026). Enter
@@ -270,16 +270,16 @@ because most links do not yet carry a `STAT`. That is their purpose: they show w
 
 ## 6. What is added on import into webtrees
 
-`stammbaum/familie.ged` stays unchanged. `cd server && make import` creates `build/familie-import.ged` and reads it
+`tree/family.ged` stays unchanged. `cd server && make import` creates `build/familie-import.ged` and reads it
 into the app. It additionally contains:
 
 - **every proof chain as a shared note** `@NK23@` with `REFN K23` / `TYPE Beweiskette`, text from
-  `BEWEISKETTEN.md`. Every person whose ID is in the chain's line "Personen:" gets `1 NOTE @NK23@`, including
+  `PROOF-CHAINS.md`. Every person whose ID is in the chain's line "Personen:" gets `1 NOTE @NK23@`, including
   persons with `REFN WIDERLEGT` (counter-evidence stays visible).
-- **`METHODIK.md`, `ZEITBILDER.md`, `WIDERSPRUECHE.md`** as notes `@NMETHODIK@` and so on with
+- **`METHODS.md`, `TIME-PICTURES.md`, `CONTRADICTIONS.md`** as notes `@NMETHODIK@` and so on with
   `TYPE Forschungsdokument` (research document).
 - **every story** as a shared note `REFN G:<schluessel>` on its main and secondary persons and families.
-- **Coordinates** on every place name without a `MAP` that clearly matches a place from `orte.geojson`; the run
+- **Coordinates** on every place name without a `MAP` that clearly matches a place from `places.geojson`; the run
   reports those it cannot assign.
 - no `RESN` lines: the import generator removes them. Who sees what is regulated by the app through accounts
   (`FAMILY.md`, the section on visibility).

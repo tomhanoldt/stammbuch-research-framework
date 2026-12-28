@@ -2,7 +2,7 @@
 
 This file is the general knowledge about how to work. It grew out of a real piece of research: none of the rules was
 there at the start, each one has a mistake as its occasion. The examples are generalised; each research project
-keeps the mistakes and findings of its own family in its own `METHODIK.md` (error log and chronicle), which the
+keeps the mistakes and findings of its own family in its own `METHODS.md` (error log and chronicle), which the
 family can also read in webtrees.
 
 | File | Contents |
@@ -13,7 +13,7 @@ family can also read in webtrees.
 | `knowledge/HANDBOOK.md` | closure periods, who holds what, portals, techniques, DNA |
 | `knowledge/REQUESTS.md` | offices one by one, letter templates, tasks for relatives, rules of estimating |
 | `knowledge/ACCOUNTS.md` | which accounts are worth having and for what, costs, limits, what an agent may do there |
-| `knowledge/STORIES.md` | how stories are made from evidence (the why; the rules are in `GESCHICHTEN-PROMPT.md`) |
+| `knowledge/STORIES.md` | how stories are made from evidence (the why; the rules are in `STORY-PROMPT.md`) |
 | `knowledge/NAMES.md` | given names: which one a person went by, how to find it, how the tree says it (call name, short form) |
 | `knowledge/QUESTIONNAIRE.md` | the questions a new research starts with |
 
@@ -22,7 +22,7 @@ family can also read in webtrees.
 ## 1. Principles
 
 1. **Evidence before conjecture.** What is secured and what is conjectured are kept apart, even if the conjecture
-   would make the better story. In the raw material (`STOFF.md`, `ORTE.md`, `ZEITBILDER.md`) every sentence
+   would make the better story. In the raw material (`RAW-MATERIAL.md`, `PLACES.md`, `TIME-PICTURES.md`) every sentence
    carries a mark: **[BELEG]** (documented) read on the image or the original · **[INDIZ]** (clue) index, someone
    else's tree, family statement, or inference from several traces · **[ALLGEMEIN]** (general) general historical
    knowledge for placing something in context · **[ZU PRÜFEN]** (to be checked) open.
@@ -35,7 +35,7 @@ family can also read in webtrees.
    reported "no articles" for every query because a form field was missing; an archive's name search returned zero
    hits for days, which was taken for a failed search index until it turned out that the calls lacked the cookie
    session (December 2026, `knowledge/sources/newspapers-war-persecution.md`, Arolsen).
-4. **Contradictions stay.** Every contradiction goes into `WIDERSPRUECHE.md` with its mechanism, even once it is
+4. **Contradictions stay.** Every contradiction goes into `CONTRADICTIONS.md` with its mechanism, even once it is
    resolved. Two dates for the same event are both named.
 5. **Counter-evidence goes into the data.** A connection that was checked and rejected is not deleted but written
    into the tree as `STAT DISPROVEN`, `REFN WIDERLEGT` or `TYPE Widerlegte Angabe` (`knowledge/EVIDENCE.md` §4a),
@@ -78,8 +78,8 @@ second document.
 4. **Check hits against the original.** For every important find, load the image and read it yourself, with the line
    above and below and the page header.
 5. **Record negative findings.** "Not found" is a result when the holding was demonstrably searched completely, and
-   it prevents duplicate work. It goes in `PRUEFMATRIX.md` and, when it rules out a claim, as a chain with control
-   probe in `BEWEISKETTEN.md`.
+   it prevents duplicate work. It goes in `SEARCH-MATRIX.md` and, when it rules out a claim, as a chain with control
+   probe in `PROOF-CHAINS.md`.
 6. **Cross-check generations.** Some legends can be disproved by life dates alone, before any database is asked.
    Any statement that makes someone a father at 99 is a misreading.
 7. **Tell a negative finding from a technical failure.** A portal that shows an error message, an empty page, a
@@ -136,10 +136,10 @@ More traps per source are in `knowledge/sources/`.
 The research runs with a **main thread** and many **background agents**.
 
 - **Background agents** each get one independent question (a line, an archive, a legend), work with a cheap model
-  and write their result to `scratchpad/recherche/<topic>.md`. Every assignment repeats the rules (template in
+  and write their result to `scratchpad/reports/<topic>.md`. Every assignment repeats the rules (template in
   `AGENTS.md`): separate evidence from conjecture, control probe before every negative finding, tell a negative
   finding from a technical failure, report the working call back word for word, raw data to `scratchpad/web/`,
-  images with a descriptive name to `scratchpad/urkunden/`.
+  images with a descriptive name to `scratchpad/facsimiles/`.
 - **Background agents never touch the tree and never commit.** They report corrections ("not changed by me; please
   check").
 - **The main thread** distributes the work, reads every report, enters the results (tree, chains, raw material,
@@ -182,7 +182,7 @@ The research runs with a **main thread** and many **background agents**.
   agent takes the list of images once from the page of the unit and fetches the files with `curl` in a container:
   a plain, honest user agent and about one request every two to three seconds. Images, PDFs, archives and any
   other file a portal offers may always be downloaded or taken as screenshots for the private archive; what
-  counts is the portal's limits. Files at full resolution go straight into `lokal/`; the browser stays free.
+  counts is the portal's limits. Files at full resolution go straight into `local/`; the browser stays free.
   A public portal that answers `curl` with HTTP 403 refuses scripts. That is a refusal, not something to get
   round with a borrowed user agent or copied headers: its files are taken in the browser (section 5).
 - **A logged-in session never leaves the browser.** For a portal that needs a login the agent works only in the
@@ -200,7 +200,7 @@ The research runs with a **main thread** and many **background agents**.
   is needed after all, then with a list of the places.
 - **Backup commits** when an interruption threatens: better an interim state in Git than a lost report.
 - **Night runs** (several agents over hours) are written down beforehand with their questions and reasons
-  (`scratchpad/recherche/nachtlauf-<date>.md`), so that even the result "found nothing" stays traceable.
+  (`scratchpad/reports/nachtlauf-<date>.md`), so that even the result "found nothing" stays traceable.
 - **Nothing about the family goes outside.** Searches in portals name the deceased; nothing about living people goes
   into a search field, a form or a web search. General web searches (for time pictures and the lexicon) never name
   a name, a date or a place that points to the family.
@@ -215,7 +215,7 @@ The research runs with a **main thread** and many **background agents**.
   note in its metadata (EXIF orientation) that says how to turn it. Whatever crops, converts or strips metadata
   without reading that note first (a crop by coordinates, a conversion to PNG, `-strip`) drops it and leaves the
   picture lying: in the app it stands rotated, and nothing in the file says so any more (December 2026, several
-  pictures). So every ImageMagick call that writes a picture into `scratchpad/urkunden/` begins with
+  pictures). So every ImageMagick call that writes a picture into `scratchpad/facsimiles/` begins with
   `-auto-orient` (`magick <in> -auto-orient …`, in Docker). `make pictures` does it; `make pictures-small` turns
   every PNG and JPEG that still carries such a note, whether it shrinks it or not.
 - **Whoever files a picture turns it the right way up.** The agent that takes a photo or a scan into the archive
@@ -224,7 +224,7 @@ The research runs with a **main thread** and many **background agents**.
   book was photographed sideways) it turns it at once (`-rotate 90`, `180` or `270`) and files it upright. No
   picture is filed lying to be turned later: later nobody knows which way it belongs without reading it again.
   A picture that already lies in the archive without the note can only be found by looking: turn it by hand
-  (`magick <file> -rotate 90 <file>`, or `drehen=90` in `bilder.txt` for `make pictures`).
+  (`magick <file> -rotate 90 <file>`, or `drehen=90` in `pictures.txt` for `make pictures`).
 - **Crop, do not shrink, what you read.** A large film or register image (a FamilySearch download was
   6300 × 10700 pixels, grey and pale) is cut to the page head and the entry at full resolution and in the
   quality of the original, not scaled down as a whole: shrinking destroys exactly the strokes a Kurrent reading
@@ -251,7 +251,7 @@ The research runs with a **main thread** and many **background agents**.
   with an entry known to be in the volume).
 - **Keep the repository small** in other ways: `cd server && make pictures` crops and straightens phone photos (look
   first, then replace), `make pictures-small` shrinks phone photos and scans whose size carries nothing. Whole
-  newspaper issues, whole film images and large raw files stay in `lokal/` (not in Git); the repository holds the
+  newspaper issues, whole film images and large raw files stay in `local/` (not in Git); the repository holds the
   crops and the single page that is used.
 - **Do not delete evidence.** A facsimile is replaced only when the new shot is better (sharper, more complete, with
   the page header); then switch all references to the new file.

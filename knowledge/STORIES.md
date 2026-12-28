@@ -5,7 +5,7 @@
 > their date. Whoever experiences it differently adds that here (with a date).
 >
 > This file tells how the way of writing stories came about in the original project. Where it differs from
-> `GESCHICHTEN-PROMPT.md` and the template files, those hold.
+> `STORY-PROMPT.md` and the template files, those hold.
 
 This document describes how a family research project turns its stock (tree, proof chains, notes) into short texts that can be read on their own. It rests on a concept paper of 22.12.2026, two sample texts with annotations, the writing rules in force, the raw-material holdings (notes and time pictures) and about 60 finished stories. Where something is inferred from the rules and not documented in a text, it says so.
 
@@ -152,7 +152,7 @@ translated from it, and `status: entwurf` in a translation holds that one back f
 (decided on 27 December 2026; before that every translation was a draft until someone set it to `fertig`, which
 left finished stories without the translations made for them). This was
 added on 23 December 2026, when a family with relatives who read another language was started from this
-framework; no real story had been translated yet at that point, so the rules in `GESCHICHTEN-PROMPT.md` ("Translations") are a first version.
+framework; no real story had been translated yet at that point, so the rules in `STORY-PROMPT.md` ("Translations") are a first version.
 
 The state is a commit hash (`stand.ged`). Whoever rewrites history (amends or rebases a commit that a story names)
 must set `stand.ged` of those stories to the rewritten commit, even when the tree's content is unchanged: once the
@@ -405,7 +405,7 @@ A lexicon entry explains a word that stands in the stories or in the tree and th
 
 ## Keeping the raw material
 
-The raw material is a file with numbered sections ("XIV. …"), one per group of finds. Since the change of approach it is **frozen as a collection**, no longer as a book: only material that is not yet a story is added. The rules are the same as before; only the purpose is different. (The file is `STOFF.md`.)
+The raw material is a file with numbered sections ("XIV. …"), one per group of finds. Since the change of approach it is **frozen as a collection**, no longer as a book: only material that is not yet a story is added. The rules are the same as before; only the purpose is different. (The file is `RAW-MATERIAL.md`.)
 
 **Principles**
 
@@ -437,7 +437,7 @@ The following invented section of the raw material shows a smith and a fire insu
 ```markdown
 ## XIV. Der Schmied und die Brandkasse – Lindenau 1893 (Nachtrag 23.12.2026)
 
-*Linie Muster (@I1@, @I2@, @I3@, @I4@, @I5@; Kette K1). Bericht: `recherche/lindenau-chronik.md`.*
+*Linie Muster (@I1@, @I2@, @I3@, @I4@, @I5@; Kette K1). Bericht: `reports/lindenau-chronik.md`.*
 
 - **Die Nacht vom 2. August.** Die Schulchronik von Lindenau vermerkt, dass in der Nacht auf den
   2.8.1893 die Schmiede des Meisters Muster bis auf die Grundmauern niederbrannte, das Wohnhaus

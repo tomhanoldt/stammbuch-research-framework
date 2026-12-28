@@ -17,7 +17,7 @@ that the family does see are in "Format words" at the end of this pack.
 
 ## For the writer
 
-This section is for the model that writes a story; the tool does not read it. `GESCHICHTEN-PROMPT.md` has the
+This section is for the model that writes a story; the tool does not read it. `STORY-PROMPT.md` has the
 rules, this section says how they sound in Spanish.
 
 - **Nobody is addressed.** A story is told in the third person, with names: "Anna", "Karl". Never "tú", "tu",
@@ -46,7 +46,7 @@ rules, this section says how they sound in Spanish.
 ## Forbidden words
 
 Research words a story must not use, and kinship words from a reader's point of view. The check reports them
-outside quotations, regardless of case. A family adds its own in `GESCHICHTEN-PROMPT.md`, "Verbotene Wörter".
+outside quotations, regardless of case. A family adds its own in `STORY-PROMPT.md`, "Forbidden words".
 
 - reconocimiento de texto
 - OCR
@@ -80,7 +80,7 @@ outside quotations, regardless of case. A family adds its own in `GESCHICHTEN-PR
 ## Narrative words
 
 A paragraph of a remembered story without a documented year needs one of these. A family adds its own in
-`GESCHICHTEN-PROMPT.md`, "Erzählwörter".
+`STORY-PROMPT.md`, "Narrative words".
 
 - contaba*
 - contó
@@ -276,7 +276,7 @@ pack).
 
 ## Epoch regions
 
-The states of today a region of `epochen.tsv` covers, where its name does not say it: the poster of the ancestors
+The states of today a region of `epochs.tsv` covers, where its name does not say it: the poster of the ancestors
 draws an epoch on a side when the people of that side were born in one of them. A region whose name contains the
 state needs no entry; `*` covers everyone.
 
@@ -544,7 +544,7 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - note.picture: *Imagen: {text}*
 - note.video: *Vídeo: {text}* {url}
 - material.title: Historia sobre {ids}
-- circle.intro: Generado a partir de `stammbaum/familie.ged` (tools/material.go). Todo sobre una persona: `personen/<ID>.md`.
+- circle.intro: Generado a partir de `tree/family.ged` (tools/material.go). Todo sobre una persona: `personen/<ID>.md`.
 - circle.born: nacimiento: {event}
 - circle.died: defunción: {event}
 - circle.died_unknown: defunción (fecha desconocida)
@@ -568,7 +568,7 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - reason.name: apellido: {word}
 - reason.place: lugar: {word}
 - reason.job: oficio: {word}
-- stoff.intro: Extracto de STOFF.md (N), BEWEISKETTEN.md (K, KO = cadenas abiertas), WIDERSPRUECHE.md (W) y ZEITBILDER.md (Z):\nsolo lo que nombra a estas personas (el motivo está en la tabla). Se omiten los párrafos sobre otras líneas.\nÜBERHOLT (superado) y ENTFALLEN (suprimido) están marcados: estado antiguo, no contarlo. «Líneas» son líneas de este archivo (Read con offset/limit).
+- stoff.intro: Extracto de RAW-MATERIAL.md (N), PROOF-CHAINS.md (K, KO = cadenas abiertas), CONTRADICTIONS.md (W) y TIME-PICTURES.md (Z):\nsolo lo que nombra a estas personas (el motivo está en la tabla). Se omiten los párrafos sobre otras líneas.\nÜBERHOLT (superado) y ENTFALLEN (suprimido) están marcados: estado antiguo, no contarlo. «Líneas» son líneas de este archivo (Read con offset/limit).
 - stoff.dropped_warning: ATENCIÓN: ENTFALLEN (suprimido): esta sección ya no es válida; leerla solo como estado superado.
 - stoff.superseded_warning: ATENCIÓN: contiene marcas ÜBERHOLT (superado). Lo que figura en [ÜBERHOLT am …: …] es el estado antiguo y ya no es válido.
 - stoff.left_out: {n} párrafos sobre personas ajenas a este círculo omitidos
@@ -591,7 +591,7 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - doc.rule: El documento es en sí mismo la fuente: leerlo, crear una SOUR propia con el QUAY que corresponda a su contenido y vincularla a las personas correctas. Copiar sin cambios el bloque `1 _UPL` (clave, quién, cuándo) y la ruta de FILE; de lo contrario «Mis documentos» no encuentra el documento. Borrar `_STAT unassigned` solo cuando el documento esté bien asignado. Para preguntar a quien lo subió: una nueva `_TODO` con `_FOR` y `2 OBJE` que apunte al documento (AGENTS.md §5a, «Documents from the family»).
 - doc.at_task: tarea «{task}» en {at}
 - doc.link: {where}, sugerencia {id}
-- doc.files_where: {files} (tras `make media`, en scratchpad/urkunden/uploads/)
+- doc.files_where: {files} (tras `make media`, en scratchpad/facsimiles/uploads/)
 - doc.unassigned: sí (nadie elegido; el enlace con la persona de quien lo subió es provisional)
 - ahnen.title: Los antepasados de {name}
 - ahnen.stand: Estado: {date}

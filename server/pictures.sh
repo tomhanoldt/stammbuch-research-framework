@@ -6,7 +6,7 @@
 #                                into build/bilder/paare/; replaces nothing. What is already there stays.
 #   pictures.sh replace <list>   copies the versions from neu/ over the photos (the repo should stay
 #                                small); the original goes to build/bilder/original/ first.
-# <list> is a file with one path per line, relative to scratchpad/urkunden. A replaced picture
+# <list> is a file with one path per line, relative to scratchpad/facsimiles. A replaced picture
 # carries the JPEG comment "bereinigt" and is never processed a second time.
 #
 # Per picture: find the page (bright, colourless paper, largest connected area), straighten it at its
@@ -16,18 +16,19 @@
 #   farbe  (coloured document) only crop and tonal values, colours stay
 # If it does not find the page reliably, it does not crop (better table in the picture than text gone).
 #
-# Notes per file are in bilder.txt. The result is never larger than the original: otherwise
+# Notes per file are in pictures.txt. The result is never larger than the original: otherwise
 # lower JPEG quality, and if that does not help, the original stays.
 set -eu
 
 SRC=${SRC:-/u}
 B=${B:-/b}
-ANGABEN=${ANGABEN:-/s/bilder.txt}
+# (the list of notes: pictures.txt, or pictures.txt in a folder from before the names changed)
+ANGABEN=${ANGABEN:-$([ -f /s/bilder.txt ] && echo /s/bilder.txt || echo /s/pictures.txt)}
 MARKE="bereinigt (make pictures)"   # marker in the JPEG comment, also read by pictures-small.sh: stays as it is
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 
-# Note from bilder.txt: angabe <path> <key> [default]
+# Note from pictures.txt: angabe <path> <key> [default]
 angabe() {
   awk -v p="$1" -v k="$2" -v d="${3:-}" '
     $1 == p { for (i = 2; i <= NF; i++) { if ($i ~ /^#/) break; if ($i == k) { v = "yes" } else if (index($i, k "=") == 1) { v = substr($i, length(k) + 2) } } }

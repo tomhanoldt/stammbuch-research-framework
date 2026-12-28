@@ -27,7 +27,7 @@ sources, accounts, searching, traps and writing is here; the family itself is no
 
 - **Evidence before guess.** An index is not an original, a negative finding needs a control probe, a
   contradiction stays with its mechanism, and what was disproven goes into the data so that nobody checks it twice.
-- **One source of facts.** The tree (`stammbaum/familie.ged`) carries every fact with its source and a rating;
+- **One source of facts.** The tree (`tree/family.ged`) carries every fact with its source and a rating;
   reasons live in the proof chains; narration lives in the stories; everything else points there.
 - **Agents search, a person decides.** A main thread hands single questions to background agents, reads their
   reports and works them in. The person signs in to portals, sends letters, pays, and reads every story before
@@ -42,7 +42,7 @@ sources, accounts, searching, traps and writing is here; the family itself is no
 | Folder | What |
 |---|---|
 | `knowledge/` | What was learnt: [method](knowledge/METHOD.md), [evidence in the tree](knowledge/EVIDENCE.md), [proof chains and contradictions](knowledge/PROOFS.md), [given names and the name a person went by](knowledge/NAMES.md), [sources by question](knowledge/SOURCES.md) with experience per portal and archive (`knowledge/sources/`), [closure periods and techniques](knowledge/HANDBOOK.md), [offices and letter templates](knowledge/REQUESTS.md), [accounts](knowledge/ACCOUNTS.md), [how research becomes stories](knowledge/STORIES.md), and the [questionnaire](knowledge/QUESTIONNAIRE.md) a new project starts with |
-| `template/` | The empty research folder of a family: the instructions for agents (`AGENTS.md`), the family profile (`FAMILY.md`), the working files and the rules for stories (`GESCHICHTEN-PROMPT.md`) |
+| `template/` | The empty research folder of a family: the instructions for agents (`AGENTS.md`), the family profile (`FAMILY.md`), the working files and the rules for stories (`STORY-PROMPT.md`) |
 | `tools/` | Go: checks the stories against the tree, checks that everything shown has a source, builds the material package for a story, the import files for the app and the booklet and the poster of a person's ancestors for relatives without the app |
 | `server/` | Make targets: build and load into the app, the family's suggestions coming back from the app, one model run per story, phone photos of documents made readable |
 | `nara-scrape/` | Go: full-text search in films of the US National Archives catalogue |
@@ -63,20 +63,24 @@ questionnaire, and decide which accounts are worth having.
 ## Language
 
 The framework is written in English, and so is everything a person or an agent types: the make targets and
-their parameters (`make story KEY=… TASK="…"`, `make sources`, `make booklet ROOT=I1 LANG=de`) and the flags of
-the tools. A family's research folder is written in the family's language. Two things are German in every
-language because the framework grew up on German records and German prose, and they are the data format shared
-with the app:
+their parameters (`make story KEY=… TASK="…"`, `make sources`, `make booklet ROOT=I1 LANG=de`), the flags of
+the tools, and the names of the files and folders of a research folder (`tree/family.ged`, `PROOF-CHAINS.md`,
+`stories/`, `scratchpad/facsimiles/`, …). A family's research folder is written in the family's language.
 
-- **Names the tools read**: `stammbaum/familie.ged`, `BEWEISKETTEN.md` (proof chains), `WIDERSPRUECHE.md`
-  (contradictions), `STOFF.md` (raw material), `ZEITBILDER.md` (time pictures), `ORTE.md` and `orte.geojson`
-  (places), `epochen.tsv` (epochs), `geschichten/` (stories), `lexikon/` (lexicon), `METHODIK.md`,
-  `PRUEFMATRIX.md` (search matrix), `scratchpad/recherche` (reports), `scratchpad/urkunden` (facsimiles),
-  `scratchpad/vorschlaege` (suggestions).
-- **Words inside the files**: the status of a chain (BELEG documented, INDIZ circumstantial, WIDERLEGT disproven,
-  OFFEN open), the marks on raw material (`[BELEG] [INDIZ] [ALLGEMEIN] [ZU PRÜFEN]`), the keys and values in a
-  story's head (`schluessel`, `art: szene`, `grundlage: belegt`, …), the marks in the tree (`REFN WIDERLEGT`,
-  `REFN FAMILIENANGABE`, …). Each is explained where it is used.
+The framework grew up on German records and German prose, and three things still show it:
+
+- **The names of the files were German until 28 December 2026** (`stammbaum/familie.ged`, `BEWEISKETTEN.md`,
+  `geschichten/`, …; `tools/names.mk` has both names of each). A folder that still has them keeps working: the
+  tools read either. `cd tools && make names` tells what it would move and rewrite to put a folder over, and
+  `WRITE=1` does it; it never changes the tree, the stories or the lexicon.
+- **Format words** that the family sees in its app (the labels and the status of a chain, the marks ÜBERHOLT and
+  HILFSPERSON, the headings of a task's note) are the language pack's: German, English or Spanish, read in all
+  three.
+- **Identifiers stay German in every language**, because they are a format between programs and nobody reads
+  them as words: the keys and values in a story's head (`schluessel`, `art: szene`, `grundlage: belegt`, …),
+  the marks in the tree (`REFN WIDERLEGT`, `REFN FAMILIENANGABE`, …), the marks on raw material
+  (`[BELEG] [INDIZ] [ALLGEMEIN] [ZU PRÜFEN]`), and the files the tools write for the app and for a story run
+  (`build/geschichten/geschichten.json`, `stoff.md`, `personenkreis.md`, …). Each is explained where it is used.
 
 **The language of the stories** is the family's choice. Everything in the tools that depends on it is in one file
 per language, a language pack `tools/lang/<code>.md`: the word lists of the story check, the endings of words and
@@ -88,7 +92,7 @@ pack's section "For the writer"). The rules for kinship words are beside it in `
 - **Choose:** `make new DEST=… LANGUAGE=en`, or later `LANGUAGE := en` in the research folder's `config.mk`.
 - **More than one language in a family:** the stories are written in one language; single stories can be
   translated for relatives who read another (`make translation KEY=… LANG=es`, a file
-  `geschichten/<schluessel>.es.md` beside the story). A translation carries only words, the check holds it to its
+  `stories/<schluessel>.es.md` beside the story). A translation carries only words, the check holds it to its
   story with the pack of its language, and the app shows each reader the version in the language they chose for
   its pages, with the others one click away. The booklet and the poster are made for readers of another language
   with `LANG=<code>` (`make booklet ROOT=I1 LANG=de`): the page's own words come from that language's pack, each

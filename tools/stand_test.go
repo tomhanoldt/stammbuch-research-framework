@@ -136,7 +136,7 @@ func TestStampSetsTheStateOfAStaleStory(t *testing.T) {
 		Places: storyPlaces, Urkunden: base.urkunden,
 		Old: func(commit, file string) (string, error) {
 			switch {
-			case file == "BEWEISKETTEN.md":
+			case file == chainsPath:
 				return storyChains, nil
 			case commit == "neu1234":
 				return changed, nil
@@ -184,7 +184,7 @@ func TestStampLeavesCurrentStoriesAlone(t *testing.T) {
 		Places: storyPlaces, Urkunden: base.urkunden,
 		Old: func(commit, file string) (string, error) {
 			switch {
-			case file == "BEWEISKETTEN.md":
+			case file == chainsPath:
 				return storyChains, nil
 			case commit == "neu1234":
 				return changed, nil

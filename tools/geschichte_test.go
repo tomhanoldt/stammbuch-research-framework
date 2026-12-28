@@ -124,19 +124,19 @@ Zwischen 1870 und 1914 gaben Tausende Töpfereien auf.
 
 const storyPrompt = `# Geschichten
 
-## Verbotene Wörter
+## Forbidden words
 
 - Texterkennung
 - Kette*
 - Quelle*
 - wir fanden
 
-## Wörter, die auch Nachnamen sind
+## Words that are also surnames
 
 - Töpfer
 - Sommer
 
-## Erzählwörter
+## Narrative words
 
 - erzähl*
 - erinner*
@@ -205,9 +205,9 @@ func storyWorld(t *testing.T) *StoryWorld {
 		Prompt: storyPrompt, Epochen: testEpochen, Places: storyPlaces, Urkunden: urk,
 		Old: func(commit, file string) (string, error) {
 			switch file {
-			case "stammbaum/familie.ged":
+			case "tree/family.ged":
 				return storyGed, nil
-			case "BEWEISKETTEN.md":
+			case "PROOF-CHAINS.md":
 				return storyChains, nil
 			}
 			return "", os.ErrNotExist
@@ -719,7 +719,7 @@ func TestStoryNotesForTheImport(t *testing.T) {
 }
 
 // webtrees finds a story on a place page by the first part of the PLAC, so a
-// place's name is the one the tree writes, not the description of orte.geojson.
+// place's name is the one the tree writes, not the description of places.geojson.
 func TestPlaceNameIsThePlaceOfTheTree(t *testing.T) {
 	w := storyWorld(t)
 	for id, want := range map[string]string{
@@ -733,7 +733,7 @@ func TestPlaceNameIsThePlaceOfTheTree(t *testing.T) {
 	}
 }
 
-// Pictures make a story lively, up to five (GESCHICHTEN-PROMPT.md, Format).
+// Pictures make a story lively, up to five (STORY-PROMPT.md, Format).
 func TestCheckWarnsAboutTooManyPictures(t *testing.T) {
 	w := storyWorld(t)
 	for i := 1; i <= 6; i++ {

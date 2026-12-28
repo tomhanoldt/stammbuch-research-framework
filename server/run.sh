@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One model run `claude -p` with tightly limited tools, from the repo root directory: write, correct, link or
-# illustrate a story (GESCHICHTEN-PROMPT.md). Mode dontAsk:
+# illustrate a story (STORY-PROMPT.md). Mode dontAsk:
 # What is not in the tool list, for example Write on another file, the run rejects, even if the
 # own settings would otherwise allow more.
 # Log to <logfolder>/<name>.json (answer, session_id, cost) and <name>.err. With

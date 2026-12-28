@@ -159,8 +159,8 @@ func TestTheFamilysWordsAddToThePack(t *testing.T) {
 		t.Errorf("without the family's lists the words are those of the pack: %d forbidden, %d narrative, %d common",
 			len(w.forbidden), len(w.narrative), len(w.common))
 	}
-	in.Prompt = "## Verbotene Wörter\n\n- Index\n- Quelle*\n- Kette*\n- kette\n\n## Erzählwörter\n\n- erzähl*\n- so ging die Sage\n\n" +
-		"## Wörter, die auch Nachnamen sind\n\n- Töpfer\n"
+	in.Prompt = "## Forbidden words\n\n- Index\n- Quelle*\n- Kette*\n- kette\n\n## Narrative words\n\n- erzähl*\n- so ging die Sage\n\n" +
+		"## Words that are also surnames\n\n- Töpfer\n"
 	if w, err = NewStoryWorld(in); err != nil {
 		t.Fatal(err)
 	}
@@ -218,7 +218,7 @@ func TestCheckWordsInEnglishAndSpanish(t *testing.T) {
 				}
 			}
 			// a finding says where its word list is: the pack of the language, and the family's additions
-			if where := "(tools/lang/" + code + ".md, Forbidden words; additions: GESCHICHTEN-PROMPT.md, Verbotene Wörter)"; !strings.Contains(got, where) {
+			if where := "(tools/lang/" + code + ".md, Forbidden words; additions: STORY-PROMPT.md, Forbidden words)"; !strings.Contains(got, where) {
 				t.Errorf("no finding names %s:\n%s", where, got)
 			}
 			if strings.Count(got, c.address) != 1 {
@@ -229,7 +229,7 @@ func TestCheckWordsInEnglishAndSpanish(t *testing.T) {
 			}
 
 			_, fs = checkOne(t, w, rememberedStory)
-			if got := findingTexts(fs, kindError); !strings.Contains(got, ":26: a paragraph without evidence needs a narrative word (tools/lang/"+code+".md, Narrative words; additions: GESCHICHTEN-PROMPT.md, Erzählwörter)") {
+			if got := findingTexts(fs, kindError); !strings.Contains(got, ":26: a paragraph without evidence needs a narrative word (tools/lang/"+code+".md, Narrative words; additions: STORY-PROMPT.md, Narrative words)") {
 				t.Errorf("a paragraph without a narrative word:\n%s", got)
 			}
 			_, fs = checkOne(t, w, strings.Replace(rememberedStory, "Im Garten wuchsen Bohnen.", c.memory, 1))
@@ -531,7 +531,7 @@ func TestDatesInEnglishAndSpanish(t *testing.T) {
 func TestMaterialInEnglishAndSpanish(t *testing.T) {
 	for code, c := range map[string]struct{ circle, person, stoff, orte []string }{
 		"en": {
-			circle: []string{"# People of the story\n\nMade from `stammbaum/familie.ged`",
+			circle: []string{"# People of the story\n\nMade from `tree/family.ged`",
 				"- @I2@ Karl Neumann — reference person of this list · born about 1960, Lindenau, Musterkreis, Deutschland · Occupation: Schlosser · Descent: documented · living",
 				"- @I4@ Otto Neumann — father of Karl Neumann · died before 1940, Brückstadt, Musterkreis, Deutschland · Occupation: Meilerknecht · not living",
 				"## Name only (other spouses)\n\n- @I3@ Berta Kraus, married to @I2@ Karl Neumann",
@@ -543,13 +543,13 @@ func TestMaterialInEnglishAndSpanish(t *testing.T) {
 				"- Source: @S1@ Kirchenbuch Lindenau · Nr. 4 · QUAY 3 (primary source, strong)",
 				"- Picture: @O5@ Eine Karte · Dokument · bilder.tsv: karte.png (file missing)",
 				"### Marriage — 12 June 1985, Lindenau, Musterkreis, Deutschland"},
-			stoff: []string{"# Material: Story about I2 I4\n\nExcerpt from STOFF.md (N)",
+			stoff: []string{"# Material: Story about I2 I4\n\nExcerpt from RAW-MATERIAL.md (N)",
 				"| Anchor | Origin | Reason | People | Note | Words | Lines |",
 				"| names people | @I2@ @I4@ | status BELEG |", "> ATTENTION: ENTFALLEN (dropped)"},
 			orte: []string{`"Birth: Karl Neumann (@I2@), about 1960; Marriage: Karl Neumann (@I2@) and Berta Kraus (@I3@), 12 June 1985"`},
 		},
 		"es": {
-			circle: []string{"# Personas de la historia\n\nGenerado a partir de `stammbaum/familie.ged`",
+			circle: []string{"# Personas de la historia\n\nGenerado a partir de `tree/family.ged`",
 				"- @I2@ Karl Neumann — persona de referencia de esta lista · nacimiento: hacia 1960, Lindenau, Musterkreis, Deutschland · Oficio: Schlosser · Filiación: documentada · vive",
 				"- @I4@ Otto Neumann — padre de Karl Neumann · defunción: antes de 1940, Brückstadt, Musterkreis, Deutschland · Oficio: Meilerknecht · no vive",
 				"## Solo mencionar (otros cónyuges)\n\n- @I3@ Berta Kraus, cónyuge de @I2@ Karl Neumann",
@@ -561,7 +561,7 @@ func TestMaterialInEnglishAndSpanish(t *testing.T) {
 				"- Fuente: @S1@ Kirchenbuch Lindenau · Nr. 4 · QUAY 3 (fuente primaria, fuerte)",
 				"- Imagen: @O5@ Eine Karte · Dokument · bilder.tsv: karte.png (falta el archivo)",
 				"### Matrimonio — 12 de junio de 1985, Lindenau, Musterkreis, Deutschland"},
-			stoff: []string{"# Material: Historia sobre I2 I4\n\nExtracto de STOFF.md (N)",
+			stoff: []string{"# Material: Historia sobre I2 I4\n\nExtracto de RAW-MATERIAL.md (N)",
 				"| Ancla | Procedencia | Motivo | Personas | Aviso | Palabras | Líneas |",
 				"| nombra personas | @I2@ @I4@ | estado BELEG |", "> ATENCIÓN: ENTFALLEN (suprimido)"},
 			orte: []string{`"Nacimiento: Karl Neumann (@I2@), hacia 1960; Matrimonio: Karl Neumann (@I2@) y Berta Kraus (@I3@), 12 de junio de 1985"`},
@@ -828,7 +828,7 @@ func TestEveryPackNamesTheSameCountries(t *testing.T) {
 	}
 }
 
-// The tree and epochen.tsv are written in the folder's words: which epochs concern a side is
+// The tree and epochs.tsv are written in the folder's words: which epochs concern a side is
 // asked of the folder's pack, also when the poster is made for readers of another language.
 func TestEpochsForAsksThePackOfTheFolder(t *testing.T) {
 	german := lang

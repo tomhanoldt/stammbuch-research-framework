@@ -30,11 +30,11 @@ Still to ask (urgent first): <oldest living relatives, what>.
 
 | What | With whom | Photographed? | Filed at |
 |---|---|---|---|
-| <family record book (Familienstammbuch)> | <…> | no | `scratchpad/urkunden/von-<who>/` |
+| <family record book (Familienstammbuch)> | <…> | no | `scratchpad/facsimiles/von-<who>/` |
 
 ## Traditions and legends
 
-Word for word, with narrator and date; they are checked later (`BEWEISKETTEN.md`), never improved.
+Word for word, with narrator and date; they are checked later (`PROOF-CHAINS.md`), never improved.
 
 - <"…" (told by …, on …)>
 

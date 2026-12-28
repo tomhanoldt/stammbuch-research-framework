@@ -1,6 +1,6 @@
 # Personen der Geschichte
 
-Erzeugt aus `stammbaum/familie.ged` (tools/material.go). Alles über eine Person: `personen/<ID>.md`.
+Erzeugt aus `tree/family.ged` (tools/material.go). Alles über eine Person: `personen/<ID>.md`.
 
 - @I1@ Emil Lindner — Bezugsperson dieser Liste · * 12. Januar 1900, Lindenau, Musterkreis, Deutschland · † vor Juni 1905, Lindenau, Musterkreis, Deutschland · Beruf: Wert OCCU · lebt: nicht lebend
 - @I2@ Anton Lindner — nicht eingeordnet · * ca. 1870 · † nach 1930 · lebt: nicht lebend

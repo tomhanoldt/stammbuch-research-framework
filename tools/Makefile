@@ -7,7 +7,10 @@ SHELL := /bin/bash
 # What depends on the language of the stories is in the language packs, lang/<code>.md. They are compiled
 # into the tool (go:embed in lang.go) and `go run .` rebuilds it when a pack changed: editing a pack needs
 # no extra step.
-GED  ?= ../stammbaum/familie.ged
+# The files and folders of the research folder, in the spelling this folder has (names.mk: they were German
+# until 28 December 2026, and a folder that still has those names keeps working; `make names` puts it over).
+include names.mk
+GED  ?= $(call family,tree/family.ged)
 
 # LANGUAGE: the language the stories are written in, the code of a pack in lang/ (de, en, es). The research
 # folder sets it in ../config.mk. Never taken from the environment: there LANGUAGE belongs to gettext.
@@ -28,19 +31,22 @@ TOOL = go run . -lang "$(LANGUAGE)"
 
 # webtrees import: GEDCOM plus evidence chains, research documents and coordinates.
 IMPORT    ?= ../build/familie-import.ged
-KETTEN    ?= ../BEWEISKETTEN.md
-ORTE      ?= ../orte.geojson
-DOKUMENTE ?= ../METHODIK.md,../ZEITBILDER.md,../WIDERSPRUECHE.md
+KETTEN    ?= $(call family,PROOF-CHAINS.md)
+ORTE      ?= $(call family,places.geojson)
+DOKUMENTE ?= $(call family,METHODS.md),$(call family,TIME-PICTURES.md),$(call family,CONTRADICTIONS.md)
 
-# Stories (GESCHICHTEN-PROMPT.md): geschichten/<schluessel>.md, checked against the tree. PROMPT holds the
+# Stories (STORY-PROMPT.md): stories/<schluessel>.md, checked against the tree. PROMPT holds the
 # family's own word lists; they add to those of the language pack.
-GESCHICHTEN     ?= ../geschichten
+GESCHICHTEN     ?= $(call family,stories)
 GESCHICHTEN_OUT ?= ../build/geschichten
-PROMPT          ?= ../GESCHICHTEN-PROMPT.md
-ZEITBILDER      ?= ../ZEITBILDER.md
-EPOCHEN         ?= ../epochen.tsv
-LEXIKON         ?= ../lexikon
-STORY_FLAGS = -ged "$(GED)" -stories-dir "$(GESCHICHTEN)" -chains "$(KETTEN)" -places "$(ORTE)" -prompt "$(PROMPT)" -time-pictures "$(ZEITBILDER)" -epochs "$(EPOCHEN)" -lexicon "$(LEXIKON)"
+PROMPT          ?= $(call family,STORY-PROMPT.md)
+ZEITBILDER      ?= $(call family,TIME-PICTURES.md)
+EPOCHEN         ?= $(call family,epochs.tsv)
+LEXIKON         ?= $(call family,lexicon)
+URKUNDEN        ?= $(call family,scratchpad/facsimiles)
+# The narrative files a story's material is drawn from.
+RAW             ?= $(call family,RAW-MATERIAL.md),$(KETTEN),$(call family,CONTRADICTIONS.md),$(ZEITBILDER)
+STORY_FLAGS = -ged "$(GED)" -stories-dir "$(GESCHICHTEN)" -chains "$(KETTEN)" -places "$(ORTE)" -prompt "$(PROMPT)" -time-pictures "$(ZEITBILDER)" -epochs "$(EPOCHEN)" -lexicon "$(LEXIKON)" -facsimiles "$(URKUNDEN)"
 
 # webtrees place data: one point per level of every PLAC, for Administration → Geographic data.
 ORTSDATEN ?= ../build/places/familie-orte.geojson
@@ -49,7 +55,6 @@ ORTSDATEN ?= ../build/places/familie-orte.geojson
 # (every generation on one large page), ../build/export/<root>-vorfahren.pdf and <root>-stammbaum.pdf. The tool
 # writes each as a page of HTML with its pictures, made smaller, into ../build/export/work/; Chromium in the
 # Playwright image prints that page. The page is only the step before the PDF, nothing to hand out.
-URKUNDEN    ?= ../scratchpad/urkunden
 EXPORT      ?= ../build/export
 WORK         = $(EXPORT)/work
 # With LANG=<code> (above) they are made for readers of that language: the page's own words in it, each story in
@@ -73,13 +78,13 @@ PDF_JS = const {chromium} = require("/app/node_modules/playwright-core"); \
 	await p.pdf({path: dst, format: "A4", printBackground: true, preferCSSPageSize: true}); \
 	await b.close(); })().catch(e => { console.error(e); process.exit(1); });
 
-# Suggestions of the family (webtrees, open changes) -> offen.md.
+# Suggestions of the family (webtrees, open changes) -> open.md.
 PENDING ?= ../build/pending-current.json
 # ARCHIVE: the pending files this family's app archived (its backups/pending-*.json). No default: server/Makefile
 # passes the app named in ../config.mk, so that another family's suggestions are never read by accident.
 ARCHIVE      ?=
-DONE    ?= ../scratchpad/vorschlaege/erledigt.txt
-OPEN       ?= ../scratchpad/vorschlaege/offen.md
+DONE    ?= $(call family,scratchpad/suggestions/done.txt)
+OPEN       ?= $(call family,scratchpad/suggestions/open.md)
 COUNT       ?=
 
 YELLOW := $(shell tput -Txterm setaf 3)
@@ -101,14 +106,14 @@ people: ## List everyone in the GEDCOM with their id
 .PHONY: story-material
 story-material: ## Material package of a story run: make story-material IDS="I2 I3" OUT=<folder>
 	@test -n "$(IDS)" -a -n "$(OUT)" || { echo "IDS and OUT missing: make story-material IDS=\"I2 I3\" OUT=<folder>"; exit 1; }
-	@$(TOOL) -ged "$(GED)" -material "$(IDS)" -out "$(OUT)" -places "$(ORTE)" -stories-dir "$(GESCHICHTEN)"
+	@$(TOOL) -ged "$(GED)" -material "$(IDS)" -out "$(OUT)" -places "$(ORTE)" -stories-dir "$(GESCHICHTEN)" -raw "$(RAW)" -facsimiles "$(URKUNDEN)"
 
 # The two pages before the print, without help texts: nobody asks for them, and `make example` of the framework
 # builds them to check the tool without the Playwright image.
 .PHONY: booklet-page
 booklet-page:
 	@test -n "$(ROOT)" || { echo "ROOT missing: make booklet ROOT=I1" >&2; exit 1; }
-	@$(TOOL) $(STORY_FLAGS) -facsimiles "$(URKUNDEN)" -booklet "$(ROOT)" $(FOR_READER) -out "$(AHNEN_HTML)"
+	@$(TOOL) $(STORY_FLAGS) -booklet "$(ROOT)" $(FOR_READER) -out "$(AHNEN_HTML)"
 
 .PHONY: poster-page
 poster-page:
@@ -144,7 +149,7 @@ stories: ## Check the stories and the lexicon, write them for webtrees to GESCHI
 # A sheet with several photos (an album page, a handful of prints on the scanner), cut into one file per photo
 # (split.go). It finds the photos, sets those straight that lie a little askew and keeps their white borders; the
 # pieces and a picture of the sheet with the pieces drawn in and numbered go to ../build/bilder/teile, and nothing
-# under ../scratchpad/urkunden is touched. Look at <name>-uebersicht.jpg, then run it again where needed:
+# under ../scratchpad/facsimiles is touched. Look at <name>-uebersicht.jpg, then run it again where needed:
 # TURN="2:90 5:180" sets a piece upright that lies on its side or head down (degrees clockwise; 270 is a quarter
 # turn against the clock), CUT="5,4,42,30 …" names the pieces by hand, left,top,width,height in per cent of the
 # sheet, as the run prints them for what it found. It finds photos by the ground between them; a print may run off
@@ -155,7 +160,7 @@ stories: ## Check the stories and the lexicon, write them for webtrees to GESCHI
 TEILE ?= ../build/bilder/teile
 .PHONY: pictures-split
 pictures-split: ## Cut a scan with several photos into its photos (preview in ../build/bilder/teile, replaces nothing): make pictures-split FILE=von-anna/album-seite-3.jpg [TURN="2:90"] [CUT="5,4,42,30 52,4,43,30"]
-	@test -n "$(FILE)" || { echo 'FILE missing: make pictures-split FILE=<path of the sheet under scratchpad/urkunden> [TURN="2:90"] [CUT="left,top,width,height …"]' >&2; exit 1; }
+	@test -n "$(FILE)" || { echo 'FILE missing: make pictures-split FILE=<path of the sheet under scratchpad/facsimiles> [TURN="2:90"] [CUT="left,top,width,height …"]' >&2; exit 1; }
 	@$(TOOL) -split "$(URKUNDEN)/$(FILE)" -out "$(TEILE)" $(if $(CUT),-cut "$(CUT)") $(if $(TURN),-turn "$(TURN)")
 
 # A change of the tree makes the stories about its people STALE. Where the writer has read a story against the change
@@ -173,6 +178,17 @@ stories-stamp: ## A story read against a change of the tree, its text holds: set
 # them in every language, so nothing breaks while a folder's files still hold another one's (German, from before
 # the words were the pack's). This puts the chains and the tree into the folder's language: first it only tells
 # how many lines would change; WRITE=1 writes. Then read the diff, run the checks and commit.
+# The files and folders of a research folder were named in German until 28 December 2026 (names.mk has both
+# names of each). The tools read a folder under either, so nothing has to be done. To put a folder over to the
+# names of today: this tells which files and folders it would move and which of the folder's texts name them;
+# WRITE=1 does it. The tree, the stories and the lexicon are never changed: what they still name is told, for a
+# human to look at (a story that cites the note METHODIK: the note is called METHODS once its file is). Run it
+# on a committed folder, read the diff, run the checks, commit. `make update` first: it brings the tools that
+# know both names.
+.PHONY: names
+names: ## The names of this folder's files: which are still German, and which texts name them; WRITE=1 moves and rewrites them
+	@$(TOOL) -names "$(abspath $(FAMILY_ROOT))" $(if $(WRITE),-write)
+
 .PHONY: words
 words: ## The format words of the chains and the tree in the folder's language: how many lines would change; WRITE=1 writes them
 	@$(TOOL) -chains "$(KETTEN)" -ged "$(GED)" -words $(if $(WRITE),-write)
@@ -185,7 +201,7 @@ state-switch: ## After a rebase: switch stand.ged of the stories from OLD to NEW
 	@test -n "$(OLD)" -a -n "$(NEW)" || { echo 'OLD and NEW missing: make state-switch OLD=<old commit> NEW=<new commit>' >&2; exit 1; }
 	@$(TOOL) -stories-dir "$(GESCHICHTEN)" -state-old "$(OLD)" -state-new "$(NEW)"
 
-# A translation (geschichten/<schluessel>.<code>.md) names the state of the story's words it was made from; the check
+# A translation (stories/<schluessel>.<code>.md) names the state of the story's words it was made from; the check
 # says when the story moved on. This prints the state of a story as it is now.
 .PHONY: translation-state
 translation-state: ## The state of a story's words, for stand.original of a translation: make translation-state KEY=die-muehle

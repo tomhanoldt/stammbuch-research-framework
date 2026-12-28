@@ -4,7 +4,7 @@ Contradictions between sources, each with the mechanism behind it. A contradicti
 solved: the solution belongs to it. The mechanisms seen so far: `knowledge/PROOFS.md`.
 
 Write in the family's language. Every contradiction is a section `## <n>. <title>`; the number is its anchor
-(`W<n>`), people are named with their ids. In the app this file is the note `REFN WIDERSPRUECHE`.
+(`W<n>`), people are named with their ids. In the app this file is the note `REFN CONTRADICTIONS`.
 
 <!-- Template:
 

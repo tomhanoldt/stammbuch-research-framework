@@ -205,7 +205,7 @@ func marksIn(s string) string {
 	return s
 }
 
-// rewriteChains puts the format words of a chains file (BEWEISKETTEN.md) into the folder's
+// rewriteChains puts the format words of a chains file (PROOF-CHAINS.md) into the folder's
 // language and tells how many lines changed. What the family wrote around them stays.
 func rewriteChains(md string) (string, int) {
 	lines := strings.Split(md, "\n")

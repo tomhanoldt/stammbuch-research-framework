@@ -5,7 +5,7 @@
 # Worth it for curved text pages. Not for nearly empty pages (the edge only gets wavier), song sheets
 # (notes and text shrink), single photos and certificates.
 #
-# Procedure, from server/ (U=../scratchpad/urkunden, B=../build/bilder, both as absolute paths):
+# Procedure, from server/ (U=../scratchpad/facsimiles, B=../build/bilder, both as absolute paths):
 #   1. make pictures PNG=1            puts the lossless version of every cleaned page into $B/png/
 #      (check, then make pictures-replace as usual)
 #   2. docker run --rm -v $PWD:/s:ro -v $B:/b --entrypoint sh dpokidov/imagemagick /s/dewarp/flatten.sh rand

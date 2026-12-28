@@ -1,6 +1,6 @@
 # Personen der Geschichte
 
-Erzeugt aus `stammbaum/familie.ged` (tools/material.go). Alles über eine Person: `personen/<ID>.md`.
+Erzeugt aus `tree/family.ged` (tools/material.go). Alles über eine Person: `personen/<ID>.md`.
 
 - @I1@ Anna Neumann — Bezugsperson dieser Liste · * 3. März 1990, Lindenau, Musterkreis, Deutschland · Abstammung: belegt · lebt: lebend
 - @I2@ Karl Neumann — Vater von Anna Neumann · * ca. 1960, Lindenau, Musterkreis, Deutschland · Beruf: Schlosser · Abstammung: belegt · lebt: lebend

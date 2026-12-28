@@ -208,8 +208,8 @@ func TestWriteSuggestions(t *testing.T) {
 	write("pending-20261220-100000.json", `[{"change_id":13,"change_time":"2026-12-21 11:00:00","xref":"I78","user_name":"ebeispiel","real_name":"","old_gedcom":null,"new_gedcom":"0 @I78@ INDI\n1 NAME Bernd /Beispiel/"},
  {"change_id":14,"change_time":"2026-12-20 09:00:00","xref":"I79","user_name":"u","real_name":"U","old_gedcom":"0 @I79@ INDI\n1 SEX M","new_gedcom":"0 @I79@ INDI\n1 SEX F"},
  {"change_id":15,"change_time":"2026-12-20 10:00:00","xref":"I80","user_name":"u","real_name":"U","old_gedcom":"0 @I80@ INDI\n1 SEX M","new_gedcom":"0 @I80@ INDI\n1 SEX F"}]`)
-	done := write("erledigt.txt", "# Kopf\n14\n")
-	out := filepath.Join(dir, "unter", "offen.md")
+	done := write("done.txt", "# Kopf\n14\n")
+	out := filepath.Join(dir, "unter", "open.md")
 
 	n, err := writeSuggestions(current, filepath.Join(dir, "pending-2*.json"), done, out)
 	if err != nil {
@@ -239,8 +239,8 @@ func TestWriteSuggestions(t *testing.T) {
 func TestWriteSuggestionsAllDoneClearsOldFile(t *testing.T) {
 	dir := t.TempDir()
 	current := filepath.Join(dir, "aktuell.json")
-	done := filepath.Join(dir, "erledigt.txt")
-	out := filepath.Join(dir, "offen.md")
+	done := filepath.Join(dir, "done.txt")
+	out := filepath.Join(dir, "open.md")
 	os.WriteFile(current, []byte("[]"), 0o644)
 	os.WriteFile(done, []byte("# leer\n"), 0o644)
 	os.WriteFile(out, []byte("alter Stand"), 0o644)
@@ -250,13 +250,13 @@ func TestWriteSuggestionsAllDoneClearsOldFile(t *testing.T) {
 	}
 	b, _ := os.ReadFile(out)
 	if strings.Contains(string(b), "alter Stand") || !strings.Contains(string(b), "Keine offenen Vorschläge") {
-		t.Errorf("offen.md must be written anew:\n%s", b)
+		t.Errorf("open.md must be written anew:\n%s", b)
 	}
 }
 
 func TestWriteSuggestionsMissingInputs(t *testing.T) {
 	dir := t.TempDir()
-	done := filepath.Join(dir, "erledigt.txt")
+	done := filepath.Join(dir, "done.txt")
 	os.WriteFile(done, nil, 0o644)
 	if _, err := writeSuggestions(filepath.Join(dir, "gibt-es-nicht.json"), "", done, filepath.Join(dir, "o.md")); err == nil {
 		t.Error("a missing pending file must be an error (otherwise a failed fetch passes for \"0 open\")")
@@ -399,7 +399,7 @@ func uploadSuggestions(extraUPL string) []Suggestion {
 	}
 }
 
-// section is the part of offen.md for one change_id.
+// section is the part of open.md for one change_id.
 func section(md, id string) string {
 	_, rest, ok := strings.Cut(md, "## Vorschlag "+id+"\n")
 	if !ok {
@@ -423,7 +423,7 @@ func TestMarkdownUploadDocument(t *testing.T) {
 		"21 DEC 2026",
 		"uploads/20261221-ab12cd34-1.jpg",
 		"uploads/20261221-ab12cd34-2.jpg",
-		"scratchpad/urkunden/uploads/",
+		"scratchpad/facsimiles/uploads/",
 		"Anna Muster (@I77@), Vorschlag 41",
 		"Aufgabe „Taufe von Anna Muster anfragen“ bei Anna Muster (@I77@), Vorschlag 42",
 		"_STAT unassigned: nein",

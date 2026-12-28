@@ -95,7 +95,7 @@ func OpenSuggestions(lists [][]Suggestion, done map[string]bool) []Suggestion {
 	return open
 }
 
-// SuggestionsMarkdown is the whole offen.md.
+// SuggestionsMarkdown is the whole open.md.
 func SuggestionsMarkdown(open []Suggestion) string {
 	var b strings.Builder
 	b.WriteString("# " + tx("sugg.title") + "\n\n" + tx("sugg.intro") + "\n\n")
@@ -209,7 +209,7 @@ func (s Suggestion) markdown(docs documents) string {
 // Uploaded documents (1 _UPL, docs/operations.md of the app, "Dokumente"):
 // the module writes one media record per document and links it with separate
 // changes, `1 OBJE @X@` at each person chosen and `2 OBJE @X@` under the task.
-// What offen.md says about them is in the language pack (doc.kind, doc.rule).
+// What open.md says about them is in the language pack (doc.kind, doc.rule).
 
 // upload is one uploaded document in the open suggestions.
 type upload struct {

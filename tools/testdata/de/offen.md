@@ -353,7 +353,7 @@ Die Aussage ist selbst eine Quelle: SOUR „Mündliche Auskunft Erika Beispiel, 
 - Dokument: lesen, belegen, zuordnen: @X12@ „Sterbeurkunde Oma Anna“
   - Schlüssel: 20261221-ab12cd34
   - Hochgeladen von: ebeispiel, 21 DEC 2026
-  - Dateien: uploads/20261221-ab12cd34-1.jpg, uploads/20261221-ab12cd34-2.jpg (nach `make media` in scratchpad/urkunden/uploads/)
+  - Dateien: uploads/20261221-ab12cd34-1.jpg, uploads/20261221-ab12cd34-2.jpg (nach `make media` in scratchpad/facsimiles/uploads/)
   - Verknüpft: Anna Muster (@I77@), Vorschlag 41; Aufgabe „Taufe von Anna Muster anfragen“ bei Anna Muster (@I77@), Vorschlag 42; Bernd Beispiel (@I78@), Vorschlag 43
   - _STAT unassigned: nein
 
@@ -454,7 +454,7 @@ Die Aussage ist selbst eine Quelle: SOUR „Mündliche Auskunft Erika Beispiel, 
 - Dokument: lesen, belegen, zuordnen: @X13@
   - Schlüssel: 20261221-ff
   - Hochgeladen von: gast, 21 DEC 2026
-  - Dateien: uploads/20261221-ff-1.pdf (nach `make media` in scratchpad/urkunden/uploads/)
+  - Dateien: uploads/20261221-ff-1.pdf (nach `make media` in scratchpad/facsimiles/uploads/)
   - Verknüpft: keine in den offenen Vorschlägen
   - _STAT unassigned: ja (niemand gewählt; die Verknüpfung an die eigene Person des Hochladenden ist vorläufig)
 

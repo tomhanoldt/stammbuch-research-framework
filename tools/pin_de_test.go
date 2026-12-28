@@ -200,12 +200,12 @@ func pinGed() string {
 }
 
 var pinStoff = []StoffFile{
-	{Name: "STOFF.md", Text: "# Notizen\n\n## 0. Regeln\nSo wird geschrieben.\n\n## I. Die Schmiede (entfallen 1.1.2000)\nEmil @I1@ am Amboss. [ÜBERHOLT am 1.1.2000: früher Töpfer]\n\n" +
+	{Name: "RAW-MATERIAL.md", Text: "# Notizen\n\n## 0. Regeln\nSo wird geschrieben.\n\n## I. Die Schmiede (entfallen 1.1.2000)\nEmil @I1@ am Amboss. [ÜBERHOLT am 1.1.2000: früher Töpfer]\n\n" +
 		"- Nur @I99@.\n- Nur @I98@.\n\n## II. Die Lindners\nDie Lindners blieben im Dorf.\n\n## III. In Altstadt\nAm Markt von Altstadt stand ein Brunnen.\n"},
-	{Name: "BEWEISKETTEN.md", Text: "# Beweisketten\n\n## K1. Emil ist Antons Sohn.\nStatus: INDIZ, offen\nPersonen: Emil @I1@, Anton @I2@\n\n## K2. Ohne Status.\nPersonen: Emil @I1@\n\n" +
+	{Name: "PROOF-CHAINS.md", Text: "# Beweisketten\n\n## K1. Emil ist Antons Sohn.\nStatus: INDIZ, offen\nPersonen: Emil @I1@, Anton @I2@\n\n## K2. Ohne Status.\nPersonen: Emil @I1@\n\n" +
 		"# Offene Ketten\n\n| Frage | was vorliegt | fehlt |\n|---|---|---|\n| Emils Vater (K1) | Taufe | Trauung |\n"},
-	{Name: "WIDERSPRUECHE.md", Text: "# Widersprüche\n\n## 1. Zwei Taufen für Emil\nEmil Lindner, zweimal getauft.\n\n## Ohne Nummer\nNoch einmal Lindner.\n"},
-	{Name: "ZEITBILDER.md", Text: "# Zeitbilder\n\n## Handwerk\n\n### Was ein Schmiedemeister tat\nEr beschlug Pferde.\n\n### Ein Fuhrmann unterwegs\nEr fuhr.\n"},
+	{Name: "CONTRADICTIONS.md", Text: "# Widersprüche\n\n## 1. Zwei Taufen für Emil\nEmil Lindner, zweimal getauft.\n\n## Ohne Nummer\nNoch einmal Lindner.\n"},
+	{Name: "TIME-PICTURES.md", Text: "# Zeitbilder\n\n## Handwerk\n\n### Was ein Schmiedemeister tat\nEr beschlug Pferde.\n\n### Ein Fuhrmann unterwegs\nEr fuhr.\n"},
 }
 
 var pinPlaces = []PlaceFeature{

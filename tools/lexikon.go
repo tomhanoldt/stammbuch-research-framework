@@ -1,9 +1,9 @@
 package main
 
-// The lexicon (lexikon/<schluessel>.md): words of the stories and the tree a
+// The lexicon (lexicon/<schluessel>.md): words of the stories and the tree a
 // young reader does not know - Büdner, Zehnt, Fronarbeit - each with one
 // to four sentences and the general sources they rest on. A head names the
-// word, its other forms, the epochs (keys of epochen.tsv) and the region:
+// word, its other forms, the epochs (keys of epochs.tsv) and the region:
 //
 //	---
 //	schluessel: buedner
@@ -45,13 +45,13 @@ var (
 	sentenceEnd = regexp.MustCompile(`(^|[^0-9])[.!?](\s|$)`)
 )
 
-// LexEntry is one file of lexikon/.
+// LexEntry is one file of lexicon/.
 type LexEntry struct {
 	File        string
 	Schluessel  string
 	Begriff     string
 	Varianten   []string
-	Epoche      []string // keys of epochen.tsv
+	Epoche      []string // keys of epochs.tsv
 	Region      string
 	Quellen     []GeneralSource
 	Geschichten []string
@@ -135,7 +135,7 @@ func ReadLexicon(dir string) ([]*LexEntry, []Finding, error) {
 		if err != nil {
 			return nil, nil, err
 		}
-		e, pf := ParseLexEntry("lexikon/"+filepath.Base(f), string(b))
+		e, pf := ParseLexEntry("lexicon/"+filepath.Base(f), string(b))
 		fs = append(fs, pf...)
 		if e != nil {
 			out = append(out, e)
@@ -175,7 +175,7 @@ func (w *StoryWorld) CheckLexicon(entries []*LexEntry, stories []*Story) []Findi
 		}
 		for _, k := range e.Epoche {
 			if !epochKeys[k] {
-				add(kindError, "epoch %s is not in epochen.tsv (name the epoch by its schluessel there)", k)
+				add(kindError, "epoch %s is not in epochs.tsv (name the epoch by its schluessel there)", k)
 			}
 		}
 		for _, k := range e.Geschichten {

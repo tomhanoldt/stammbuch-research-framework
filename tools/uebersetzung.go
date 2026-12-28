@@ -1,6 +1,6 @@
 package main
 
-// Translations (geschichten/<schluessel>.<code>.md): a story in another language
+// Translations (stories/<schluessel>.<code>.md): a story in another language
 // than the one the stories are written in. A translation carries the words of a
 // story and nothing else: title, subtitle, opening, the notes at its places, the
 // captions of its pictures, the text. Everything a story is anchored at stays in
@@ -39,7 +39,7 @@ var (
 	translationStates = []string{"entwurf", "fertig"}
 )
 
-// Translation is one file geschichten/<schluessel>.<code>.md.
+// Translation is one file stories/<schluessel>.<code>.md.
 type Translation struct {
 	File       string
 	Schluessel string // of the story it translates

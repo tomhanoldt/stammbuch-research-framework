@@ -2,8 +2,8 @@ package main
 
 // The webtrees import file: familie.ged stays the hand-kept source, and every
 // import gets generated next to it what the tree alone does not say - the
-// proof chains of BEWEISKETTEN.md, the research documents and the stories as
-// shared notes, and the coordinates of orte.geojson on the places. A story or a
+// proof chains of PROOF-CHAINS.md, the research documents and the stories as
+// shared notes, and the coordinates of places.geojson on the places. A story or a
 // note cites "K23"; the reader finds K23 in their own webtrees.
 
 import (
@@ -89,7 +89,7 @@ func ParseChains(md string) ([]Note, error) {
 }
 
 // DocumentNote makes a whole research document one note, named after the file:
-// METHODIK.md becomes REFN METHODIK.
+// METHODS.md becomes REFN METHODS (and METHODIK.md, in a folder that kept that name, REFN METHODIK).
 func DocumentNote(path, text string) Note {
 	name := strings.ToUpper(strings.TrimSuffix(filepath.Base(path), filepath.Ext(path)))
 	return Note{ID: "N" + name, Refn: name, Type: own("type.document"), Text: strings.TrimSpace(text)}
@@ -150,7 +150,7 @@ func splitPoint(s string, limit int) int {
 	return cut
 }
 
-// Place is a point from orte.geojson with the two names it can be found by.
+// Place is a point from places.geojson with the two names it can be found by.
 type Place struct {
 	ID       string
 	Name     string

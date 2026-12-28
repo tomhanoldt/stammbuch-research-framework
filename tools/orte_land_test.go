@@ -7,7 +7,7 @@ import (
 
 // The place filter of webtrees groups the stories by country and region, as
 // readers name them: taken from the PLAC hierarchy of the tree
-// ([Ortsteil,] Gemeinde, Region, Staat), or written in orte.geojson where the
+// ([Ortsteil,] Gemeinde, Region, Staat), or written in places.geojson where the
 // tree has no place for a point.
 
 func TestLandRegionOfAPlac(t *testing.T) {
@@ -34,7 +34,7 @@ func TestStoryPlacesKnowLandAndRegion(t *testing.T) {
 		"lindenau":         "Lindenau Deutschland/Sachsen",                  // a PLAC matches the place
 		"lindenau_kirche":  "Lindenau Deutschland/Sachsen",                  // the tree's place its name contains
 		"lindenau_kapelle": "Lindenau Deutschland/Sachsen",                  // the first place it names, not one in its remark
-		"bahnhof":          "Bahnhof Brückstadt Deutschland/Sachsen-Anhalt", // no place in the tree: orte.geojson says
+		"bahnhof":          "Bahnhof Brückstadt Deutschland/Sachsen-Anhalt", // no place in the tree: places.geojson says
 		"irgendwo":         "Irgendwo /",
 	} {
 		land, region := w.placeLand(id)

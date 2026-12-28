@@ -36,9 +36,11 @@ tree in the app. `config.mk` of the research folder names the app; there is no d
 
 ## If you work on the framework itself
 
-- **English only**, in documents, comments and the tools' messages. German stays where it is the data format
-  (the file names the tools read, the keys and values in a story's head, status words, marks in the tree; see
-  README, "Language") and in the German language pack. Everything a person or an agent types is English: make
+- **English only**, in documents, comments and the tools' messages. German stays where it is a format between
+  programs (the keys and values in a story's head, the marks in the tree, the files the tools write under
+  `build/`; see README, "Language") and in the German language pack. The names of a research folder's files
+  are English; `tools/names.mk` lists each with the German name it had, and the tools read both: a change to
+  that list is tried with `make example` and `make example-old`. Everything a person or an agent types is English: make
   targets, their parameters, the flags of the tools.
 - **No family data, ever**: no names of real people (not even first names or parts of names), no villages,
   streets, dates of life, record or film numbers of single persons, and no account of a case by which a person
@@ -61,7 +63,7 @@ tree in the app. `config.mk` of the research folder names the app; there is no d
 | Path | What |
 |---|---|
 | `knowledge/` | method, evidence, proofs, sources by question and by portal, offices and letters, accounts, stories, the questionnaire |
-| `template/` | the files a new research folder starts with: its `AGENTS.md`, `FAMILY.md`, the working files, `GESCHICHTEN-PROMPT.md`, `config.mk` |
+| `template/` | the files a new research folder starts with: its `AGENTS.md`, `FAMILY.md`, the working files, `STORY-PROMPT.md`, `config.mk` |
 | `tools/` | Go: story check, source check, material package of a story, import files for the app, the family's suggestions; `lang/` language packs |
 | `server/` | `make import` and the model runs that write stories; phone photos made readable |
 | `nara-scrape/` | Go: full-text search in films of the US National Archives catalogue |
