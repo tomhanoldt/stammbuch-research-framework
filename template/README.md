@@ -33,6 +33,7 @@ What relatives change in the app stays there as open suggestions: `make suggesti
 | `cd server && make story KEY=… IDS="…" TASK="…"` | one model run writes one story |
 | `cd server && make pictures` | crop and straighten phone photos (look at every pair, then `make pictures-replace`) |
 | `cd tools && make booklet ROOT=I12` / `make poster ROOT=I12` | booklet and poster (PDF) of a person's ancestors for relatives without the app (`build/export/`) |
+| `cd server && make export PERSON=I12 OUT=/abs/folder ZIP=1` | the app for one relative as a folder and zip that open without a server (outside every repository; `PASSWORD=1` locks the zip) |
 | `cd tools && make state-switch OLD=… NEW=…` | after a rebase: the stories' `stand.ged` to the new commit, if the tree is the same |
 | `cd server && make help` | everything else |
 
