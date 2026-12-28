@@ -329,6 +329,9 @@ import first. What it cannot do is whatever needs the server: taking a task, upl
   an agent; the human passes it on.
 - The password of a locked zip is drawn by the app and written to a file beside the zip. Do not open that file,
   do not repeat its content, and never choose or set a password yourself: tell the human where the file lies.
+- `CONTACT=<an e-mail address>` is whom its readers write to: a task's page then offers to hand the task in
+  and to ask about it, by a link that opens the reader's own mail program. The address stands on every page of
+  the export, so the human names it; never take one from an account or from the tree.
 - Whether to make one, and for whom, is the human's decision: it puts living people into a file that leaves
   the server.
 

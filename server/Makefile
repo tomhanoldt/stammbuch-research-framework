@@ -205,10 +205,12 @@ import: need-app stories-check sources media ## Build GEDCOM (with chains, stori
 # it; this only names the family's app. An export is the family's data: OUT lies outside this folder
 # and outside every other repository (the app refuses anything else), and the password of a locked
 # zip is drawn by the app and written to a file beside it. Nobody chooses it, and no agent reads it.
+# CONTACT is the address its readers write to (to hand a task in, to ask): the human names it.
 .PHONY: export
-export: need-app ## The app for one relative as a folder (and zip) to pass on, without a server: make export PERSON=I12 OUT=/abs/folder [ZIP=1 [PASSWORD=1]]
+export: need-app ## The app for one relative as a folder (and zip) to pass on, without a server: make export PERSON=I12 OUT=/abs/folder [CONTACT=name@example.org] [ZIP=1 [PASSWORD=1]]
 	@$(MAKE) --no-print-directory -C $(THEME) export PERSON="$(PERSON)" OUT="$(OUT)" \
-		$(if $(ZIP),ZIP=$(ZIP)) $(if $(PASSWORD),PASSWORD=$(PASSWORD)) $(if $(WIDTH),WIDTH=$(WIDTH)) $(if $(WIDTH_EVIDENCE),WIDTH_EVIDENCE=$(WIDTH_EVIDENCE))
+		$(if $(CONTACT),CONTACT="$(CONTACT)") $(if $(ZIP),ZIP=$(ZIP)) $(if $(PASSWORD),PASSWORD=$(PASSWORD)) \
+		$(if $(WIDTH),WIDTH=$(WIDTH)) $(if $(WIDTH_EVIDENCE),WIDTH_EVIDENCE=$(WIDTH_EVIDENCE))
 
 # Research tasks for the family (1 _TODO at INDI/FAM, format: docs/operations.md of the app,
 # section "Aufgaben"). Only builds the import file and checks it, loads nothing.
