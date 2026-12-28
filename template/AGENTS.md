@@ -324,6 +324,10 @@ lock the zip). It is the app as a folder that opens by a double click: the tree,
 the stories, the tasks to read, everyone's own page with the evidence, and the GEDCOM of that part. It holds
 everyone the person can reach over family links and nobody else, as the app shows them at that moment, so
 import first. What it cannot do is whatever needs the server: taking a task, uploading, suggesting a change.
+It is read in the language of this folder (`LANGUAGE` in `config.mk`): the app's own words exist in English,
+German and Spanish; what the research wrote (notes, chains, tasks, sources) stays in the language it was
+written in, and so do the stories unless they have a version in that language. `TITLE="…"` gives its pages a
+title in that language where the app's own title is in another.
 - `OUT` lies outside this folder and outside every repository: an export is the family's data, and the app
   refuses a folder a commit could pick up. It is never committed, attached to an issue or uploaded anywhere by
   an agent; the human passes it on.
