@@ -223,7 +223,7 @@ Die Aussage ist selbst eine Quelle: SOUR „Mündliche Auskunft Erika Beispiel, 
 
 ### Quellenregel
 
-Nur Status-Tags einer Aufgabe (_WT_USER STAT _SENT _CDATE _FAIL _WAY): ohne Quellenprüfung unverändert ins GEDCOM übernehmen (AGENTS.md §5a).
+Nur Status-Tags einer Aufgabe (_WT_USER STAT _SENT _CDATE _FAIL _WAY _UPDT): ohne Quellenprüfung unverändert ins GEDCOM übernehmen (AGENTS.md §5a).
 
 ## Vorschlag 31
 
