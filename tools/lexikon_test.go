@@ -95,7 +95,7 @@ func TestCheckLexiconNeedsSourcesEpochsAndStories(t *testing.T) {
 	e.Epoche = []string{"kaiserreich", "wilhelminische-zeit"}
 	e.Geschichten = []string{"gibt-es-nicht"}
 	got := lexFindings(t, e)
-	for _, want := range []string{"quellen is missing", "epoch wilhelminische-zeit is not in epochen.tsv", "story gibt-es-nicht does not exist"} {
+	for _, want := range []string{"quellen is missing", "epoch wilhelminische-zeit is not in epochs.tsv", "story gibt-es-nicht does not exist"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("lacks %q:\n%s", want, got)
 		}

@@ -18,32 +18,32 @@ import (
 )
 
 func main() {
-	in := flag.String("ged", "../stammbaum/familie.ged", "GEDCOM file to read")
+	in := flag.String("ged", "../tree/family.ged", "GEDCOM file to read")
 	out := flag.String("out", "", "directory to write the material package into; with -booklet or -poster the HTML file to write")
 	list := flag.Bool("list", false, "list everyone in the file with their id")
 	webtrees := flag.String("import-file", "", "write a webtrees import file: the GEDCOM plus chains, documents and coordinates")
-	ketten := flag.String("chains", "../BEWEISKETTEN.md", "proof chains for -import-file")
-	orte := flag.String("places", "../orte.geojson", "places with coordinates for -import-file")
-	dokumente := flag.String("documents", "../METHODIK.md,../ZEITBILDER.md,../WIDERSPRUECHE.md", "comma-separated research documents for -import-file")
+	ketten := flag.String("chains", "../PROOF-CHAINS.md", "proof chains for -import-file")
+	orte := flag.String("places", "../places.geojson", "places with coordinates for -import-file")
+	dokumente := flag.String("documents", "../METHODS.md,../TIME-PICTURES.md,../CONTRADICTIONS.md", "comma-separated research documents for -import-file")
 	ortsdaten := flag.String("places-file", "", "write webtrees' geographic data as GeoJSON: a point for every level of every place")
 	vorschlaege := flag.String("suggestions", "", "pending JSON of webtrees (make pending): write the family's open suggestions to -open")
 	archiv := flag.String("archive", "", "archived pending JSON files of this family's app (glob, its backups/pending-*.json) for -suggestions; empty: none")
-	erledigt := flag.String("done", "../scratchpad/vorschlaege/erledigt.txt", "done list for -suggestions: one change_id per line, # comments")
-	offen := flag.String("open", "../scratchpad/vorschlaege/offen.md", "where -suggestions writes the open suggestions")
+	erledigt := flag.String("done", "../scratchpad/suggestions/done.txt", "done list for -suggestions: one change_id per line, # comments")
+	offen := flag.String("open", "../scratchpad/suggestions/open.md", "where -suggestions writes the open suggestions")
 	count := flag.Bool("count", false, "with -suggestions: print only the number of open suggestions (for make)")
 	quellen := flag.String("sources", "", "check that every person and every shown claim has a SOUR: report the gaps of this GEDCOM file, exit 1 if there are any")
 	warn := flag.Bool("warn", false, "with -sources: only report, always exit 0")
 	material := flag.String("material", "", "write the material package of a story for these people (\"I2 I3\") into the directory -out")
-	stoff := flag.String("raw", "../STOFF.md,../BEWEISKETTEN.md,../WIDERSPRUECHE.md,../ZEITBILDER.md", "comma-separated narrative files for -material")
-	urkunden := flag.String("facsimiles", "../scratchpad/urkunden", "where the pictures lie")
-	geschichtenDir := flag.String("stories-dir", "../geschichten", "directory of the stories")
+	stoff := flag.String("raw", "../RAW-MATERIAL.md,../PROOF-CHAINS.md,../CONTRADICTIONS.md,../TIME-PICTURES.md", "comma-separated narrative files for -material")
+	urkunden := flag.String("facsimiles", "../scratchpad/facsimiles", "where the pictures lie")
+	geschichtenDir := flag.String("stories-dir", "../stories", "directory of the stories")
 	geschichtenCheck := flag.Bool("stories-check", false, "check the stories against the tree: report, exit 1 on errors")
 	geschichtenOut := flag.String("stories-out", "", "check the stories and write them for webtrees into this directory (geschichten.json, texte/, bilder/)")
 	schluessel := flag.String("key", "", "with -stories-check: only this story")
-	prompt := flag.String("prompt", "../GESCHICHTEN-PROMPT.md", "the rules of a story, with the word lists of the check")
-	zeitbilder := flag.String("time-pictures", "../ZEITBILDER.md", "time pictures a story may cite")
-	epochen := flag.String("epochs", "../epochen.tsv", "the epochs a story may name")
-	lexikon := flag.String("lexicon", "../lexikon", "directory of the lexicon: words of the stories explained")
+	prompt := flag.String("prompt", "../STORY-PROMPT.md", "the rules of a story, with the word lists of the check")
+	zeitbilder := flag.String("time-pictures", "../TIME-PICTURES.md", "time pictures a story may cite")
+	epochen := flag.String("epochs", "../epochs.tsv", "the epochs a story may name")
+	lexikon := flag.String("lexicon", "../lexicon", "directory of the lexicon: words of the stories explained")
 	repo := flag.String("repo", "..", "the repo, for the state of the tree at a story's stand.ged (git show)")
 	ahnen := flag.String("booklet", "", "write the page of the booklet of this person's ancestors (\"I1\") to -out, to be printed to PDF: what is known, the tree at a glance, their stories, a dictionary, the register and the open questions to the family")
 	ahnenPoster := flag.String("poster", "", "write the page of the poster of this person's ancestors (\"I1\") to -out, to be printed to PDF: every generation on one large page")
@@ -55,7 +55,8 @@ func main() {
 	standAlt := flag.String("state-old", "", "after a rebase: the commit the stories' stand.ged names; with -state-new")
 	standNeu := flag.String("state-new", "", "after a rebase: the commit that replaced -state-old; the stories are switched to it if the tree and the chains are the same at both")
 	wordsRewrite := flag.Bool("words", false, "the format words of -chains and -ged (labels of chains, status, marks, the parts of a task's note) in the folder's language: tell how many lines would change; with -write, change them")
-	wordsWrite := flag.Bool("write", false, "with -words: write the files")
+	wordsWrite := flag.Bool("write", false, "with -words or -names: write the files")
+	names := flag.String("names", "", "a research folder: tell which of its files and folders still have the names from before 28 December 2026 and which of its texts name them; with -write, move the files and rewrite those names (the tree, the stories and the lexicon are never changed)")
 	readerLang := flag.String("reader-lang", "", "with -booklet or -poster: the language of its readers, the code of a pack: the page's own words are that pack's, and a story is taken in its finished translation into that language where there is one")
 	language := flag.String("lang", defaultLanguage, "the language the stories are written in: the code of a pack in tools/lang ("+strings.Join(languageCodes(), ", ")+")")
 	flag.Parse()
@@ -64,6 +65,22 @@ func main() {
 		fail(err)
 	}
 	lang = l
+	if *names != "" {
+		report, err := renameFolder(*names, *wordsWrite)
+		if err != nil {
+			fail(err)
+		}
+		for _, line := range report {
+			fmt.Println(line)
+		}
+		switch {
+		case len(report) == 0:
+			fmt.Println("the folder has the names of today, and its texts name nothing by an old one")
+		case !*wordsWrite:
+			fmt.Println("nothing was changed: run again with WRITE=1")
+		}
+		return
+	}
 	if *wordsRewrite {
 		if err := rewriteWords(*ketten, *in, *wordsWrite); err != nil {
 			fail(err)
@@ -586,7 +603,7 @@ func loadCheckedStories(si storySources, dir, only string) (*StoryWorld, []*Stor
 		fmt.Println(hint)
 	}
 	if count[kindError] > 0 {
-		return nil, nil, fmt.Errorf("%d errors in the stories (GESCHICHTEN-PROMPT.md)", count[kindError])
+		return nil, nil, fmt.Errorf("%d errors in the stories (STORY-PROMPT.md)", count[kindError])
 	}
 	return w, stories, nil
 }
@@ -639,7 +656,7 @@ func loadCheckedLexicon(w *StoryWorld, dir string, stories []*Story) ([]*LexEntr
 	}
 	fmt.Printf("%d lexicon entries: %d errors, %d warnings\n", len(lex), count[kindError], count[kindWarning])
 	if count[kindError] > 0 {
-		return nil, fmt.Errorf("%d errors in the lexicon (GESCHICHTEN-PROMPT.md, Lexikon)", count[kindError])
+		return nil, fmt.Errorf("%d errors in the lexicon (STORY-PROMPT.md, Lexikon)", count[kindError])
 	}
 	return lex, nil
 }

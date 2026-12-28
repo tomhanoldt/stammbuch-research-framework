@@ -55,8 +55,8 @@ func storyFiles(t *testing.T, stories map[string]string) (storySources, string) 
 	t.Helper()
 	dir := t.TempDir()
 	writeFiles(t, dir, map[string]string{
-		"familie.ged": storyGed, "BEWEISKETTEN.md": storyChains, "ZEITBILDER.md": storyZeitbilder,
-		"epochen.tsv": testEpochen, "GESCHICHTEN-PROMPT.md": storyPrompt, "orte.geojson": storyOrte,
+		"familie.ged": storyGed, "PROOF-CHAINS.md": storyChains, "TIME-PICTURES.md": storyZeitbilder,
+		"epochs.tsv": testEpochen, "STORY-PROMPT.md": storyPrompt, "places.geojson": storyOrte,
 		"urkunden/fotos/toepferei-1985.jpg": "bild",
 	})
 	if err := os.MkdirAll(filepath.Join(dir, "geschichten"), 0o755); err != nil {
@@ -64,8 +64,8 @@ func storyFiles(t *testing.T, stories map[string]string) (storySources, string) 
 	}
 	writeFiles(t, filepath.Join(dir, "geschichten"), stories)
 	at := func(name string) string { return filepath.Join(dir, name) }
-	return storySources{ged: at("familie.ged"), ketten: at("BEWEISKETTEN.md"), zeitbilder: at("ZEITBILDER.md"),
-		epochen: at("epochen.tsv"), prompt: at("GESCHICHTEN-PROMPT.md"), orte: at("orte.geojson"),
+	return storySources{ged: at("familie.ged"), ketten: at("PROOF-CHAINS.md"), zeitbilder: at("TIME-PICTURES.md"),
+		epochen: at("epochs.tsv"), prompt: at("STORY-PROMPT.md"), orte: at("places.geojson"),
 		urkunden: at("urkunden"), repo: dir}, at("geschichten")
 }
 
@@ -79,7 +79,7 @@ func TestStoryCheckPrintsFindingsAndTotals(t *testing.T) {
 	if !strings.HasSuffix(out, "\n1 stories: 1 errors, 0 warnings, 0 stale\n") {
 		t.Errorf("last line of the check:\n%s", out)
 	}
-	if err == nil || err.Error() != "1 errors in the stories (GESCHICHTEN-PROMPT.md)" {
+	if err == nil || err.Error() != "1 errors in the stories (STORY-PROMPT.md)" {
 		t.Errorf("err = %v", err)
 	}
 }
@@ -101,7 +101,7 @@ func TestLexiconCheckPrintsFindingsAndTotals(t *testing.T) {
 	})
 	var err error
 	out := printed(t, func() { _, err = loadCheckedLexicon(w, dir, nil) })
-	if err != nil || !strings.HasPrefix(out, "WARNING lexikon/buedner.md: ") || !strings.HasSuffix(out, "\n1 lexicon entries: 0 errors, 1 warnings\n") {
+	if err != nil || !strings.HasPrefix(out, "WARNING lexicon/buedner.md: ") || !strings.HasSuffix(out, "\n1 lexicon entries: 0 errors, 1 warnings\n") {
 		t.Errorf("err = %v, printed:\n%s", err, out)
 	}
 	writeFiles(t, dir, map[string]string{"buedner.md": lexBüdner})
@@ -109,7 +109,7 @@ func TestLexiconCheckPrintsFindingsAndTotals(t *testing.T) {
 	if !strings.HasSuffix(out, "\n1 lexicon entries: 1 errors, 0 warnings\n") {
 		t.Errorf("printed:\n%s", out)
 	}
-	if err == nil || err.Error() != "1 errors in the lexicon (GESCHICHTEN-PROMPT.md, Lexikon)" {
+	if err == nil || err.Error() != "1 errors in the lexicon (STORY-PROMPT.md, Lexikon)" {
 		t.Errorf("err = %v", err)
 	}
 }
@@ -131,12 +131,12 @@ func TestImportSaysWhatItWroteAndCouldNotPlace(t *testing.T) {
 	si, dir := storyFiles(t, nil)
 	src := filepath.Dir(si.ged)
 	writeFiles(t, src, map[string]string{"import.ged": importGed, "ketten.md": importChains, "places-import.geojson": importOrte,
-		"METHODIK.md": "# Methodik\n\nText."})
+		"METHODS.md": "# Methodik\n\nText."})
 	out := filepath.Join(src, "build", "familie-import.ged")
 	var err error
 	got := printed(t, func() {
 		err = writeImport(filepath.Join(src, "import.ged"), filepath.Join(src, "ketten.md"), filepath.Join(src, "places-import.geojson"),
-			[]string{filepath.Join(src, "METHODIK.md")}, si, dir, out)
+			[]string{filepath.Join(src, "METHODS.md")}, si, dir, out)
 	})
 	want := "0 stories: 0 errors, 0 warnings, 0 stale\n" +
 		out + " written: 3 notes, 3 links at 3 people, 4 places with coordinates (5 lines)\n" +
@@ -154,14 +154,14 @@ func TestLocationsSayWhereThePointsComeFrom(t *testing.T) {
 	writeFiles(t, dir, map[string]string{
 		"familie.ged": ged(plac("Altdorf, Gemeinde, Staat", "N50", "E10"), plac("Altdorf, Gemeinde, Staat", "N51", "E11"),
 			plac("Altdorf, Gemeinde, Staat", "N51", "E11"), plac("Lindenau, Musterkreis", "", ""), plac("Irgendwo, Nirgendland", "", "")),
-		"orte.geojson": storyOrte,
+		"places.geojson": storyOrte,
 	})
-	out := filepath.Join(dir, "build", "orte.geojson")
+	out := filepath.Join(dir, "build", "places.geojson")
 	var err error
 	got := printed(t, func() {
-		err = writeLocations(filepath.Join(dir, "familie.ged"), filepath.Join(dir, "orte.geojson"), out)
+		err = writeLocations(filepath.Join(dir, "familie.ged"), filepath.Join(dir, "places.geojson"), out)
 	})
-	want := out + " written: 5 places (level 1: 2, level 2: 2, level 3: 1); MAP 1, orte.geojson 1, centre 3; without coordinates: 2\n" +
+	want := out + " written: 5 places (level 1: 2, level 2: 2, level 3: 1); MAP 1, places.geojson 1, centre 3; without coordinates: 2\n" +
 		"  different MAPs, took the most frequent: \"Altdorf, Gemeinde, Staat\"\n" +
 		"  place without coordinates: \"Irgendwo, Nirgendland\"\n" +
 		"  place without coordinates: \"Nirgendland\"\n"
@@ -172,7 +172,7 @@ func TestLocationsSayWhereThePointsComeFrom(t *testing.T) {
 
 func TestMaterialSaysWhatItWrote(t *testing.T) {
 	dir, ms := writeMaterialFixture(t)
-	files := map[string]string{"familie.ged": ms.GED, "orte.geojson": storyOrte, "geschichten/die-toepferei.md": goodStory}
+	files := map[string]string{"familie.ged": ms.GED, "places.geojson": storyOrte, "stories/die-toepferei.md": goodStory}
 	var stoff []string
 	for _, f := range ms.Stoff {
 		files[f.Name] = f.Text
@@ -182,8 +182,8 @@ func TestMaterialSaysWhatItWrote(t *testing.T) {
 	out := filepath.Join(dir, "material")
 	var err error
 	got := printed(t, func() {
-		err = writeMaterial(filepath.Join(dir, "familie.ged"), []string{"@I2@", "I4"}, stoff, filepath.Join(dir, "orte.geojson"),
-			ms.Urkunden, filepath.Join(dir, "geschichten"), out)
+		err = writeMaterial(filepath.Join(dir, "familie.ged"), []string{"@I2@", "I4"}, stoff, filepath.Join(dir, "places.geojson"),
+			ms.Urkunden, filepath.Join(dir, "stories"), out)
 	})
 	want := out + " written: 2 people (plus 2 only named); stoff.md 10 sections, 107 words; " +
 		"bilder.tsv 4 pictures (1 files missing); orte.json 2 places, 1 with coordinates; geschichten.tsv 1 stories\n"

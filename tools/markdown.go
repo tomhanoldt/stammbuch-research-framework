@@ -1,7 +1,7 @@
 package main
 
 // renderMarkdown turns the text of a story into HTML for webtrees: exactly what
-// stories use (GESCHICHTEN-PROMPT.md) - paragraphs, headings, a picture alone in
+// stories use (STORY-PROMPT.md) - paragraphs, headings, a picture alone in
 // its paragraph as a figure with caption, a video of YouTube or Vimeo in a picture's place
 // as a figure with a link marked "video" (the app plays it there, a booklet prints
 // its name and address), quotations, italics and bold, and a

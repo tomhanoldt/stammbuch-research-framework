@@ -15,7 +15,7 @@ that the family does see are in "Format words" at the end of this pack.
 
 ## For the writer
 
-This section is for the model that writes a story; the tool does not read it. `GESCHICHTEN-PROMPT.md` has the
+This section is for the model that writes a story; the tool does not read it. `STORY-PROMPT.md` has the
 rules, this section says how they sound in German.
 
 - **Nobody is addressed.** A story is told in the third person, with names: "Anna", "Karl". Never "du", "dein",
@@ -40,7 +40,7 @@ rules, this section says how they sound in German.
 ## Forbidden words
 
 Research words a story must not use, and kinship words from a reader's point of view. The check reports them
-outside quotations, regardless of case. A family adds its own in `GESCHICHTEN-PROMPT.md`, "Verbotene Wörter".
+outside quotations, regardless of case. A family adds its own in `STORY-PROMPT.md`, "Forbidden words".
 
 - Texterkennung
 - OCR
@@ -70,7 +70,7 @@ outside quotations, regardless of case. A family adds its own in `GESCHICHTEN-PR
 ## Narrative words
 
 A paragraph of a remembered story without a documented year needs one of these. A family adds its own in
-`GESCHICHTEN-PROMPT.md`, "Erzählwörter".
+`STORY-PROMPT.md`, "Narrative words".
 
 - erzähl*
 - erinner*
@@ -268,7 +268,7 @@ pack).
 
 ## Epoch regions
 
-The states of today a region of `epochen.tsv` covers, where its name does not say it: the poster of the ancestors
+The states of today a region of `epochs.tsv` covers, where its name does not say it: the poster of the ancestors
 draws an epoch on a side when the people of that side were born in one of them. A region whose name contains the
 state needs no entry ("Ostdeutschland" covers Deutschland); `*` covers everyone.
 
@@ -536,7 +536,7 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - note.picture: *Bild: {text}*
 - note.video: *Video: {text}* {url}
 - material.title: Geschichte über {ids}
-- circle.intro: Erzeugt aus `stammbaum/familie.ged` (tools/material.go). Alles über eine Person: `personen/<ID>.md`.
+- circle.intro: Erzeugt aus `tree/family.ged` (tools/material.go). Alles über eine Person: `personen/<ID>.md`.
 - circle.born: * {event}
 - circle.died: † {event}
 - circle.died_unknown: † (Datum unbekannt)
@@ -560,7 +560,7 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - reason.name: Name: {word}
 - reason.place: Ort: {word}
 - reason.job: Beruf: {word}
-- stoff.intro: Auszug aus STOFF.md (N), BEWEISKETTEN.md (K, KO = offene Ketten), WIDERSPRUECHE.md (W) und ZEITBILDER.md (Z):\nnur, was diese Personen nennt (Grund in der Tabelle). Absätze zu anderen Linien sind ausgelassen.\nÜBERHOLT und ENTFALLEN sind markiert: alter Stand, nicht erzählen. „Zeilen“ sind Zeilen dieser Datei (Read mit offset/limit).
+- stoff.intro: Auszug aus RAW-MATERIAL.md (N), PROOF-CHAINS.md (K, KO = offene Ketten), CONTRADICTIONS.md (W) und TIME-PICTURES.md (Z):\nnur, was diese Personen nennt (Grund in der Tabelle). Absätze zu anderen Linien sind ausgelassen.\nÜBERHOLT und ENTFALLEN sind markiert: alter Stand, nicht erzählen. „Zeilen“ sind Zeilen dieser Datei (Read mit offset/limit).
 - stoff.dropped_warning: ACHTUNG: ENTFALLEN – dieser Abschnitt gilt nicht mehr; nur als überholten Stand lesen.
 - stoff.superseded_warning: ACHTUNG: enthält ÜBERHOLT-Vermerke. Was in [ÜBERHOLT am …: …] steht, ist der alte Stand und gilt nicht mehr.
 - stoff.left_out: {n} Absätze zu Personen außerhalb des Personenkreises ausgelassen
@@ -583,7 +583,7 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - doc.rule: Das Dokument ist selbst die Quelle: lesen, eine eigene SOUR mit QUAY nach Inhalt anlegen und an die richtigen Personen hängen. Den `1 _UPL`-Block (Schlüssel, wer, wann) und den FILE-Pfad unverändert übernehmen, sonst findet „Meine Dokumente“ das Dokument nicht. `_STAT unassigned` erst löschen, wenn das Dokument richtig zugeordnet ist. Rückfrage an den Hochladenden: neue `_TODO` mit `_FOR` und `2 OBJE` auf das Dokument (AGENTS.md §5a, „Dokumente der Familie“).
 - doc.at_task: Aufgabe „{task}“ bei {at}
 - doc.link: {where}, Vorschlag {id}
-- doc.files_where: {files} (nach `make media` in scratchpad/urkunden/uploads/)
+- doc.files_where: {files} (nach `make media` in scratchpad/facsimiles/uploads/)
 - doc.unassigned: ja (niemand gewählt; die Verknüpfung an die eigene Person des Hochladenden ist vorläufig)
 - ahnen.title: Die Vorfahren von {name}
 - ahnen.stand: Stand: {date}

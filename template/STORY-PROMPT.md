@@ -9,7 +9,7 @@ the language the writer reads the language pack `tools/lang/<code>.md`, section 
 address, how uncertainty and memory sound, quotation marks, dates, example sentences. The checker reads its word
 lists from the same file; the lists at the end of this file add the family's own.
 
-The family reads **stories** in the app: one Markdown file per story, `geschichten/<schluessel>.md`, with a front
+The family reads **stories** in the app: one Markdown file per story, `stories/<schluessel>.md`, with a front
 matter that names the anchors in the tree (the reasoning behind this: `knowledge/STORIES.md`). One run writes
 **exactly one** story. The app shows it at the person, the family and the place, in "My stories" and in the reading
 mode by time; map, timeline and who is related to whom come from the tree, not from the story.
@@ -148,7 +148,7 @@ ONLY WHAT IS DOCUMENTED (the check tests it)
 - grundlage belegt: no year in the text may rest only on family sources. Family sources are recognised by the REFN
   marks on the SOUR record (`REFN FAMILIENANGABE` for relatives, `REFN EIGENE-ANGABE` for the researcher's own
   memories) or by a title starting "Mündliche Auskunft" ("oral information"), never by fixed source numbers.
-- Where a chain (BEWEISKETTEN.md) holds differently from an older note, the chain holds. ÜBERHOLT (superseded),
+- Where a chain (PROOF-CHAINS.md) holds differently from an older note, the chain holds. ÜBERHOLT (superseded),
   ENTFALLEN (dropped), REFN WIDERLEGT (disproved), STAT DISPROVEN: not as a fact, only in raetsel or legende.
 - No sentence about kinship without a look at the person file.
 
@@ -215,13 +215,13 @@ personen:                           # haupt: the story is about them; neben: par
   - {id: "@I2@", rolle: haupt}
 kanten: ["@I1@>@I3@", "@I1@=@I2@"]   # parent>child, couple=couple; only edges the story carries
 linien: [Muster]                    # surnames of the line (or a family "@F1@")
-orte:                               # only ids from orte.geojson (in orte.json: koordinaten_quelle orte.geojson), a year, one sentence for the map
+orte:                               # only ids from places.geojson (in orte.json: koordinaten_quelle places.geojson), a year, one sentence for the map
   - {ort: lindenau, jahr: 1902, text: "Im Sommer steht das Mühlrad in Lindenau still."}
 zeit: {von: 1902-05-01, bis: 1902-09-30}  # YYYY, YYYY-MM or YYYY-MM-DD
-epochen: [Kaiserreich]              # only names from epochen.tsv (fixed list; enter a new epoch there first)
+epochen: [Kaiserreich]              # only names from epochs.tsv (fixed list; enter a new epoch there first)
 belege: [K1, K2, "@S3@"]            # chains and sources; the app shows them beside the text
-zeitbilder: []                      # ### headings from ZEITBILDER.md whose years the text names (never the key of a time-picture story: that goes under verwandt)
-bilder:                             # path under scratchpad/urkunden/
+zeitbilder: []                      # ### headings from TIME-PICTURES.md whose years the text names (never the key of a time-picture story: that goes under verwandt)
+bilder:                             # path under scratchpad/facsimiles/
   - {datei: von-anna/foto-toepferei.jpeg, text: "Ein Satz Bildunterschrift."}
 verwandt: [der-brief]               # optional: stories that belong with this one without the text linking them
 gewicht: 3
@@ -277,7 +277,7 @@ rolle: genannt, nobody else; no kanten. The sentence links the story that tells 
 INVENT NOTHING
 Every historical statement stands in a general source that is listed in the front matter under quellen (titel and
 url): Wikipedia, a memorial site, a museum, a federal agency for civic education, specialist literature.
-ZEITBILDER.md sections are material (name them under zeitbilder); take over their statements marked [ALLGEMEIN]
+TIME-PICTURES.md sections are material (name them under zeitbilder); take over their statements marked [ALLGEMEIN]
 (general) or [ZU PRÜFEN] (to check) only after a source. What the sources do not say for certain sounds uncertain
 ("mostly", "often", "presumably"; in the language of the stories: language pack). Figures only from a source. No
 feelings, no scene with invented people.
@@ -287,8 +287,8 @@ WebSearch and WebFetch only with general terms ("Zunftzwang", "Zunftwesen"). Nev
 the tree in a search if it points to the family.
 ```
 
-Front matter: `art: zeit`, `warum: [WELT]`, `grundlage: belegt`, `epochen` (required, names from `epochen.tsv`), `zeit`
-(the span it tells about), `orte` only if the region is in `orte.geojson`, `quellen` (required):
+Front matter: `art: zeit`, `warum: [WELT]`, `grundlage: belegt`, `epochen` (required, names from `epochs.tsv`), `zeit`
+(the span it tells about), `orte` only if the region is in `places.geojson`, `quellen` (required):
 
 ```yaml
 quellen:
@@ -298,10 +298,10 @@ quellen:
 The check tests: epochen and quellen are there, personen only genannt, no kanten. Years may stand within the epochs and
 the time span; the other rules (names, words, length, address) apply as usual. A story that touches an epoch links
 its time picture only where a half sentence already fits, and otherwise names it under `verwandt`. The field
-`zeitbilder` is not for this: it takes `###` headings of `ZEITBILDER.md` (material whose years the text names),
+`zeitbilder` is not for this: it takes `###` headings of `TIME-PICTURES.md` (material whose years the text names),
 never the key of a time-picture story.
 
-## Lexicon (`lexikon/<schluessel>.md`)
+## Lexicon (`lexicon/<schluessel>.md`)
 
 A lexicon entry explains a word that stands in the stories or in the tree and that a teenager does not know
 (German examples: Hufner, Zunft, Seiler, Zehnt). The app shows it as an explanation at the word and on a
@@ -313,7 +313,7 @@ names).
 schluessel: hufner                  # = file name; a-z, 0-9, hyphens
 begriff: Hufner                     # as it stands in the stories or in the tree
 varianten: [Hüfner, Hufners]        # other spellings and forms; the endings of the language are recognised by Go itself (language pack, "Word endings")
-epoche: [kaiserreich]               # schluessel from epochen.tsv
+epoche: [kaiserreich]               # schluessel from epochs.tsv
 region: Umgebung von Lindenau
 quellen:
   - {titel: "Hufe", url: "https://de.wikipedia.org/wiki/Hufe"}
@@ -328,7 +328,7 @@ above him). Invent nothing: every statement stands in one of the sources; say di
 names them ("in some regions it was called …"). Terms and variants are unique across all entries; only
 words that occur (otherwise the check warns). No family in the entry, no method.
 
-## Translations (`geschichten/<schluessel>.<code>.md`)
+## Translations (`stories/<schluessel>.<code>.md`)
 
 A story is written once, in the language of this folder. Relatives who read another language get the same story
 in theirs: one file per language beside the story, named with the code of the language as the app writes it
@@ -384,28 +384,28 @@ On 3 May 1902 …
 
 A run (`cd server && make story KEY=… IDS="I1 I2" [CHAPTERS="…"] [TASK="…"]`) receives the task below
 with its values. MATERIAL is a folder written by Go (`make story-material`): `personenkreis.md`,
-`personen/<ID>.md` (everything about one person), `stoff.md` (the sections from STOFF.md, chains, contradictions and
+`personen/<ID>.md` (everything about one person), `stoff.md` (the sections from RAW-MATERIAL.md, chains, contradictions and
 time pictures about these people, with a table of contents of lines at the top), `bilder.tsv` (pictures with a path
-under `scratchpad/urkunden/`), `orte.json` (places with `schluessel` = id from orte.geojson), `geschichten.tsv` (all
+under `scratchpad/facsimiles/`), `orte.json` (places with `schluessel` = id from places.geojson), `geschichten.tsv` (all
 existing stories: schluessel, titel, kurz, hauptpersonen; the targets for references).
 
 **New or harvest** (Neu oder Ernte). Read this file completely, then the TASK, then from MATERIAL what you need
 (stoff.md through the table of contents, not entirely). If there is CHAPTERS (chapters from an older family book): they
 are the material and the tone; take over what carries, and strike address, method, chains of names and dates,
 transitions, the line of references and everything another story tells. Check every fact against the person files;
-what is not there drops out or is marked as a memory. Write exactly one file, `geschichten/<KEY>.md`, with the
+what is not there drops out or is marked as a memory. Write exactly one file, `stories/<KEY>.md`, with the
 full front matter (`stand.ged` = STATE, `status: entwurf`). Read your draft once as the reader it is for: does the
 first sentence put them somewhere, does every paragraph pass the measure of LENGTH, could the last sentence stand under
 another story? Then check it with `make -s -C tools stories-check KEY=<KEY>` and fix every finding until no ERROR
 comes any more. The caller checks once more afterwards.
 
-If `geschichten/<KEY>.md` is there already, the run is a **rewrite**: the old text is material like a chapter, not a
+If `stories/<KEY>.md` is there already, the run is a **rewrite**: the old text is material like a chapter, not a
 draft to polish. Tell the story anew by these rules from the person files and stoff.md; keep what carried, and keep the
 anchors of the front matter unless the new text needs others. `stand.ged` = STATE, `status: entwurf`: the family
 reads it again before it is shown. Say in the report what the old text had that the new one leaves out.
 
 **Correction** (Korrektur). The findings of the check are in the task, errors and warnings. Fix each in
-`geschichten/<KEY>.md`: add an anchor if the tree carries the statement (look it up in the person file), otherwise
+`stories/<KEY>.md`: add an anchor if the tree carries the statement (look it up in the person file), otherwise
 change or strike the sentence. Never keep a statement the tree does not carry. A warning is fixed like an error where
 its remedy is in the story (too many pictures: keep those closest to the text; a time picture that is too long; a
 paragraph without a narrative word). Where its remedy lies in the tree or with the family (a short form the tree does not know), leave the
@@ -417,8 +417,8 @@ first. If it is disproved: `art: legende`. For a source marked `REFN EIGENE-ANGA
 FAMILY.md says so): not as a legend, but rewrite it as documented or delete the story.
 
 **Translation** (Übersetzung; `cd server && make translation KEY=… LANG=<code>`). Read this file completely
-(especially "Translations"), the story `geschichten/<KEY>.md` and the language pack of LANG (first its
-section "For the writer", then its word lists). Write exactly one file, `geschichten/<KEY>.<LANG>.md`, with
+(especially "Translations"), the story `stories/<KEY>.md` and the language pack of LANG (first its
+section "For the writer", then its word lists). Write exactly one file, `stories/<KEY>.<LANG>.md`, with
 the front matter of a translation (`stand.original` = STATE, no `status` line: it follows its story). If the file
 is there already, the story has moved on: read both, bring the translation up to the story and change only what
 the story changed; a `status` line that stands there stays as it is. Then
@@ -427,35 +427,35 @@ file until no ERROR comes any more; never change the story. Report as answer, th
 over, which words stayed in the original, what a reader of that language should look at.
 
 **Time picture** (Zeitbild; `cd server && make time-picture KEY=… IDS="…" TASK="…"`). Read this file completely
-(especially "Time picture"), the TASK, `epochen.tsv`, the matching sections of `ZEITBILDER.md` and from MATERIAL
+(especially "Time picture"), the TASK, `epochs.tsv`, the matching sections of `TIME-PICTURES.md` and from MATERIAL
 the person files of the family members (IDS) for the one sentence about them, `geschichten.tsv` for the link to their
 story. Look up the general history with WebSearch and WebFetch (general terms only); sparingly: usually three to five
-good sources, do not read every page found. Write exactly one file, `geschichten/<KEY>.md`, with the full
+good sources, do not read every page found. Write exactly one file, `stories/<KEY>.md`, with the full
 front matter (`art: zeit`, `quellen`, `stand.ged` = STATE, `status: entwurf`), check it with `make -s -C tools
 stories-check KEY=<KEY>` (exactly so, with the relative path and without cd: only this call is
 allowed) and fix every finding. Report as answer, three lines: what the time picture explains, which sources, what
 stayed uncertain.
 
 **Lexicon** (Lexikon; `cd server && make lexicon TERMS="…"`). Read the section "Lexicon" of this file and
-`epochen.tsv`. For every term in TERMS: look up how it stands in `geschichten/*.md` and in the tree
-(`stammbaum/familie.ged`, read only) (spelling, forms, meaning in the sentence); look it up with WebSearch and WebFetch
-(only the term, never a name or place from the tree); write `lexikon/<schluessel>.md`. If a term stands neither in the
+`epochs.tsv`. For every term in TERMS: look up how it stands in `stories/*.md` and in the tree
+(`tree/family.ged`, read only) (spelling, forms, meaning in the sentence); look it up with WebSearch and WebFetch
+(only the term, never a name or place from the tree); write `lexicon/<schluessel>.md`. If a term stands neither in the
 stories nor in the tree, or you find no source that explains it: no file, name it in the report. Then `make -s -C
 tools stories-check`: no ERROR in the lexicon. Report as answer: one line per term (written, with source, or why
 not).
 
-Tools: Read, Grep, Glob, Write, Edit and the check; write only `geschichten/<KEY>.md` (Translation: only
-`geschichten/<KEY>.<LANG>.md`; Lexicon: only `lexikon/*.md`). No commit. Research only for time picture and lexicon: WebSearch and WebFetch for general history.
+Tools: Read, Grep, Glob, Write, Edit and the check; write only `stories/<KEY>.md` (Translation: only
+`stories/<KEY>.<LANG>.md`; Lexicon: only `lexicon/*.md`). No commit. Research only for time picture and lexicon: WebSearch and WebFetch for general history.
 Report as answer, three lines: what the story tells, what was struck, what is open.
 
 ---
 
-## Verbotene Wörter
+## Forbidden words
 
 Entries here add to the forbidden words of the language pack (`tools/lang/<code>.md`, "Forbidden words"): a list
 like the one of the surnames below, with `*` at the end of a word for "also with an ending".
 
-## Wörter, die auch Nachnamen sind
+## Words that are also surnames
 
 Surnames from the tree that are at the same time ordinary words or first names; the name probe skips them. The entries
 below are neutral examples: replace them with the surnames of your own tree that are also words or first names.
@@ -466,7 +466,7 @@ below are neutral examples: replace them with the surnames of your own tree that
 - Wagner
 - Sattler
 
-## Erzählwörter
+## Narrative words
 
 Entries here add to the narrative words of the language pack (`tools/lang/<code>.md`, "Narrative words"): a list
 like the one of the surnames above, with `*` at the end of a word for "also with an ending".

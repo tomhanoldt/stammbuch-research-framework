@@ -13,11 +13,13 @@ GONE := server/lauf.sh server/bilder.sh server/bilder-klein.sh server/dewarp/gla
 # One way of copying the owned folders, for `new` and `update`. knowledge/NOTES.md is where a research folder
 # collects what it learnt; server/bilder*.txt are its photo lists; the built programs (tools/tools,
 # nara-scrape/nara-scrape, nara-scrape/out/) stay behind.
-COPY_OWNED = for d in $(OWNED); do mkdir -p "$(DEST)/$$d" && rsync -a --exclude=/NOTES.md --exclude=/bilder.txt --exclude=/bilder-klein.txt --exclude=/tools --exclude=/nara-scrape --exclude=/out "$$d/" "$(DEST)/$$d/" || exit 1; done
+COPY_OWNED = for d in $(OWNED); do mkdir -p "$(DEST)/$$d" && rsync -a --exclude=/NOTES.md --exclude=/pictures.txt --exclude=/pictures-small.txt --exclude=/bilder.txt --exclude=/bilder-klein.txt --exclude=/tools --exclude=/nara-scrape --exclude=/out "$$d/" "$(DEST)/$$d/" || exit 1; done
 
 STAMP   := $(shell date +%Y%m%d-%H%M%S)
 EXAMPLE ?= $(CURDIR)/build/example-$(STAMP)
-STORY   := geschichten/die-schmiede-von-lindenau.md
+STORY   := stories/die-schmiede-von-lindenau.md
+# The names of a research folder's files and folders, today's and the ones from before 28 December 2026.
+include tools/names.mk
 
 YELLOW := $(shell tput -Txterm setaf 3)
 GREEN  := $(shell tput -Txterm setaf 2)
@@ -65,7 +67,7 @@ APP_NAME  = $(shell printf '%s' "$(or $(NAME),$(notdir $(abspath $(DEST)/..)))" 
 .PHONY: app
 app: ## Clone the app beside a research folder and wire the two: make app DEST=../muster/research PORT=8090 [NAME=muster]
 	@case "$(DEST)" in '~'*) echo 'ERROR: DEST starts with ~ and the shell did not expand it: write $$HOME/… or an absolute path' >&2; exit 1;; esac
-	@[ -f "$(DEST)/stammbaum/familie.ged" ] || { echo 'ERROR: DEST is no research folder (no stammbaum/familie.ged): make app DEST=<research folder> PORT=<free port>' >&2; exit 1; }
+	@[ -f "$(DEST)/tree/family.ged" ] || [ -f "$(DEST)/stammbaum/familie.ged" ] || { echo 'ERROR: DEST is no research folder (no tree/family.ged): make app DEST=<research folder> PORT=<free port>' >&2; exit 1; }
 	@case "$(PORT)" in ''|*[!0-9]*) echo 'ERROR: PORT is missing: a free port on this machine for this family'"'"'s webtrees, e.g. PORT=8090' >&2; exit 1;; esac
 	@[ ! -e "$(APP_DIR)" ] || { echo "ERROR: $(APP_DIR) exists already." >&2; exit 1; }
 	@! grep -q '^THEME' "$(DEST)/config.mk" || { echo "ERROR: $(DEST)/config.mk names an app already (THEME)." >&2; exit 1; }
@@ -84,7 +86,7 @@ app: ## Clone the app beside a research folder and wire the two: make app DEST=.
 .PHONY: update
 update: ## Refresh the knowledge and the tools of a research folder; the family's files stay: make update DEST=../muster/research
 	@case "$(DEST)" in '~'*) echo 'ERROR: DEST starts with ~ and the shell did not expand it: write $$HOME/… or an absolute path' >&2; exit 1;; esac
-	@[ -f "$(DEST)/stammbaum/familie.ged" ] || { echo 'ERROR: DEST is no research folder (no stammbaum/familie.ged): make update DEST=<research folder>' >&2; exit 1; }
+	@[ -f "$(DEST)/tree/family.ged" ] || [ -f "$(DEST)/stammbaum/familie.ged" ] || { echo 'ERROR: DEST is no research folder (no tree/family.ged): make update DEST=<research folder>' >&2; exit 1; }
 	@[ -z "$$(git -C "$(DEST)" status --porcelain -- $(OWNED) 2>/dev/null)" ] \
 		|| { echo "ERROR: $(DEST) has uncommitted changes in $(OWNED). Commit or revert them first, so that the update shows as one diff." >&2; exit 1; }
 	@$(COPY_OWNED)
@@ -97,13 +99,22 @@ test: ## Run the tests of the tools (Go: format, vet, tests) and of the picture 
 	@$(MAKE) --no-print-directory -C server pictures-test
 	@cd nara-scrape && { test -z "$$(gofmt -l .)" || { echo "not gofmt-clean:"; gofmt -l .; exit 1; }; } && go vet ./... && go test ./...
 
+.PHONY: example-old
+example-old: ## The same on a folder that still has the German names of before 28 December 2026: the tools read it as it is
+	@$(MAKE) --no-print-directory example OLD_NAMES=1 EXAMPLE="$(EXAMPLE)-old-names"
+
 .PHONY: example
 example: ## Build an invented family in build/ and run every check and the import files on it (nothing is sent to an app)
 	@$(MAKE) --no-print-directory new DEST="$(EXAMPLE)" > /dev/null
 	@cp -R example/. "$(EXAMPLE)/"
+	@# OLD_NAMES=1 (make example-old): every file and folder gets the name it had before 28 December 2026. The list
+	@# names a folder before what lies in it, so a file is looked for where its folder has just been moved to.
+	@[ -z "$(OLD_NAMES)" ] || { cd "$(EXAMPLE)" && for pair in $(foreach n,$(FAMILY_NAMES),'$(n)'); do now=$${pair%%|*}; old=$${pair##*|}; \
+		at="$$now"; [ -e "$$at" ] || at="$$(dirname "$$old")/$$(basename "$$now")"; \
+		[ ! -e "$$at" ] || [ "$$at" = "$$old" ] || mv "$$at" "$$old" || exit 1; done; }
 	@# a story is checked against the tree as it stood at the commit named in its head (stand.ged)
 	@git -C "$(EXAMPLE)" add -A && git -C "$(EXAMPLE)" -c user.name=example -c user.email=example@example.invalid commit -q -m "The invented example family"
-	@sed "s/ged: STAND/ged: $$(git -C "$(EXAMPLE)" rev-parse --short HEAD)/" "example/$(STORY)" > "$(EXAMPLE)/$(STORY)"
+	@sed "s/ged: STAND/ged: $$(git -C "$(EXAMPLE)" rev-parse --short HEAD)/" "example/$(STORY)" > "$(EXAMPLE)/$(if $(OLD_NAMES),geschichten,stories)/$(notdir $(STORY))"
 	@# the tools' own tests where a family runs them: in the copy, without the framework's folders beside it
 	$(MAKE) -C "$(EXAMPLE)/tools" check
 	$(MAKE) -C "$(EXAMPLE)/tools" sources

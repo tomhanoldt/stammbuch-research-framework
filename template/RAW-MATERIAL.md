@@ -2,7 +2,7 @@
 
 Material for the stories: side finds, namesakes, dead ends, context; everything that is not yet a story. The tools
 hand the sections that concern a story's people to the model that writes it (`make story`). Rules:
-`knowledge/STORIES.md`, `GESCHICHTEN-PROMPT.md`.
+`knowledge/STORIES.md`, `STORY-PROMPT.md`.
 
 Write in the family's language. Sections whose title starts with `0.` or `0a.` are rules and are never handed out.
 

@@ -36,7 +36,7 @@ make new DEST=$HOME/families/<name>/research    # refuses if the folder exists
 git -C $HOME/families/<name>/research add -A && git -C $HOME/families/<name>/research commit -m "Empty research folder"
 ```
 
-The stories are written in German unless you say otherwise: `make new DEST=… LANGUAGE=en` (packs: `de`, `en`, `es`). With another `LANGUAGE` than `de` the starter list of epochs (`epochen.tsv`) is still a
+The stories are written in German unless you say otherwise: `make new DEST=… LANGUAGE=en` (packs: `de`, `en`, `es`). With another `LANGUAGE` than `de` the starter list of epochs (`epochs.tsv`) is still a
 German list about German history: replace it before the first story.
 
 `make new` copies the knowledge, the tools and the empty working files and makes the folder a git repository.
@@ -88,14 +88,14 @@ home, what is told in the family, what the family decides (who may see what, how
 agents may do in portals), and the means. It takes about half an hour. From your answers the agent
 
 - fills in `FAMILY.md`,
-- enters the first three generations into `stammbaum/familie.ged`, every statement with you (or the relative who
+- enters the first three generations into `tree/family.ged`, every statement with you (or the relative who
   said it) as its source and the lowest rating,
 - writes a task for every "I don't know" and for every document at home that is not photographed yet,
-- sets up the search matrix (`PRUEFMATRIX.md`): the persons of the first three generations as rows, the sources that
+- sets up the search matrix (`SEARCH-MATRIX.md`): the persons of the first three generations as rows, the sources that
   suit their regions as columns,
 - proposes the three questions that open the most.
 
-Then photograph what is at home and put the pictures into `scratchpad/urkunden/von-<who>/`. The first real
+Then photograph what is at home and put the pictures into `scratchpad/facsimiles/von-<who>/`. The first real
 documents usually name the next generation.
 
 ## 5. Accounts, when they are worth it
@@ -110,9 +110,9 @@ You create accounts, sign in and pay. Write into `FAMILY.md` which accounts exis
 ## 6. The daily loop
 
 1. **A question** ("who were the parents of …?"). The main thread checks what is already proven or disproven
-   (`BEWEISKETTEN.md`, `PRUEFMATRIX.md`) and sends one background agent per independent question, with the brief
+   (`PROOF-CHAINS.md`, `SEARCH-MATRIX.md`) and sends one background agent per independent question, with the brief
    from `AGENTS.md` §4 and the experience for that source from `knowledge/sources/`.
-2. **A report** comes back into `scratchpad/recherche/`: what was read on the original, what is only a lead, what
+2. **A report** comes back into `scratchpad/reports/`: what was read on the original, what is only a lead, what
    was not found (with the control probe), what failed technically.
 3. **Working it in**, at four places: the tree (fact, source, rating), the proof chain, the raw material for
    stories, and the decision whether it becomes a story.

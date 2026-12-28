@@ -5,10 +5,10 @@ Every picture of a record the research rests on, one folder per source:
 | Folder | What |
 |---|---|
 | `archion/bilder/`, `ancestry/`, `familysearch/`, `myheritage/`, `arolsen/`, … | screenshots and downloads from a portal |
-| `zeitungen/<title-or-region>/` | newspaper pages (the page that was used; whole issues stay in `lokal/`) |
+| `zeitungen/<title-or-region>/` | newspaper pages (the page that was used; whole issues stay in `local/`) |
 | `adressbuecher/`, `verlustlisten/`, `volkszaehlung/`, … | by kind of record |
-| `von-<who>/` | what a relative brings: photos of certificates, letters, albums |
-| `buch-<short-title>/` | pages of a printed book, photographed |
+| `from-<who>/` | what a relative brings: photos of certificates, letters, albums |
+| `book-<short-title>/` | pages of a printed book, photographed |
 | `uploads/` | what the family uploads in the app (mirrored by `make media`; never rename) |
 
 **File names say what the picture shows**, so that a search over names finds it: place, kind and years of the book,
@@ -23,7 +23,7 @@ Rules:
   page head), then change every reference (tree, reports, chains).
 - Phone photos: crop and straighten with `cd server && make pictures` before the commit (look at every before/after
   pair). Shrink screenshots with `make pictures-small`; a cut-out of a film exposure is cropped, not shrunk: mark
-  it `voll` in `server/bilder-klein.txt` before the run.
+  it `voll` in `server/pictures-small.txt` before the run.
 - A scan with several photos: `cd tools && make pictures-split FILE=<path>` cuts it into one file per photo (preview
   in `build/bilder/teile/`, nothing here is touched); keep the sheet, and name the pieces by what they show.
 - A downloaded file is not trusted: a file ending in `.jpg` can be an error page. Check with `file`.
@@ -47,6 +47,6 @@ The address is the one YouTube or Vimeo gives for one video (`watch?v=<id>`, `ht
 or a playlist is no video. Before citing an address found on a blog, check that it is the video it claims to be:
 `https://www.youtube.com/oembed?url=<address>&format=json` (Vimeo: `https://vimeo.com/api/oembed.json?url=<address>`)
 returns its title and channel without loading the page. `make media` leaves it alone, the app shows it among the person's pictures and plays it only
-when a reader clicks (nothing is loaded from YouTube or Vimeo before). A story can show it too (`GESCHICHTEN-PROMPT.md`).
+when a reader clicks (nothing is loaded from YouTube or Vimeo before). A story can show it too (`STORY-PROMPT.md`).
 Anyone can take a video down: where it carries evidence, write what it says into the tree with the video as the
 source, as for a statement of a relative, and note the day it was seen.

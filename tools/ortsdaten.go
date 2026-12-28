@@ -10,7 +10,7 @@ package main
 //  1. MAP under a PLAC with exactly this text. Different MAPs for one text
 //     (building points) - the most frequent wins, a tie goes to the first in
 //     the file.
-//  2. orte.geojson, only a place whose whole name is the level's name.
+//  2. places.geojson, only a place whose whole name is the level's name.
 //  3. the centre (mean latitude and longitude) of the level's direct children.
 //
 // 0,0 is never a point: webtrees reads it as "no coordinates".
@@ -25,7 +25,7 @@ import (
 
 const (
 	sourceMap    = "MAP"
-	sourceOrte   = "orte.geojson"
+	sourceOrte   = "places.geojson"
 	sourceCentre = "centre"
 )
 

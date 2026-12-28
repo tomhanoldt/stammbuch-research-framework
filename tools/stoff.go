@@ -9,9 +9,9 @@ package main
 //  1. A unit names person IDs (@I12@; a chain only those of its line
 //     "Personen:"): it belongs if one of them is in the circle.
 //  2. A unit names no IDs: it belongs if it names a surname of the circle, a
-//     place of the circle's facts, or - only ZEITBILDER, only its headings - a
+//     place of the circle's facts, or - only TIME-PICTURES.md, only its headings - a
 //     word of their occupations.
-// Inside a STOFF.md section, paragraphs that name only people outside the
+// Inside a RAW-MATERIAL.md section, paragraphs that name only people outside the
 // circle are left out. Superseded text is kept and marked.
 //
 // The narrative files are read by their format: the heading of the open chains, the lines of a
@@ -344,10 +344,10 @@ func markSuperseded(u *StoffUnit, title string) {
 	u.Note = strings.Join(notes, "; ")
 }
 
-func notesUnits(text string, m stoffMatcher) []StoffUnit {
+func notesUnits(text string, m stoffMatcher, as string) []StoffUnit {
 	var out []StoffUnit
 	for i, s := range group(mdSections(text), 2) {
-		u := StoffUnit{Anchor: fmt.Sprintf("N%d", i+1), Origin: "STOFF.md › " + s.title}
+		u := StoffUnit{Anchor: fmt.Sprintf("N%d", i+1), Origin: as + " › " + s.title}
 		body := trimBlank(s.lines)
 		if rulesTitle.MatchString(s.title) {
 			u.Reason = tx("reason.rules")
@@ -370,7 +370,7 @@ func notesUnits(text string, m stoffMatcher) []StoffUnit {
 	return out
 }
 
-func chainUnits(text string, m stoffMatcher) []StoffUnit {
+func chainUnits(text string, m stoffMatcher, as string) []StoffUnit {
 	var out []StoffUnit
 	included := map[string]bool{}
 	secs := mdSections(text)
@@ -392,7 +392,7 @@ func chainUnits(text string, m stoffMatcher) []StoffUnit {
 		if !ok {
 			continue
 		}
-		u := StoffUnit{Anchor: "K" + k[1], Origin: "BEWEISKETTEN.md › " + s.title, Reason: reason, Persons: persons, body: body}
+		u := StoffUnit{Anchor: "K" + k[1], Origin: as + " › " + s.title, Reason: reason, Persons: persons, body: body}
 		for _, l := range body {
 			if st, ok := cutLabel(l, "chain.status"); ok {
 				if f := strings.Fields(st); len(f) > 0 {
@@ -429,7 +429,7 @@ func chainUnits(text string, m stoffMatcher) []StoffUnit {
 			}
 		}
 		if len(rows) > 2 {
-			u := StoffUnit{Anchor: "KO", Origin: "BEWEISKETTEN.md › " + s.title, Reason: tx("reason.open_chains"), body: rows}
+			u := StoffUnit{Anchor: "KO", Origin: as + " › " + s.title, Reason: tx("reason.open_chains"), body: rows}
 			markSuperseded(&u, s.title)
 			out = append(out, u)
 		}
@@ -437,7 +437,7 @@ func chainUnits(text string, m stoffMatcher) []StoffUnit {
 	return out
 }
 
-func contradictionUnits(text string, m stoffMatcher) []StoffUnit {
+func contradictionUnits(text string, m stoffMatcher, as string) []StoffUnit {
 	var out []StoffUnit
 	used := map[string]bool{}
 	for i, s := range group(mdSections(text), 2) {
@@ -453,14 +453,14 @@ func contradictionUnits(text string, m stoffMatcher) []StoffUnit {
 			anchor = "W" + n[1]
 		}
 		used[anchor] = true
-		u := StoffUnit{Anchor: anchor, Origin: "WIDERSPRUECHE.md › " + s.title, Reason: reason, Persons: persons, body: body}
+		u := StoffUnit{Anchor: anchor, Origin: as + " › " + s.title, Reason: reason, Persons: persons, body: body}
 		markSuperseded(&u, s.title)
 		out = append(out, u)
 	}
 	return out
 }
 
-func timeUnits(text string, m stoffMatcher) []StoffUnit {
+func timeUnits(text string, m stoffMatcher, as string) []StoffUnit {
 	var out []StoffUnit
 	parent := ""
 	n := 0
@@ -480,7 +480,7 @@ func timeUnits(text string, m stoffMatcher) []StoffUnit {
 		if !ok {
 			continue
 		}
-		u := StoffUnit{Anchor: "Z" + strconv.Itoa(n), Origin: "ZEITBILDER.md › " + parent + " › " + s.title,
+		u := StoffUnit{Anchor: "Z" + strconv.Itoa(n), Origin: as + " › " + parent + " › " + s.title,
 			Reason: reason, Persons: persons, body: body}
 		markSuperseded(&u, s.title)
 		out = append(out, u)
@@ -492,17 +492,20 @@ func timeUnits(text string, m stoffMatcher) []StoffUnit {
 func stoffMarkdown(title string, files []StoffFile, m stoffMatcher) (string, []StoffUnit, error) {
 	var units []StoffUnit
 	for _, f := range files {
-		switch filepath.Base(f.Name) {
-		case "STOFF.md":
-			units = append(units, notesUnits(f.Text, m)...)
-		case "BEWEISKETTEN.md":
-			units = append(units, chainUnits(f.Text, m)...)
-		case "WIDERSPRUECHE.md":
-			units = append(units, contradictionUnits(f.Text, m)...)
-		case "ZEITBILDER.md":
-			units = append(units, timeUnits(f.Text, m)...)
+		// (a file is known by its name, the one of today or the one it had: names.mk; what stoff.md
+		// says of a section's origin names the file as the folder has it)
+		as := filepath.Base(f.Name)
+		switch nameNow(f.Name) {
+		case "RAW-MATERIAL.md":
+			units = append(units, notesUnits(f.Text, m, as)...)
+		case "PROOF-CHAINS.md":
+			units = append(units, chainUnits(f.Text, m, as)...)
+		case "CONTRADICTIONS.md":
+			units = append(units, contradictionUnits(f.Text, m, as)...)
+		case "TIME-PICTURES.md":
+			units = append(units, timeUnits(f.Text, m, as)...)
 		default:
-			return "", nil, fmt.Errorf("unknown narrative file %s (expected STOFF.md, BEWEISKETTEN.md, WIDERSPRUECHE.md, ZEITBILDER.md)", f.Name)
+			return "", nil, fmt.Errorf("unknown narrative file %s (expected RAW-MATERIAL.md, PROOF-CHAINS.md, CONTRADICTIONS.md, TIME-PICTURES.md)", f.Name)
 		}
 	}
 

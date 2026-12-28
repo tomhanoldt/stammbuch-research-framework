@@ -1,7 +1,7 @@
 # Research reports
 
 One file per question: `<topic>.md`, written by the background agent that searched (AGENTS.md §4). A report is an
-interim result, not the state of knowledge: what holds goes into the tree, `BEWEISKETTEN.md` and the stories.
+interim result, not the state of knowledge: what holds goes into the tree, `PROOF-CHAINS.md` and the stories.
 The headings are fixed; the content is written in the family's language (transcriptions always in the language of
 the record) and may name living people. Reports never leave this folder.
 

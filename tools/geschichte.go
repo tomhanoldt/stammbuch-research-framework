@@ -1,6 +1,6 @@
 package main
 
-// Stories (geschichten/<schluessel>.md): what webtrees tells of the family
+// Stories (stories/<schluessel>.md): what webtrees tells of the family
 // (knowledge/STORIES.md). A story is Markdown with a head that names its
 // anchors in the tree - people with their role, edges, lines, places, a time
 // span, chains and sources, pictures. The tree stays the source of the facts;
@@ -9,7 +9,7 @@ package main
 //	head       fields, values and every anchor exist; no counter-evidence outside legends
 //	years      every year of the text hangs on an anchor
 //	names      every surname of the tree in the text belongs to an anchored person
-//	words      no research words, no address of the reader (the language pack, GESCHICHTEN-PROMPT.md)
+//	words      no research words, no address of the reader (the language pack, STORY-PROMPT.md)
 //	length     words against the kind of story, at most five pictures
 //	basis      "belegt" rests on more than the family's word; memories say so per paragraph
 //	pictures   every picture exists and every linked one is in the head
@@ -40,10 +40,11 @@ const (
 	kindWarning = "WARNING"
 	kindStale   = "STALE"
 
-	gedPath       = "stammbaum/familie.ged"
-	chainsPath    = "BEWEISKETTEN.md"
+	// (the tree and the chains as an earlier commit had them are read under the name they had then: showEither)
+	gedPath       = "tree/family.ged"
+	chainsPath    = "PROOF-CHAINS.md"
 	maxStoryWords = 1500
-	maxPictures   = 5 // pictures per story (GESCHICHTEN-PROMPT.md: mostly two to four)
+	maxPictures   = 5 // pictures per story (STORY-PROMPT.md: mostly two to four)
 )
 
 // storyPictureExt are the pictures a page shows inline (the app shows a PDF only as a link).
@@ -64,7 +65,7 @@ var (
 	storyBases   = []string{"belegt", "erschlossen", "erinnert", "ueberliefert", "gemischt"}
 	storyRoles   = []string{"haupt", "neben", "genannt"}
 	storyStates  = []string{"entwurf", "fertig", "veraltet"}
-	// The length of a story follows its material (GESCHICHTEN-PROMPT.md, LENGTH): the check has no number for
+	// The length of a story follows its material (STORY-PROMPT.md, LENGTH): the check has no number for
 	// it below maxStoryWords, where it is two stories and an error. A picture of a time explains one thing:
 	// above this the check warns.
 	storyMaxWords = map[string]int{"zeit": 350}
@@ -113,7 +114,7 @@ type StoryPlace struct {
 }
 
 type StoryPicture struct {
-	Datei string // below scratchpad/urkunden
+	Datei string // below scratchpad/facsimiles
 	Text  string
 }
 
@@ -124,7 +125,7 @@ type GeneralSource struct {
 	URL   string `json:"url"`
 }
 
-// Story is one file of geschichten/.
+// Story is one file of stories/.
 type Story struct {
 	File          string
 	Schluessel    string
@@ -143,7 +144,7 @@ type Story struct {
 	Epochen       []string
 	Quellen       []GeneralSource // general history: titel and url
 	Belege        []string        // K86, S7
-	Zeitbilder    []string        // headings of ZEITBILDER.md
+	Zeitbilder    []string        // headings of TIME-PICTURES.md
 	Bilder        []StoryPicture
 	Verwandt      []string // schluessel of related stories the text does not link
 	Gewicht       int
@@ -424,13 +425,13 @@ func ParseStory(file, src string) (*Story, []Finding) {
 
 // StoryInputs is what the check reads besides the stories.
 type StoryInputs struct {
-	GED        string         // stammbaum/familie.ged
-	Chains     string         // BEWEISKETTEN.md
-	Zeitbilder string         // ZEITBILDER.md
-	Prompt     string         // GESCHICHTEN-PROMPT.md: the family's own word lists, added to the language pack's
-	Epochen    string         // epochen.tsv
-	Places     []PlaceFeature // orte.geojson
-	Urkunden   string         // scratchpad/urkunden, where the pictures lie
+	GED        string         // tree/family.ged
+	Chains     string         // PROOF-CHAINS.md
+	Zeitbilder string         // TIME-PICTURES.md
+	Prompt     string         // STORY-PROMPT.md: the family's own word lists, added to the language pack's
+	Epochen    string         // epochs.tsv
+	Places     []PlaceFeature // places.geojson
+	Urkunden   string         // scratchpad/facsimiles, where the pictures lie
 	// Old returns a file of the repo as it was at a commit (git show), for staleness.
 	Old func(commit, file string) (string, error)
 }
@@ -450,7 +451,7 @@ type StoryWorld struct {
 	zeitbilder map[string]string
 	epochs     []Epoch
 	epochNames map[string]Epoch
-	placeNames map[string]treePlace // id of orte.geojson -> the place as the tree writes it
+	placeNames map[string]treePlace // id of places.geojson -> the place as the tree writes it
 	forbidden  []wordRule
 	narrative  []wordRule
 	common     map[string]bool
@@ -493,9 +494,11 @@ func NewStoryWorld(in StoryInputs) (*StoryWorld, error) {
 	// the words of the language come from its pack; what the family lists in its prompt
 	// file is added, and the surnames that are also words are the family's alone
 	lists := promptLists(in.Prompt)
-	w.forbidden = addWordRules(lang.forbidden[:len(lang.forbidden):len(lang.forbidden)], lists["Verbotene Wörter"])
-	w.narrative = addWordRules(lang.narrative[:len(lang.narrative):len(lang.narrative)], lists["Erzählwörter"])
-	for _, e := range lists["Wörter, die auch Nachnamen sind"] {
+	// (the headings of the three lists are English; a prompt file from before 28 December 2026 has German ones)
+	list := func(now, old string) []string { return append(lists[now], lists[old]...) }
+	w.forbidden = addWordRules(lang.forbidden[:len(lang.forbidden):len(lang.forbidden)], list("Forbidden words", "Verbotene Wörter"))
+	w.narrative = addWordRules(lang.narrative[:len(lang.narrative):len(lang.narrative)], list("Narrative words", "Erzählwörter"))
+	for _, e := range list("Words that are also surnames", "Wörter, die auch Nachnamen sind") {
 		w.common[foldName(e)] = true
 	}
 	for _, p := range tree.People {
@@ -702,15 +705,15 @@ func (w *StoryWorld) checkHead(s *Story, add addFunc) []string {
 	}
 	for _, o := range s.Orte {
 		if _, ok := w.places[o.Ort]; !ok && o.Ort != "" {
-			add(kindError, 0, "place %s is not in orte.geojson", o.Ort)
+			add(kindError, 0, "place %s is not in places.geojson", o.Ort)
 		} else if land, _ := w.placeLand(o.Ort); ok && land == "" {
-			add(kindError, 0, "place %s: no country (the tree writes it in no PLAC; add land and region in orte.geojson)", o.Ort)
+			add(kindError, 0, "place %s: no country (the tree writes it in no PLAC; add land and region in places.geojson)", o.Ort)
 		}
 	}
 	for _, b := range s.Belege {
 		if strings.HasPrefix(b, "K") {
 			if _, ok := w.chains[b]; !ok {
-				add(kindError, 0, "chain %s is not in BEWEISKETTEN.md", b)
+				add(kindError, 0, "chain %s is not in PROOF-CHAINS.md", b)
 			}
 		} else if rec := w.nodes[b]; rec == nil || rec.Tag != "SOUR" {
 			add(kindError, 0, "source @%s@ is not in the tree", b)
@@ -718,12 +721,12 @@ func (w *StoryWorld) checkHead(s *Story, add addFunc) []string {
 	}
 	for _, e := range s.Epochen {
 		if _, ok := w.epochNames[e]; !ok {
-			add(kindError, 0, "epoch %q is not in epochen.tsv (name the epoch by its name there)", e)
+			add(kindError, 0, "epoch %q is not in epochs.tsv (name the epoch by its name there)", e)
 		}
 	}
 	for _, z := range s.Zeitbilder {
 		if _, ok := w.zeitbilder[z]; !ok {
-			add(kindError, 0, "time picture %q is no ### heading in ZEITBILDER.md (a time-picture story, art: zeit, is linked under verwandt or in the text, not here)", z)
+			add(kindError, 0, "time picture %q is no ### heading in TIME-PICTURES.md (a time-picture story, art: zeit, is linked under verwandt or in the text, not here)", z)
 		}
 	}
 	for _, e := range s.ErinnertVon {
@@ -737,7 +740,7 @@ func (w *StoryWorld) checkHead(s *Story, add addFunc) []string {
 			continue
 		}
 		if st, err := os.Stat(filepath.Join(w.urkunden, b.Datei)); err != nil || st.IsDir() {
-			add(kindError, 0, "picture %s is missing under scratchpad/urkunden", b.Datei)
+			add(kindError, 0, "picture %s is missing under scratchpad/facsimiles", b.Datei)
 		}
 		if !storyPictureExt[strings.ToLower(filepath.Ext(b.Datei))] {
 			add(kindError, 0, "picture %s: allowed are jpg, jpeg, png, gif, webp (a PDF shows no page)", b.Datei)
@@ -853,7 +856,7 @@ func (w *StoryWorld) allowedYears(s *Story, fams []string) map[int]bool {
 // only named.
 func checkTimePicture(s *Story, add addFunc) {
 	if len(s.Epochen) == 0 {
-		add(kindError, 0, "art zeit needs epochen (names from epochen.tsv)")
+		add(kindError, 0, "art zeit needs epochen (names from epochs.tsv)")
 	}
 	if len(s.Quellen) == 0 {
 		add(kindError, 0, "art zeit needs quellen: general sources with titel and url")
@@ -1035,7 +1038,7 @@ func checkWordRules(s *Story, forbidden []wordRule, add addFunc) {
 	lower := strings.ToLower(maskQuotes(maskLinkTargets(s.Body)))
 	for _, r := range forbidden {
 		for _, i := range findWord(lower, r) {
-			add(kindError, s.lineAt(i), "research word %q (tools/lang/%s.md, Forbidden words; additions: GESCHICHTEN-PROMPT.md, Verbotene Wörter)", r.show, lang.Code)
+			add(kindError, s.lineAt(i), "research word %q (tools/lang/%s.md, Forbidden words; additions: STORY-PROMPT.md, Forbidden words)", r.show, lang.Code)
 		}
 	}
 	for _, r := range lang.address {
@@ -1186,7 +1189,7 @@ func (w *StoryWorld) checkBasis(s *Story, fams []string, add addFunc) {
 			needs = !hasDocumented
 		}
 		if needs && !w.narrativeWord(p.text) {
-			add(kindError, s.lineAt(p.off), "a paragraph without evidence needs a narrative word (tools/lang/%s.md, Narrative words; additions: GESCHICHTEN-PROMPT.md, Erzählwörter), so that readers see where it comes from", lang.Code)
+			add(kindError, s.lineAt(p.off), "a paragraph without evidence needs a narrative word (tools/lang/%s.md, Narrative words; additions: STORY-PROMPT.md, Narrative words), so that readers see where it comes from", lang.Code)
 		}
 	}
 }
@@ -1258,11 +1261,11 @@ func (w *StoryWorld) oldState(commit string) (map[string]*gedNode, map[string]st
 	if w.old == nil {
 		return nil, nil, errors.New("no access to earlier states")
 	}
-	ged, err := w.old(commit, gedPath)
+	ged, err := showEither(w.old, commit, gedPath)
 	if err != nil {
 		return nil, nil, err
 	}
-	md, err := w.old(commit, chainsPath)
+	md, err := showEither(w.old, commit, chainsPath)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -1452,7 +1455,7 @@ func (w *StoryWorld) Herkunft(s *Story) string {
 }
 
 // placeShort is the fallback name of a place the tree does not write: the historical name of
-// orte.geojson without its alternatives and its district ("Lindenau / Lindenau
+// places.geojson without its alternatives and its district ("Lindenau / Lindenau
 // Nr. 12 (Musterkreis)" is Lindenau).
 func placeShort(f PlaceFeature) string {
 	name, _, _ := strings.Cut(f.Name, " / ")
@@ -1462,11 +1465,11 @@ func placeShort(f PlaceFeature) string {
 	return firstPart(f.Today)
 }
 
-// treePlace is a place of orte.geojson as the tree writes it: the first part
+// treePlace is a place of places.geojson as the tree writes it: the first part
 // of its PLAC, and the whole PLAC it stands in ("" when the tree has none).
 type treePlace struct{ name, plac string }
 
-// treePlaceNames names every place of orte.geojson as the tree writes it: the
+// treePlaceNames names every place of places.geojson as the tree writes it: the
 // first part of the PLAC lines that match it (the most frequent), else the
 // longest place of the tree its name contains outside a remark in brackets
 // (Kirche Lindenau (Tochterkirche von Altstadt) is Lindenau), then inside one,
@@ -1544,7 +1547,7 @@ func treePlaceNames(nodes map[string]*gedNode, features []PlaceFeature) map[stri
 
 func (w *StoryWorld) placeName(id string) string { return w.placeNames[id].name }
 
-// placeLand is the country and region of a place: written in orte.geojson,
+// placeLand is the country and region of a place: written in places.geojson,
 // else from the PLAC the tree writes it in.
 func (w *StoryWorld) placeLand(id string) (land, region string) {
 	if f := w.places[id]; f.Land != "" {

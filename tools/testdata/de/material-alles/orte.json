@@ -37,7 +37,7 @@
     "status": "BELEG",
     "lat": 51.4,
     "lon": 11.4,
-    "koordinaten_quelle": "orte.geojson",
+    "koordinaten_quelle": "places.geojson",
     "personen": [
       "@I1@"
     ],

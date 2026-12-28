@@ -9,12 +9,13 @@
 # (de, en, es); the default is German.
 # LANGUAGE := de
 
-# The language the working files are written in (research reports, STOFF.md, WIDERSPRUECHE.md, METHODIK.md,
+# The language the working files are written in (research reports, RAW-MATERIAL.md, CONTRADICTIONS.md, METHODS.md,
 # briefs for agents): what the family does not read. The default is LANGUAGE. No tool reads this: it is a
 # rule for whoever writes these files (AGENTS.md, "Hard rules"). Set once and kept: changing it later means
 # two languages in the working files.
 # WORK_LANGUAGE := en
 
-# Folders under scratchpad/urkunden that hold phone photos for `make pictures`.
-# Default: every folder named von-* (what relatives bring) or buch-* (photographed books).
-# BILDER_ORDNER := von-oma buch-chronik
+# Folders under scratchpad/facsimiles that hold phone photos for `make pictures`.
+# Default: every folder named from-* (what relatives bring) or book-* (photographed books); von-* and buch-*,
+# as they were called until 28 December 2026, count too.
+# BILDER_ORDNER := from-grandma book-chronicle

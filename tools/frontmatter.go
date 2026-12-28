@@ -1,8 +1,8 @@
 package main
 
-// The head of a story (geschichten/<schluessel>.md) is YAML between two lines
+// The head of a story (stories/<schluessel>.md) is YAML between two lines
 // "---". The repo has no YAML library and gets none for this: the reader below
-// knows exactly the part of YAML the heads use (GESCHICHTEN-PROMPT.md) and
+// knows exactly the part of YAML the heads use (STORY-PROMPT.md) and
 // refuses everything else with the line, so a head never means something
 // other than it looks.
 //

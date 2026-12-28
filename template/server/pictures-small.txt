@@ -1,5 +1,5 @@
 # Exceptions checked by hand for `make pictures-small` (server/pictures-small.sh).
-# One line each: <path under scratchpad/urkunden, as ./…, or a shell pattern> <words>   # reason
+# One line each: <path under scratchpad/facsimiles, as ./…, or a shell pattern> <words>   # reason
 #   grau    PNG in greyscale, although the measurement finds colour: the colour comes only from controls
 #           of the viewer (slider, magnifier, plus) or from own labels, the document itself is grey
 #   farbig  PNG left in colour, although the measurement says sepia: the colour carries information

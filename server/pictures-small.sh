@@ -1,5 +1,5 @@
 #!/bin/sh
-# Shrink facsimiles under scratchpad/urkunden without losing legibility. Runs in the
+# Shrink facsimiles under scratchpad/facsimiles without losing legibility. Runs in the
 # ImageMagick container (make pictures-small), never on the host. File name and extension stay the same
 # (the GEDCOM refers to them with FILE); the result replaces the file only if it is smaller
 # (JPEG and PDF: at least 10 % smaller).
@@ -8,7 +8,7 @@
 #   PNG   crops (ARCHION, FamilySearch, Ancestry, Poland, newspapers): alpha channel removed (all opaque),
 #         8 bit, long edge at most 3000 px, PNG compression 9. Greyscale only if the picture is already grey,
 #         sepia or tinted in one colour (microfilm blue): no pixel with colour outside red-yellow or blue.
-#         Stamps, red ink and marks stay coloured. Exceptions checked by hand: bilder-klein.txt.
+#         Stamps, red ink and marks stay coloured. Exceptions checked by hand: pictures-small.txt.
 #   JPEG  only scale, do not crop: long edge at most 2400 px, quality 85, metadata removed
 #         (first rotate upright by EXIF). Only if longer than 2400 px or larger than 600 KB; a photo
 #         cleaned by pictures.sh (comment "bereinigt (make pictures)") only if longer than 2400 px.
@@ -22,7 +22,7 @@
 # gets its pixels turned, whether shrinking it saves anything or not. Not every program reads that note, and
 # the next one that touches the file may drop it and leave the picture lying on its side for good.
 #
-# Exceptions in bilder-klein.txt (ANGABEN), one line per file or shell pattern (./familysearch/*-ausschnitt.png):
+# Exceptions in pictures-small.txt (ANGABEN), one line per file or shell pattern (./familysearch/*-ausschnitt.png):
 #   grau | farbig   PNG: greyscale or colour, instead of the measurement
 #   voll            keep the size: a cut-out of a film exposure or a scan is kept at the resolution it was cut
 #                   at, because shrinking it would make the handwriting unreadable. A PNG is still made
@@ -32,7 +32,7 @@
 # even if it stayed unchanged. If a file stands there with its current checksum, it is
 # skipped; if the file changes later (new photo, pictures.sh), it is processed again.
 #
-# Call in the container: pictures-small.sh [./path ...] (without paths: all)   Environment: U=<urkunden> (default /u), ONLY=png|jpg|pdf (otherwise all),
+# Call in the container: pictures-small.sh [./path ...] (without paths: all)   Environment: U=<the facsimiles> (default /u), ONLY=png|jpg|pdf (otherwise all),
 # OUT=<folder>: trial, writes results only there, replaces nothing, does not maintain the memory list.
 set -eu
 
@@ -40,7 +40,8 @@ U=${U:-/u}
 ONLY=${ONLY:-}
 OUT=${OUT:-}
 LISTE=$U/.verkleinert
-ANGABEN=${ANGABEN:-/s/bilder-klein.txt}
+# (the list of exceptions: pictures-small.txt, or pictures-small.txt in a folder from before the names changed)
+ANGABEN=${ANGABEN:-$([ -f /s/bilder-klein.txt ] && echo /s/bilder-klein.txt || echo /s/pictures-small.txt)}
 MARKE="bereinigt (make pictures)"   # marker in the JPEG comment, written by pictures.sh: stays as it is
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
@@ -56,7 +57,7 @@ fremdfarbe() {
     -delete 0-5,7-9 -format '%[fx:mean] ' info: | awk '{ print ($1 < $2 ? $1 : $2) }'
 }
 
-# The words of bilder-klein.txt for a file: every line whose first column (the path as find prints it, ./…, or
+# The words of pictures-small.txt for a file: every line whose first column (the path as find prints it, ./…, or
 # a shell pattern) fits it; up to a #.
 angaben() {
   [ -f "$ANGABEN" ] || return 0
@@ -67,7 +68,7 @@ angaben() {
   done < "$ANGABEN"
 }
 
-# voll in bilder-klein.txt: the file keeps its size.
+# voll in pictures-small.txt: the file keeps its size.
 voll() {
   case " $(angaben "$1" | tr '\n' ' ') " in *" voll "*) return 0 ;; esac
   return 1
@@ -138,7 +139,7 @@ seiten() {
 
 cd "$U"
 if [ $# -gt 0 ]; then printf '%s\n' "$@"; else
-  find . -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.pdf' \) ! -path './lokal/*' | sort
+  find . -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.pdf' \) ! -path './local/*' ! -path './lokal/*' | sort
 fi | while IFS= read -r f; do
   case "$f" in
     *.[pP][nN][gG]) gruppe=png ;;

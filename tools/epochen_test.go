@@ -32,17 +32,17 @@ func TestParseEpochsReadsTheList(t *testing.T) {
 func TestParseEpochsRefusesBadLines(t *testing.T) {
 	head := "schluessel\tname\tvon\tbis\tregion\tkurz\n"
 	for want, src := range map[string]string{
-		"epochen.tsv: the first line must be":                     "name\tvon\n",
-		"epochen.tsv:2: 5 columns, expected 6":                    head + "a\tA\t1900\t1910\tDeutschland\n",
-		`schluessel "Kaiser Reich": only a-z, 0-9 and hyphens`:    head + "Kaiser Reich\tKaiserreich\t1871\t1918\t\tKurz.\n",
-		"epochen.tsv:2: von and bis are years":                    head + "a\tA\tum 1900\t1910\t\tKurz.\n",
-		"epochen.tsv:2: bis 1910 is before von 1920":              head + "a\tA\t1920\t1910\t\tKurz.\n",
-		"epochen.tsv:2: kurz is missing":                          head + "a\tA\t1900\t1910\t\t\n",
-		"epochen.tsv:3: schluessel a is there twice":              head + "a\tA\t1900\t1910\t\tKurz.\na\tB\t1900\t1910\t\tKurz.\n",
-		"epochen.tsv:3: name A is there twice":                    head + "a\tA\t1900\t1910\t\tKurz.\nb\tA\t1900\t1910\t\tKurz.\n",
-		"epochen.tsv:2: name is missing":                          head + "a\t\t1900\t1910\t\tKurz.\n",
-		"epochen.tsv: no epochs":                                  head,
-		"epochen.tsv: the first line must be \"schluessel\\tname": "",
+		"epochs.tsv: the first line must be":                     "name\tvon\n",
+		"epochs.tsv:2: 5 columns, expected 6":                    head + "a\tA\t1900\t1910\tDeutschland\n",
+		`schluessel "Kaiser Reich": only a-z, 0-9 and hyphens`:   head + "Kaiser Reich\tKaiserreich\t1871\t1918\t\tKurz.\n",
+		"epochs.tsv:2: von and bis are years":                    head + "a\tA\tum 1900\t1910\t\tKurz.\n",
+		"epochs.tsv:2: bis 1910 is before von 1920":              head + "a\tA\t1920\t1910\t\tKurz.\n",
+		"epochs.tsv:2: kurz is missing":                          head + "a\tA\t1900\t1910\t\t\n",
+		"epochs.tsv:3: schluessel a is there twice":              head + "a\tA\t1900\t1910\t\tKurz.\na\tB\t1900\t1910\t\tKurz.\n",
+		"epochs.tsv:3: name A is there twice":                    head + "a\tA\t1900\t1910\t\tKurz.\nb\tA\t1900\t1910\t\tKurz.\n",
+		"epochs.tsv:2: name is missing":                          head + "a\t\t1900\t1910\t\tKurz.\n",
+		"epochs.tsv: no epochs":                                  head,
+		"epochs.tsv: the first line must be \"schluessel\\tname": "",
 	} {
 		if _, err := ParseEpochs(src); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("want an error with %q, got %v", want, err)
@@ -53,7 +53,7 @@ func TestParseEpochsRefusesBadLines(t *testing.T) {
 func TestStoryEpochsMustBeInTheList(t *testing.T) {
 	w := storyWorld(t)
 	_, fs := checkOne(t, w, strings.Replace(goodStory, "epochen: [Weimarer Republik]", "epochen: [Weimarer Republik, Wilhelminische Zeit]", 1))
-	if got := findingTexts(fs, kindError); !strings.Contains(got, "epoch \"Wilhelminische Zeit\" is not in epochen.tsv") {
+	if got := findingTexts(fs, kindError); !strings.Contains(got, "epoch \"Wilhelminische Zeit\" is not in epochs.tsv") {
 		t.Errorf("unknown epoch not reported:\n%s", got)
 	}
 	_, fs = checkOne(t, w, goodStory)

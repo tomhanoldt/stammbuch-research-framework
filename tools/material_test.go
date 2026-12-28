@@ -246,7 +246,7 @@ func writeMaterialFixture(t *testing.T) (string, MaterialSources) {
 }
 
 var stoffFixture = []StoffFile{
-	{Name: "STOFF.md", Text: `# Notizen
+	{Name: "RAW-MATERIAL.md", Text: `# Notizen
 
 ## 0. Regeln
 So wird geschrieben.
@@ -268,7 +268,7 @@ So wird geschrieben.
 ## III. Die Neumanns
 Die Neumanns waren Köhler. [ÜBERHOLT am 1.1.2000: früher hieß es Flößer]
 `},
-	{Name: "BEWEISKETTEN.md", Text: `# Beweisketten
+	{Name: "PROOF-CHAINS.md", Text: `# Beweisketten
 
 ## Inhalt
 
@@ -302,7 +302,7 @@ Früher über Karl @I2@.
 ## Altes
 Karl @I2@ irgendwo.
 `},
-	{Name: "WIDERSPRUECHE.md", Text: `# Widersprüche
+	{Name: "CONTRADICTIONS.md", Text: `# Widersprüche
 
 ## 1. Zwei Sterbedaten für Otto
 Otto Neumann starb 1939 oder 1940.
@@ -322,7 +322,7 @@ Otto Neumann lehrt uns etwas.
 ## 5. Noch einmal Otto
 Otto Neumann.
 `},
-	{Name: "ZEITBILDER.md", Text: `# Zeitbilder
+	{Name: "TIME-PICTURES.md", Text: `# Zeitbilder
 
 ## Köhlerei
 
@@ -423,19 +423,19 @@ func TestStoffTakesOnlyTheCircle(t *testing.T) {
 	}
 	md := readFile(t, filepath.Join(out, "stoff.md"))
 	for _, want := range []string{
-		"STOFF.md › 0. Regeln",
+		"RAW-MATERIAL.md › 0. Regeln",
 		"make buch", // a code block is no heading
-		"STOFF.md › I. Die Töpferei",
+		"RAW-MATERIAL.md › I. Die Töpferei",
 		"Berta @I3@ führte die Töpferei.",
 		"Ein Satz ohne Person.",
-		"STOFF.md › III. Die Neumanns",
+		"RAW-MATERIAL.md › III. Die Neumanns",
 		"ÜBERHOLT",
-		"BEWEISKETTEN.md › K1.",
+		"PROOF-CHAINS.md › K1.",
 		"ENTFALLEN",        // K3 names I2: kept, but marked
 		"Ottos Vater (K1)", // open chain row of an included chain
-		"WIDERSPRUECHE.md › 1. Zwei Sterbedaten für Otto",
-		"ZEITBILDER.md › Köhlerei › Was ein Meilerknecht war",
-		"ZEITBILDER.md › Orte › Lindenau im Wandel",
+		"CONTRADICTIONS.md › 1. Zwei Sterbedaten für Otto",
+		"TIME-PICTURES.md › Köhlerei › Was ein Meilerknecht war",
+		"TIME-PICTURES.md › Orte › Lindenau im Wandel",
 	} {
 		if !strings.Contains(md, want) {
 			t.Errorf("stoff.md lacks %q", want)
@@ -501,7 +501,7 @@ func TestBilderTSV(t *testing.T) {
 		!video.Allowed || video.Title != "Karl erzählt von der Töpferei" {
 		t.Errorf("video row = %+v", video)
 	}
-	// a FILE is its path below scratchpad/urkunden: a file of the same name elsewhere is not it
+	// a FILE is its path below scratchpad/facsimiles: a file of the same name elsewhere is not it
 	if karte, ok := byObj["@O5@"]; !ok || karte.Path != "" {
 		t.Errorf("urkunden/karte.png is missing below the pictures, but its row is %+v (%v)", karte, ok)
 	}
@@ -532,7 +532,7 @@ func TestOrteJSON(t *testing.T) {
 		t.Fatalf("Lindenau missing: %+v", places)
 	}
 	if l.Lat != 51.4 || l.Lon != 11.4 || l.Short != "Lindenau" {
-		t.Errorf("Lindenau = %+v (orte.geojson point and short name)", l)
+		t.Errorf("Lindenau = %+v (places.geojson point and short name)", l)
 	}
 	if strings.Join(l.Persons, " ") != "@I1@ @I2@ @I3@" {
 		t.Errorf("Lindenau persons = %v", l.Persons)
@@ -544,7 +544,7 @@ func TestOrteJSON(t *testing.T) {
 		t.Error("each place needs a short text")
 	}
 	if strings.Contains(strings.Join(l.FromOrte, "|"), "Fremder Hahn") {
-		t.Errorf("lines of orte.geojson naming nobody of the circle are dropped: %v", l.FromOrte)
+		t.Errorf("lines of places.geojson naming nobody of the circle are dropped: %v", l.FromOrte)
 	}
 	// Brückstadt has no MAP and no feature: listed, but without a point.
 	if b, ok := byKey["brueckstadt"]; !ok {
@@ -565,7 +565,7 @@ func TestOrteJSON(t *testing.T) {
 
 func TestStoffRefusesADoubleAnchor(t *testing.T) {
 	dir, src := writeMaterialFixture(t)
-	src.Stoff = []StoffFile{{Name: "BEWEISKETTEN.md", Text: "# Ketten\n\n## K1. Erste.\nPersonen: @I2@\n\n## K1. Zweite.\nPersonen: @I4@\n"}}
+	src.Stoff = []StoffFile{{Name: "PROOF-CHAINS.md", Text: "# Ketten\n\n## K1. Erste.\nPersonen: @I2@\n\n## K1. Zweite.\nPersonen: @I4@\n"}}
 	_, err := WriteMaterial(annaCircle, src, filepath.Join(dir, "arbeit"))
 	if err == nil || !strings.Contains(err.Error(), "anchor K1 twice: ") {
 		t.Errorf("two chains K1 must be refused, got %v", err)
@@ -641,7 +641,7 @@ func TestWriteMaterialForThePeopleOfAStory(t *testing.T) {
 	}
 	src.Stoff = []StoffFile{{Name: "NOTIZEN.md", Text: "# Notizen\n"}}
 	if _, err := WriteMaterial([]string{"I2"}, src, out); err == nil ||
-		err.Error() != "unknown narrative file NOTIZEN.md (expected STOFF.md, BEWEISKETTEN.md, WIDERSPRUECHE.md, ZEITBILDER.md)" {
+		err.Error() != "unknown narrative file NOTIZEN.md (expected RAW-MATERIAL.md, PROOF-CHAINS.md, CONTRADICTIONS.md, TIME-PICTURES.md)" {
 		t.Errorf("a narrative file the tool does not know must be refused, got %v", err)
 	}
 }

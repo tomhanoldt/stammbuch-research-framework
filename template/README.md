@@ -1,8 +1,8 @@
 # Research folder
 
-The research of one family: the tree (`stammbaum/familie.ged`), the facsimiles (`scratchpad/urkunden/`), the
-reports of every search (`scratchpad/recherche/`), the proof chains (`BEWEISKETTEN.md`) and the stories
-(`geschichten/`). **Private**: it holds facts about living people.
+The research of one family: the tree (`tree/family.ged`), the facsimiles (`scratchpad/facsimiles/`), the
+reports of every search (`scratchpad/reports/`), the proof chains (`PROOF-CHAINS.md`) and the stories
+(`stories/`). **Private**: it holds facts about living people.
 
 Who the family is and what it decided: `FAMILY.md`. How agents work here: `AGENTS.md`. What is known about
 sources, evidence and writing: `knowledge/` (a copy of the Stammbuch research framework; what this research learns
@@ -16,12 +16,12 @@ cd server && make import
 ```
 
 That builds into `build/` (git-ignored): `familie-import.ged` (the tree with proof chains, stories, documents and
-coordinates), `places/` (place data), `media/` (the facsimiles the tree names) and `geschichten/`, and calls the
+coordinates), `places/` (place data), `media/` (the facsimiles the tree names) and `stories/`, and calls the
 app's own import. Before that it checks the stories against the tree and that everything shown has a source, and
 it backs up the app's data.
 
 What relatives change in the app stays there as open suggestions: `make suggestions` collects them into
-`scratchpad/vorschlaege/offen.md`, and `make import` waits until they are worked in and ticked off with
+`scratchpad/suggestions/open.md`, and `make import` waits until they are worked in and ticked off with
 `make suggestions-done IDS="…"` (`AGENTS.md` §5a).
 
 | Command | What it does |

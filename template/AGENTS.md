@@ -19,14 +19,14 @@ itself is in `FAMILY.md`. If it still shows its placeholders (`<name>`, `<date>`
 1. This file and `FAMILY.md`.
 2. `README.md`: overview and how the data get into the app.
 3. `knowledge/EVIDENCE.md`: QUAY, STAT, counter-evidence (§4a), place details (§4b), family sources (§4c).
-4. `knowledge/METHOD.md`: principles, search strategy, reading pitfalls, working with agents. Also `METHODIK.md` in
+4. `knowledge/METHOD.md`: principles, search strategy, reading pitfalls, working with agents. Also `METHODS.md` in
    the root folder: the error log and chronicle of this family (which mistakes have already happened here).
-5. `BEWEISKETTEN.md`: table of contents and "open chains". Do not re-prove what is recorded there as proven.
+5. `PROOF-CHAINS.md`: table of contents and "open chains". Do not re-prove what is recorded there as proven.
 6. Depending on the task: `knowledge/SOURCES.md` (which source for which question, experience per portal),
    `knowledge/HANDBOOK.md` and `knowledge/REQUESTS.md` (deadlines, offices, letter templates),
    `knowledge/PROOFS.md` (building chains), `knowledge/NAMES.md` (several given names: which one a person went by,
    and how the tree says it), `knowledge/ACCOUNTS.md` (what one may do in which portal), `TODO.md`
-   (requests, orders), `PRUEFMATRIX.md` (who has already been searched for where), `GESCHICHTEN-PROMPT.md`
+   (requests, orders), `SEARCH-MATRIX.md` (who has already been searched for where), `STORY-PROMPT.md`
    (writing a story; why it is done this way: `knowledge/STORIES.md`).
 
 ---
@@ -36,24 +36,24 @@ itself is in `FAMILY.md`. If it still shows its placeholders (`<name>`, `<date>`
 | Location | Content | Who writes |
 |---|---|---|
 | `FAMILY.md` | who the family is, lines and spelling variants, accounts, the family's decisions | main thread, after the questionnaire and at every new decision |
-| `stammbaum/familie.ged` | **the only source of facts** (GEDCOM 5.5.1): persons, families, sources, media, counter-evidence, tasks | only the main thread or an agent expressly commissioned to work a report in, never more than one at a time |
-| `BEWEISKETTEN.md` | every proven or rejected connection as a chain `## K<n>.` with links, status, tipping point | working a report in |
-| `geschichten/<schluessel>.md` | **stories**, what the family reads: one file per story with a header that names the anchors in the tree; also **time pictures** (`art: zeit`) | working a report in (`make story`, `make time-picture`) |
-| `geschichten/<schluessel>.<code>.md` | **translations**: a story in another language for relatives who read that one (`.en.md`, `.es.md`); only its words, held to the story by the check | when the family asks for a language (`make translation`) |
-| `STOFF.md` | **raw material**: storytelling material that is not yet a story; every sentence marked ([BELEG] documented, [INDIZ] circumstantial evidence, [ALLGEMEIN] general knowledge, [ZU PRÜFEN] to be checked), plus `NAMENSVETTER:` / `NEBENWEG:` (namesake / side path); per section the mark `GESCHICHTE: …` (story) | working a report in |
-| `ZEITBILDER.md` | time context (what was going on then), marked | working a report in |
-| `epochen.tsv` | fixed list of epochs: the only values for `epochen:` in the stories, time bands in the app | main thread |
-| `lexikon/<schluessel>.md` | **lexicon**: words from the stories and the tree, one to four sentences each with a general source | `make lexicon TERMS="…"` |
-| `WIDERSPRUECHE.md` | contradictions between sources, with mechanism, numbered | working a report in |
-| `ORTE.md` + `orte.geojson` | every place with coordinates, person IDs, status; always change both files together | working a report in |
-| `METHODIK.md` | principles in brief, error log and chronicle of this family (in the app the note `REFN METHODIK`) | main thread |
-| `PRUEFMATRIX.md` | who was searched for in which source, with what result | main thread |
+| `tree/family.ged` | **the only source of facts** (GEDCOM 5.5.1): persons, families, sources, media, counter-evidence, tasks | only the main thread or an agent expressly commissioned to work a report in, never more than one at a time |
+| `PROOF-CHAINS.md` | every proven or rejected connection as a chain `## K<n>.` with links, status, tipping point | working a report in |
+| `stories/<schluessel>.md` | **stories**, what the family reads: one file per story with a header that names the anchors in the tree; also **time pictures** (`art: zeit`) | working a report in (`make story`, `make time-picture`) |
+| `stories/<schluessel>.<code>.md` | **translations**: a story in another language for relatives who read that one (`.en.md`, `.es.md`); only its words, held to the story by the check | when the family asks for a language (`make translation`) |
+| `RAW-MATERIAL.md` | **raw material**: storytelling material that is not yet a story; every sentence marked ([BELEG] documented, [INDIZ] circumstantial evidence, [ALLGEMEIN] general knowledge, [ZU PRÜFEN] to be checked), plus `NAMENSVETTER:` / `NEBENWEG:` (namesake / side path); per section the mark `GESCHICHTE: …` (story) | working a report in |
+| `TIME-PICTURES.md` | time context (what was going on then), marked | working a report in |
+| `epochs.tsv` | fixed list of epochs: the only values for `epochen:` in the stories, time bands in the app | main thread |
+| `lexicon/<schluessel>.md` | **lexicon**: words from the stories and the tree, one to four sentences each with a general source | `make lexicon TERMS="…"` |
+| `CONTRADICTIONS.md` | contradictions between sources, with mechanism, numbered | working a report in |
+| `PLACES.md` + `places.geojson` | every place with coordinates, person IDs, status; always change both files together | working a report in |
+| `METHODS.md` | principles in brief, error log and chronicle of this family (in the app the note `REFN METHODS`) | main thread |
+| `SEARCH-MATRIX.md` | who was searched for in which source, with what result | main thread |
 | `TODO.md` | open steps that humans have to take: requests, orders, questions to the family | main thread |
-| `scratchpad/recherche/<topic>.md` | **research reports** by the agents: finds, transcriptions, negative findings with control probe. Intermediate states, not the current state | research agents |
-| `scratchpad/urkunden/<source>/` | facsimiles with descriptive file names (`scratchpad/urkunden/README.md`) | research agents, main thread |
+| `scratchpad/reports/<topic>.md` | **research reports** by the agents: finds, transcriptions, negative findings with control probe. Intermediate states, not the current state | research agents |
+| `scratchpad/facsimiles/<source>/` | facsimiles with descriptive file names (`scratchpad/facsimiles/README.md`) | research agents, main thread |
 | `scratchpad/web/<topic>/` | raw data from queries | research agents |
-| `scratchpad/vorschlaege/` | suggestions from the family out of the app (`offen.md` generated, `erledigt.txt` maintained) | `make suggestions` |
-| `lokal/` | large raw files (whole newspaper issues), not in git | – |
+| `scratchpad/suggestions/` | suggestions from the family out of the app (`open.md` generated, `done.txt` maintained) | `make suggestions` |
+| `local/` | large raw files (whole newspaper issues), not in git | – |
 | `knowledge/` | the general knowledge of the framework, a copy that the framework's `make update` replaces. What is newly learnt here and holds for every family goes into `knowledge/NOTES.md` (with a date, without the family), not into the family's files | main thread |
 | `config.mk` | the settings of this folder: the app of this family (`THEME`), the language of the stories (`LANGUAGE`), the folders with phone photos | `make app` writes `THEME`; the person the rest |
 | `README.md` | what this folder is and its commands, for people | – |
@@ -62,7 +62,7 @@ itself is in `FAMILY.md`. If it still shows its placeholders (`<name>`, `<date>`
 | `tools/` | Go: stories check, material package, import generators, source requirement, tests | development with TDD |
 | `nara-scrape/` | Go: full-text search in films of the US National Archives catalogue, a copy of the framework like `tools/` | development with TDD |
 | `tools/lang/<code>.md` | **language packs**: everything in the tools that depends on the language of the stories (word lists of the check, endings, dates, the texts the tools write, "For the writer"); `LANGUAGE` in `config.mk` chooses one (`de`, `en`, `es`) | a copy of the framework, like `tools/` |
-| `GESCHICHTEN-PROMPT.md` | rules, format and commissions for a story; the family's own word lists, which the check adds to those of the language pack | main thread |
+| `STORY-PROMPT.md` | rules, format and commissions for a story; the family's own word lists, which the check adds to those of the language pack | main thread |
 
 In working files, persons are named by their ID (`@I12@`); check before use with `cd tools && make people`.
 `@I1@` is the starting person. Family statements are sources of their own with `REFN FAMILIENANGABE`
@@ -102,7 +102,7 @@ In working files, persons are named by their ID (`@I12@`); check before use with
 - **Stop at HTTP 429 or a limit message**, at once, and report it as OFFEN (open), never as a negative finding. A
   limit counts for the whole account, across all agents and the person: one agent that keeps querying uses up the
   searches of everyone (`knowledge/ACCOUNTS.md`).
-- **Only one agent writes `stammbaum/familie.ged`**: the main thread or the one agent commissioned to work a report
+- **Only one agent writes `tree/family.ged`**: the main thread or the one agent commissioned to work a report
   in. Agents running in parallel write reports, never the tree.
 - **Nothing about living people goes outside**: not into search fields, forms, archive requests or web searches.
 - **Everything except Go runs in Docker** (jq, ImageMagick, pdftotext, Python only with `-I`, the app).
@@ -117,7 +117,7 @@ In working files, persons are named by their ID (`@I12@`); check before use with
   (QUAY 2; only the image that has been read is QUAY 3).
 - **A printed text is evidence only with its text.** A newspaper article, a page of a book or a printed list that
   is cited as a source is filed as a facsimile: the whole article, every page it runs over, under
-  `scratchpad/urkunden/<source>/` with a descriptive name. Its title, date and page number in a note are a
+  `scratchpad/facsimiles/<source>/` with a descriptive name. Its title, date and page number in a note are a
   lead, not evidence: what the article says is the source, and a portal may be gone tomorrow. Where a portal
   offers no download, a screenshot at a zoom that leaves the text readable serves.
 - **Do not delete evidence.** A facsimile is replaced only if the new shot is better; then change all references
@@ -129,7 +129,7 @@ In working files, persons are named by their ID (`@I12@`); check before use with
 - **What the family reads is written in the family's language** (`LANGUAGE` in `config.mk`, the language of the
   stories), from the first line on: in the tree the notes at people, events and families, the titles of the
   sources and their `PUBL` lines, the pages of the citations, the texts of the tasks (`_TODO`), the chains in
-  `BEWEISKETTEN.md`; and the stories and the lexicon. All of it is shown in the app and in an export exactly as it
+  `PROOF-CHAINS.md`; and the stories and the lexicon. All of it is shown in the app and in an export exactly as it
   was written: nothing translates it on the way. A tree with notes in one language beside stories in another
   shows the family a mixed app, and putting that right afterwards means going through every line of the tree.
   A quotation from a source stays in the words of the source. The words of the format itself that the family
@@ -139,7 +139,7 @@ In working files, persons are named by their ID (`@I12@`); check before use with
   `cd tools && make words` puts a folder's chains and tree into its own. Identifiers stay as they are in every
   language: `REFN WIDERLEGT`, `REFN K7`, `STAT DISPROVEN`, the keys and values of a story's head.
 - **Working files are written in the folder's working language** (`WORK_LANGUAGE` in `config.mk`; without it the
-  family's language): the research reports, `STOFF.md`, `WIDERSPRUECHE.md`, `METHODIK.md`, the briefs for agents.
+  family's language): the research reports, `RAW-MATERIAL.md`, `CONTRADICTIONS.md`, `METHODS.md`, the briefs for agents.
   The family does not read them. A family whose language is not the one the agents and the framework share may
   set English here, so that a report can be read and reused across families; a folder that has worked in the
   family's language keeps it. A transcription keeps the words of its source in either case.
@@ -167,14 +167,14 @@ Family research in <absolute path of this folder> (reports are written in the fo
 `WORK_LANGUAGE` in `config.mk`, else `LANGUAGE`; a transcription keeps the words of its source). <Portal> is logged in in the browser, read only.
 GOAL: <one question, e.g. "parents of Anna Muster (@I7@)">.
 
-PRIOR WORK: <reports in scratchpad/recherche/…, sections>, BEWEISKETTEN.md <K numbers>,
-in the GEDCOM <IDs> (read, do not change). State of the search: PRUEFMATRIX.md.
+PRIOR WORK: <reports in scratchpad/reports/…, sections>, PROOF-CHAINS.md <K numbers>,
+in the GEDCOM <IDs> (read, do not change). State of the search: SEARCH-MATRIX.md.
 KNOWLEDGE: read knowledge/sources/<file>.md on this portal beforehand.
 
 TASKS: <numbered, with holdings, years, spelling variants from FAMILY.md>.
 
 RULES: Transcribe entries word for word, mark uncertain readings with [?]. Save images to
-scratchpad/urkunden/<source>/ with a descriptive name, the right way up: every ImageMagick call begins with
+scratchpad/facsimiles/<source>/ with a descriptive name, the right way up: every ImageMagick call begins with
 -auto-orient, and you read the picture anyway, so if the writing still lies on its side or stands on its head,
 turn it (-rotate 90, 180 or 270) before you file it. Crop a film exposure or a scan to the entry at full
 resolution, never shrink it. A newspaper article, a page of a book or a printed list you cite: file the whole
@@ -187,9 +187,9 @@ A step only a person can take (login, robot check, consent wall, browser setting
 leaves no file): do not try around it. Send it to the main thread AT ONCE as a message (SendMessage to "main"; one
 line: the address, the exact action, the tab to leave open), go on with the rest, and list it again under NEEDS A
 HUMAN in the report.
-Do NOT touch stammbaum/familie.ged, commit nothing.
+Do NOT touch tree/family.ged, commit nothing.
 
-RESULT: scratchpad/recherche/<topic>.md. Report briefly: NEEDS A HUMAN (first, if anything), NEWLY DOCUMENTED,
+RESULT: scratchpad/reports/<topic>.md. Report briefly: NEEDS A HUMAN (first, if anything), NEWLY DOCUMENTED,
 NEW LEAD, NEGATIVE FINDING, OPEN, SIDE FINDINGS FOR THE STORIES, and what was learnt about the source itself (for
 knowledge/NOTES.md).
 ```
@@ -202,16 +202,16 @@ then costs one part, not the whole report.
 
 1. **GEDCOM**: facts with a source (`0 @S<n>@ SOUR` with title, archive, shelfmark, image), `QUAY` on the
    citation, `STAT` on parent edges, counter-evidence, places, media as `OBJE` (`knowledge/EVIDENCE.md`).
-2. **BEWEISKETTEN.md**: a new or changed chain `## K<n>.` with a line `Personen:` (IDs); structure and patterns in
+2. **PROOF-CHAINS.md**: a new or changed chain `## K<n>.` with a line `Personen:` (IDs); structure and patterns in
    `knowledge/PROOFS.md`.
-3. **STOFF.md** (raw material): side finds, namesakes, dead ends, time context, each sentence marked and with
-   person IDs, only what is not yet a story. Also, where needed, `ZEITBILDER.md`, `WIDERSPRUECHE.md`,
-   `ORTE.md` + `orte.geojson`, `PRUEFMATRIX.md`.
-4. **Story**: Test the find against the criteria (`GESCHICHTEN-PROMPT.md`, "What makes a story", i.e. what
-   becomes a story) and write the decision into STOFF.md at the section: `GESCHICHTE: <schluessel>`,
+3. **RAW-MATERIAL.md** (raw material): side finds, namesakes, dead ends, time context, each sentence marked and with
+   person IDs, only what is not yet a story. Also, where needed, `TIME-PICTURES.md`, `CONTRADICTIONS.md`,
+   `PLACES.md` + `places.geojson`, `SEARCH-MATRIX.md`.
+4. **Story**: Test the find against the criteria (`STORY-PROMPT.md`, "What makes a story", i.e. what
+   becomes a story) and write the decision into RAW-MATERIAL.md at the section: `GESCHICHTE: <schluessel>`,
    `GESCHICHTE: <schluessel> (Einschub)` (insertion) or `GESCHICHTE: nein (<reason for exclusion>)`.
    - New story: `cd server && make story KEY=<schluessel> IDS="I2 I3" TASK="<what is to be told,
-     kind, load-bearing criteria, basis, weight>"` (one model run; writes only `geschichten/<schluessel>.md`,
+     kind, load-bearing criteria, basis, weight>"` (one model run; writes only `stories/<schluessel>.md`,
      checks itself, then `make stories-check`).
    - If the find changes an existing story (or the check reports it as STALE): bring it up to date, the same run
      with TASK "Nachführung: <what has changed>" (update), or by hand; then set `stand.ged` to the current
@@ -220,8 +220,8 @@ then costs one part, not the whole report.
      `geprueft` for stories the check calls STALE. `make stories-check` ends on that command with the keys of
      all stale stories; a key whose story is current is left as it is and named. The stamp is your word that
      you read each story against the change: take a key out of the list rather than stamp a story unread.
-   - A story in another language (`GESCHICHTEN-PROMPT.md`, "Translations"): `cd server && make translation
-     KEY=<schluessel> LANG=<code>` writes `geschichten/<schluessel>.<code>.md`; only when the family has
+   - A story in another language (`STORY-PROMPT.md`, "Translations"): `cd server && make translation
+     KEY=<schluessel> LANG=<code>` writes `stories/<schluessel>.<code>.md`; only when the family has
      readers of that language, and only of stories that are `fertig`. A story whose words change afterwards makes
      its translations STALE: the same command brings them up. A translation has no status of its own: it is shown
      wherever its story is. `status: entwurf` in its head holds it back for someone who reads that language.
@@ -235,11 +235,11 @@ back into the framework.
 ### Editing the GEDCOM safely
 
 - Work on a copy in the scratchpad, insert at unambiguous anchors, then copy back.
-- Check against counter-evidence first: `grep -n "WIDERLEGT\|DISPROVEN\|REFN INDIZ" stammbaum/familie.ged`.
+- Check against counter-evidence first: `grep -n "WIDERLEGT\|DISPROVEN\|REFN INDIZ" tree/family.ged`.
 - A strong candidate for the parents that is the only one is linked as the **only parent family** with
   `STAT CHALLENGED`, never as a second `FAMC` beside an empty or half family: the app shows only the first parent
   family, and the line behind it would stay invisible (`knowledge/EVIDENCE.md` §4a).
-- Free IDs: `grep -o "^0 @I[0-9]*@" stammbaum/familie.ged | sort -V | tail -1` (likewise `@F`, `@S`, `@O`).
+- Free IDs: `grep -o "^0 @I[0-9]*@" tree/family.ged | sort -V | tail -1` (likewise `@F`, `@S`, `@O`).
 - Checklist afterwards: number of records only growing; no duplicate IDs; no dangling reference; FAMC/FAMS
   and CHIL/HUSB/WIFE on both sides; `QUAY` only under `SOUR`; no blank lines; exactly one `TRLR`; every
   `DATE` line valid under GEDCOM 5.5.1 (`knowledge/EVIDENCE.md` §4d).
@@ -249,7 +249,7 @@ back into the framework.
   lack it, as a warning.
 - Place details as in `knowledge/EVIDENCE.md` §4b, each with `3 MAP`/`4 LATI`/`4 LONG`.
 - Deceased people without a known date: `1 DEAT Y` (otherwise webtrees takes them for living).
-- Media: `1 FILE <path>` is the path of the file under `scratchpad/urkunden/`; `make media` copies exactly
+- Media: `1 FILE <path>` is the path of the file under `scratchpad/facsimiles/`; `make media` copies exactly
   these files and aborts if one is missing.
 - Then `cd tools && make check && make stories-check` (reports stories whose anchors have
   changed), then `cd server && make import`.
@@ -284,8 +284,8 @@ Family members edit in the app; their changes stay there as open suggestions, an
 That is why `make import` stops as long as some are open and not marked done.
 
 1. `cd server && make suggestions`: fetches the open suggestions (from the app and from the
-   `backups/pending-*.json` archived there by `tree-import`, minus `scratchpad/vorschlaege/erledigt.txt`) and writes
-   them to `scratchpad/vorschlaege/offen.md`: for each suggestion the diff, research points "Behauptung prüfen: …"
+   `backups/pending-*.json` archived there by `tree-import`, minus `scratchpad/suggestions/done.txt`) and writes
+   them to `scratchpad/suggestions/open.md`: for each suggestion the diff, research points "Behauptung prüfen: …"
    (check the claim: …) and the source rule.
 2. One research agent per suggestion, using the template in §4 (goal: check the claim).
 3. Working in as in §4. The statement is itself a source: SOUR "Mündliche Auskunft <name>, <date>" (oral
@@ -297,11 +297,11 @@ That is why `make import` stops as long as some are open and not marked done.
 
 **Tasks** (`1 _TODO` on INDI/FAM; format, check and return path: `docs/operations.md` of the app, section
 "Aufgaben"; check with `cd server && make tasks`). What the family does on a task comes back as a suggestion.
-`offen.md` labels it:
+`open.md` labels it:
 - "Handlung: Status-Tags unverändert übernehmen" (action: take over the status tags unchanged): `_WT_USER STAT _SENT
   _CDATE _FAIL _WAY _UPDT` are actions, not claims (`_UPDT`: the day of the family's last action on the task). They go into the GEDCOM without a source check and unchanged.
 - "Auskunft: prüfen und einarbeiten" (information: check and work in): `DATA` and uploaded files are information and
-  are checked like any other. Take the files over into the own media (`scratchpad/urkunden/<source>/`, descriptive
+  are checked like any other. Take the files over into the own media (`scratchpad/facsimiles/<source>/`, descriptive
   name) and adjust the path in `FILE`.
 - Completed tasks stay in the GEDCOM, with status and result.
 - Completed by working in: if we work the result of a task in, we close it, unless the family has already done so:
@@ -327,17 +327,17 @@ Never one block of text.
 
 A task that needs a form or a letter that is more than its `Text:` (an archive's own order form, an application
 with fields to fill) gets it prepared: filled in as far as the tree and `FAMILY.md` allow, filed under
-`scratchpad/urkunden/anfragen/<key>.pdf` (or `.txt`), and attached to the task as `2 OBJE`, so that it lies with
+`scratchpad/facsimiles/anfragen/<key>.pdf` (or `.txt`), and attached to the task as `2 OBJE`, so that it lies with
 the task in the app. The `NOTE` says in plain words what is left for the person to do with it: check it, sign it,
 enclose a copy of an identity document where the archive asks for one, send it. No file path in the `NOTE`; and
 nothing is signed or sent by an agent (§3).
 
 **Documents from the family** (format: `docs/operations.md` of the app, section "Dokumente"). What the family
 uploads comes back as suggestions: a new `OBJE` with `1 _UPL` per document and a suggestion of its own per link.
-`offen.md` sums them up as "Dokument: lesen, belegen, zuordnen" (document: read, document, assign; `offen.md` is
+`open.md` sums them up as "Dokument: lesen, belegen, zuordnen" (document: read, document, assign; `open.md` is
 written in the language of the language pack).
 - Take the `_UPL` block and the `FILE` path (`uploads/<key>-<n>.<ext>`) over unchanged. `make media` mirrors
-  the files to `scratchpad/urkunden/uploads/` and from there to `build/media/uploads/`.
+  the files to `scratchpad/facsimiles/uploads/` and from there to `build/media/uploads/`.
 - Read the content and document it: the document is the source, with its own `SOUR` and `QUAY` according to its
   content.
 - Attach it to the right persons; the uploader's choice is a suggestion that the document confirms or does not.
@@ -383,18 +383,18 @@ title in that language where the app's own title is in another.
 ## 7. What the family contributes
 
 The person who does the research keeps passing on photos (certificates, book pages) and statements of the family.
-Photos are saved under `scratchpad/urkunden/von-<who>/` and evaluated; statements go into the GEDCOM with QUAY 1,
-date and their family source and, if they contradict a source, into `WIDERSPRUECHE.md`.
+Photos are saved under `scratchpad/facsimiles/from-<who>/` and evaluated; statements go into the GEDCOM with QUAY 1,
+date and their family source and, if they contradict a source, into `CONTRADICTIONS.md`.
 
 Crop and straighten phone photos before committing: `cd server && make pictures` writes previews and
 before/after pairs to `build/bilder/`; look at every pair (nothing cut off: page number, footnotes,
-caption), set failures to `aus` (off) in `server/bilder.txt`, then `make pictures-replace`. The
+caption), set failures to `aus` (off) in `server/pictures.txt`, then `make pictures-replace`. The
 originals stay in `build/bilder/original/`: do not delete them until the human says so. Curved book pages
 can be flattened afterwards (`server/dewarp/`, procedure at the top of `flatten.sh`); check every result before and
 after.
 
 A scan with several photos (an album page, a handful of prints on the scanner) becomes one file per photo with
-`cd tools && make pictures-split FILE=<path under scratchpad/urkunden>`: it writes the pieces and a picture of the
+`cd tools && make pictures-split FILE=<path under scratchpad/facsimiles>`: it writes the pieces and a picture of the
 sheet with the pieces drawn in and numbered to `build/bilder/teile/` and touches nothing else. Look at the
 `…-uebersicht.jpg` first. A piece that lies on its side or head down: run again with `TURN="2:90 5:180"` (degrees
 clockwise; 270 is a quarter turn against the clock). It tells photos apart by the ground between them; a print may run
@@ -405,7 +405,7 @@ facsimiles under names that say what they show; the sheet itself stays as the so
 
 Film exposures and scans from portals are cropped to the entry, not shrunk: a whole exposure is large and pale, the
 entry cut out at full resolution stays readable. `make pictures-small` shrinks facsimiles; mark cut-outs `voll` in
-`server/bilder-klein.txt` (a path or a pattern) before it runs, because what was shrunk cannot be enlarged again.
+`server/pictures-small.txt` (a path or a pattern) before it runs, because what was shrunk cannot be enlarged again.
 While that file notes nothing, `make pictures-small` refuses to run (`ALL=1` if nothing has to keep its size).
 A picture is filed the right way up, by whoever files it: a phone photo is turned only by a note in its metadata,
 and a crop or a conversion that drops the note leaves it lying on its side in the app. Begin every ImageMagick

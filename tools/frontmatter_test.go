@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// The head of a story uses a small part of YAML (geschichten/, GESCHICHTEN-PROMPT.md):
+// The head of a story uses a small part of YAML (geschichten/, STORY-PROMPT.md):
 // scalars, flow and block lists, lists of maps in both spellings, one level of
 // nested maps, folded and literal text, comments. This is all of it.
 const frontmatterFixture = `---

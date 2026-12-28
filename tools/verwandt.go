@@ -1,6 +1,6 @@
 package main
 
-// Stories point at other stories (GESCHICHTEN-PROMPT.md): a half sentence in
+// Stories point at other stories (STORY-PROMPT.md): a half sentence in
 // the text links one, [die Briefe aus Lindenau](G:briefe-aus-lindenau), and the head
 // field verwandt names what the text does not. webtrees gets the links as
 // <a href="G:<schluessel>"> (the app turns them into its own addresses) and

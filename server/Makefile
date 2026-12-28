@@ -24,7 +24,24 @@ ifeq ($(origin LANG),command line)
 TO_LANG := $(LANG)
 unexport LANG
 endif
-GED   := ../stammbaum/familie.ged
+# The files and folders of the research folder, in the spelling this folder has (../tools/names.mk: they were
+# German until 28 December 2026, and a folder that still has those names keeps working). The *_NAME ones are the
+# same seen from the folder itself, as a model that works there is told them.
+include ../tools/names.mk
+GED         := $(call family,tree/family.ged)
+FACSIMILES  := $(call family,scratchpad/facsimiles)
+STORIES     := $(call family,stories)
+LEXICON     := $(call family,lexicon)
+SUGG_DONE   := $(call family,scratchpad/suggestions/done.txt)
+SUGG_OPEN   := $(call family,scratchpad/suggestions/open.md)
+PICTURES_TXT       := $(notdir $(call family,server/pictures.txt))
+PICTURES_SMALL_TXT := $(notdir $(call family,server/pictures-small.txt))
+FACSIMILES_NAME := $(patsubst ../%,%,$(FACSIMILES))
+STORIES_NAME    := $(patsubst ../%,%,$(STORIES))
+LEXICON_NAME    := $(patsubst ../%,%,$(LEXICON))
+SUGG_OPEN_NAME  := $(patsubst ../%,%,$(SUGG_OPEN))
+STORY_PROMPT    := $(notdir $(call family,STORY-PROMPT.md))
+EPOCHS_NAME     := $(notdir $(call family,epochs.tsv))
 BUILD := $(abspath ../build)
 
 YELLOW := $(shell tput -Txterm setaf 3)
@@ -48,37 +65,37 @@ need-app:
 	@[ -f "$(THEME)/docker-compose.yml" ] || { echo "ERROR: THEME=$(THEME) is not the app (no docker-compose.yml there)." >&2; exit 1; }
 
 .PHONY: media
-media: ## Copy the facsimiles the tree names (1 FILE = path under ../scratchpad/urkunden) to ../build/media; stops if one is missing
+media: ## Copy the facsimiles the tree names (1 FILE = path under ../scratchpad/facsimiles) to ../build/media; stops if one is missing
 	@# Documents of the family (Aufgaben → Dokumente) lie in the app under data/media/uploads/. Mirror them
 	@# here first (backed up and versioned; only copy, never delete there): the FILE path
 	@# uploads/<key>-<n>.<ext> then fits unchanged at the import. If the folder is missing: nothing to do.
 	@if [ -n "$(THEME)" ] && [ -d "$(THEME)/data/media/uploads" ]; then \
-		mkdir -p ../scratchpad/urkunden/uploads && cp -pR "$(THEME)/data/media/uploads/." ../scratchpad/urkunden/uploads/; fi
+		mkdir -p $(FACSIMILES)/uploads && cp -pR "$(THEME)/data/media/uploads/." $(FACSIMILES)/uploads/; fi
 	@mkdir -p $(BUILD)/media
 	@# (a FILE that is an address on the web, a video of YouTube or Vimeo, is no file to copy)
 	@sed -n 's/^1 FILE //p' $(GED) | tr -d '\r' | grep -v '^https*://' | sort -u | while IFS= read -r f; do \
-		[ -f "../scratchpad/urkunden/$$f" ] || { echo "MISSING: scratchpad/urkunden/$$f (1 FILE in the tree)" >&2; exit 1; }; \
-		mkdir -p "$(BUILD)/media/$$(dirname "$$f")" && cp -p "../scratchpad/urkunden/$$f" "$(BUILD)/media/$$f" || exit 1; \
+		[ -f "$(FACSIMILES)/$$f" ] || { echo "MISSING: $(FACSIMILES_NAME)/$$f (1 FILE in the tree)" >&2; exit 1; }; \
+		mkdir -p "$(BUILD)/media/$$(dirname "$$f")" && cp -p "$(FACSIMILES)/$$f" "$(BUILD)/media/$$f" || exit 1; \
 	done
 	@echo "$$(sed -n 's/^1 FILE //p' $(GED) | grep -v '^https*://' | sort -u | wc -l | tr -d ' ') facsimiles of the tree in build/media"
 
 # Shrinks facsimiles at the same path (name and extension stay, never larger); rules in pictures-small.sh,
-# exceptions checked by hand in bilder-klein.txt: colour (grau, farbig) and cut-outs of film exposures that keep
+# exceptions checked by hand in pictures-small.txt: colour (grau, farbig) and cut-outs of film exposures that keep
 # their size (voll; patterns like ./familysearch/*-ausschnitt.png). Processes only what is not yet in
-# ../scratchpad/urkunden/.verkleinert with its current checksum. ONLY=png|jpg|pdf narrows it down.
-# What is shrunk cannot be enlarged again, and a cut-out of a film exposure keeps its size only if bilder-klein.txt
+# ../scratchpad/facsimiles/.verkleinert with its current checksum. ONLY=png|jpg|pdf narrows it down.
+# What is shrunk cannot be enlarged again, and a cut-out of a film exposure keeps its size only if pictures-small.txt
 # says so. A file without a single note (only the examples it came with) means that nobody has looked yet: then
 # nothing is shrunk, unless ALL=1 says that there really is nothing to keep.
 # (KLEIN: the file that is looked at; another one only for pictures-test.)
-KLEIN ?= bilder-klein.txt
+KLEIN ?= $(PICTURES_SMALL_TXT)
 .PHONY: pictures-small
-pictures-small: ## Shrink facsimiles in ../scratchpad/urkunden (PNG 8 bit/grey, JPEG 2400 px Q85, PDF 330 dpi), only those not yet shrunk
+pictures-small: ## Shrink facsimiles in ../scratchpad/facsimiles (PNG 8 bit/grey, JPEG 2400 px Q85, PDF 330 dpi), only those not yet shrunk
 	@[ -n "$(ALL)" ] || grep -q '^[[:space:]]*[^#[:space:]]' "$(KLEIN)" 2>/dev/null || { \
 		echo 'ERROR: $(KLEIN) notes no picture that keeps its size. Every facsimile would be shrunk, also the cut-outs' >&2; \
 		echo '       of film exposures and register scans, and what is shrunk cannot be enlarged again. Mark those' >&2; \
 		echo '       folders or files "voll" there first (OUT=<folder> in pictures-small.sh tries a run without' >&2; \
 		echo '       replacing anything), or say ALL=1 if nothing has to keep its size.' >&2; exit 1; }
-	docker run --rm --entrypoint sh -e ONLY=$(ONLY) -v "$(abspath ../scratchpad/urkunden):/u" -v "$(CURDIR):/s:ro" \
+	docker run --rm --entrypoint sh -e ONLY=$(ONLY) -e ANGABEN=/s/$(KLEIN) -v "$(abspath $(FACSIMILES)):/u" -v "$(CURDIR):/s:ro" \
 		dpokidov/imagemagick /s/pictures-small.sh
 
 # The shrinking tried on made-up pictures in a throwaway folder (run by the framework's `make test`): a picture
@@ -106,24 +123,24 @@ pictures-test:
 	echo "pictures-test: ok"
 
 # Crop, straighten and brighten phone photos (book pages, certificates): pictures.sh in the ImageMagick container.
-# Processed are the photos not yet committed and those released with "ersetzen" in bilder.txt
+# Processed are the photos not yet committed and those released with "ersetzen" in pictures.txt
 # (we replace a committed photo only if it becomes clearly better). First `make pictures`, look at the pairs in
-# ../build/bilder/paare, set what fails to "aus" in bilder.txt, then `make pictures-replace`.
+# ../build/bilder/paare, set what fails to "aus" in pictures.txt, then `make pictures-replace`.
 # `make pictures PNG=1` also keeps the lossless version (../build/bilder/png), for dewarp/flatten.sh.
-# Folders under ../scratchpad/urkunden with phone photos: what the family brings (von-<who>) and photographed
-# books (buch-<short title>). Others in ../config.mk.
-BILDER_ORDNER ?= $(notdir $(wildcard ../scratchpad/urkunden/von-* ../scratchpad/urkunden/buch-*))
+# Folders under ../scratchpad/facsimiles with phone photos: what the family brings (from-<who>) and photographed
+# books (book-<short title>). Others in ../config.mk.
+BILDER_ORDNER ?= $(notdir $(wildcard $(FACSIMILES)/from-* $(FACSIMILES)/book-* $(FACSIMILES)/von-* $(FACSIMILES)/buch-*))
 BILDER_LISTE := $(BUILD)/bilder/liste.txt
-BILDER_DOCKER = docker run --rm -e PNG=$(PNG) -v $(abspath ../scratchpad/urkunden):/u$(1) -v $(CURDIR):/s:ro -v $(BUILD)/bilder:/b \
+BILDER_DOCKER = docker run --rm -e PNG=$(PNG) -e ANGABEN=/s/$(PICTURES_TXT) -v $(abspath $(FACSIMILES)):/u$(1) -v $(CURDIR):/s:ro -v $(BUILD)/bilder:/b \
 	--entrypoint sh dpokidov/imagemagick /s/pictures.sh
 
 .PHONY: pictures-list
 pictures-list:
 	@mkdir -p $(BUILD)/bilder
-	@{ git -C .. -c core.quotepath=false status --porcelain --untracked-files=all -- $(addprefix scratchpad/urkunden/,$(BILDER_ORDNER)) \
-		| sed -n 's|^.. scratchpad/urkunden/\(.*\.jpe\{0,1\}g\)$$|\1|p'; \
-	  awk '!/^#/ { for (i = 2; i <= NF; i++) { if ($$i ~ /^#/) break; if ($$i == "ersetzen") print $$1 } }' bilder.txt; } | sort -u > $(BILDER_LISTE)
-	@echo "$$(grep -c . $(BILDER_LISTE)) photos in the list (not committed or released in bilder.txt)"
+	@{ git -C .. -c core.quotepath=false status --porcelain --untracked-files=all -- $(addprefix $(FACSIMILES_NAME)/,$(BILDER_ORDNER)) \
+		| sed -n 's|^.. $(FACSIMILES_NAME)/\(.*\.jpe\{0,1\}g\)$$|\1|p'; \
+	  awk '!/^#/ { for (i = 2; i <= NF; i++) { if ($$i ~ /^#/) break; if ($$i == "ersetzen") print $$1 } }' $(PICTURES_TXT); } | sort -u > $(BILDER_LISTE)
+	@echo "$$(grep -c . $(BILDER_LISTE)) photos in the list (not committed or released in $(PICTURES_TXT))"
 
 .PHONY: pictures
 pictures: pictures-list ## Crop, straighten and brighten phone photos: preview and before/after pairs to ../build/bilder, replaces nothing
@@ -135,10 +152,10 @@ pictures-replace: pictures-list ## Copy the versions you looked at from ../build
 
 # Suggestions of the family: changes in webtrees stay open there (wt_change, pending), and
 # the import deletes them. So `suggestions` fetches them together with those archived by tree-import
-# into ../scratchpad/vorschlaege/offen.md; erledigt.txt lists what is already incorporated.
+# into ../scratchpad/suggestions/open.md; done.txt lists what is already incorporated.
 PENDING_JSON := $(BUILD)/pending-current.json
 SUGG = PENDING=$(PENDING_JSON) ARCHIVE='$(if $(THEME),$(abspath $(THEME))/backups/pending-*.json)' \
-	DONE=$(abspath ../scratchpad/vorschlaege/erledigt.txt) OPEN=$(abspath ../scratchpad/vorschlaege/offen.md)
+	DONE=$(abspath $(SUGG_DONE)) OPEN=$(abspath $(SUGG_OPEN))
 
 # Fetches the open suggestions from webtrees. Through an intermediate file, and an error stops it:
 # an empty or half file would otherwise count as "0 open". Plain `make`, not $(MAKE), like TOOLS below: make -n
@@ -152,20 +169,20 @@ pending-current: need-app
 	@mv $(PENDING_JSON).tmp $(PENDING_JSON) && rm -f $(PENDING_JSON).err
 
 .PHONY: suggestions
-suggestions: pending-current ## Write the family's open suggestions (webtrees plus archive, without the done ones) to scratchpad/vorschlaege/offen.md
+suggestions: pending-current ## Write the family's open suggestions (webtrees plus archive, without the done ones) to scratchpad/suggestions/open.md
 	@$(TOOLS) suggestions $(SUGG)
 
 .PHONY: suggestions-done
 suggestions-done: ## Tick off incorporated suggestions: make suggestions-done IDS="12 13"
 	@[ -n "$(IDS)" ] || { echo 'IDS missing: make suggestions-done IDS="12 13"' >&2; exit 1; }
 	@for id in $(IDS); do case $$id in ''|*[!0-9]*) echo "not a change_id: $$id" >&2; exit 1;; esac; done
-	@for id in $(IDS); do echo "$$id # incorporated $$(date +%d.%m.%Y)" >> ../scratchpad/vorschlaege/erledigt.txt; done
+	@for id in $(IDS); do echo "$$id # incorporated $$(date +%d.%m.%Y)" >> $(SUGG_DONE); done
 	@echo "marked as done: $(IDS)"
 
 .PHONY: stories-check
-stories-check: ## Check every story against the tree (GESCHICHTEN-PROMPT.md); stops on ERROR, staleness is only reported
+stories-check: ## Check every story against the tree (STORY-PROMPT.md); stops on ERROR, staleness is only reported
 	@$(TOOLS) stories-check \
-		|| { echo "ERROR: stories do not fit the tree: fix them first (GESCHICHTEN-PROMPT.md, Correction), then make import" >&2; exit 1; }
+		|| { echo "ERROR: stories do not fit the tree: fix them first ($(STORY_PROMPT), Correction), then make import" >&2; exit 1; }
 
 .PHONY: sources
 sources: ## Every person and every shown claim needs a SOUR; lists the gaps, stops if there are any
@@ -174,13 +191,13 @@ sources: ## Every person and every shown claim needs a SOUR; lists the gaps, sto
 
 .PHONY: import
 import: need-app stories-check sources media ## Build GEDCOM (with chains, stories, documents, coordinates), stories, place data and media and load them into the app; stops while suggestions of the family are open
-	@echo "Loading into the app in $(abspath $(THEME)): its tree is replaced by ../stammbaum/familie.ged (after a backup of its data)."
+	@echo "Loading into the app in $(abspath $(THEME)): its tree is replaced by $(GED) (after a backup of its data)."
 	$(MAKE) -C $(THEME) backup
 	@$(MAKE) --no-print-directory pending-current
 	@n=$$($(TOOLS) suggestions COUNT=1 $(SUGG)) || exit 1; \
 	case $$n in ''|*[!0-9]*) echo "ERROR: number of open suggestions unreadable: '$$n'" >&2; exit 1;; esac; \
 	if [ "$$n" != 0 ]; then \
-		echo "ERROR: $$n open suggestions of the family (see scratchpad/vorschlaege/offen.md)." >&2; \
+		echo "ERROR: $$n open suggestions of the family (see $(SUGG_OPEN_NAME))." >&2; \
 		echo "First make suggestions, incorporate them, make suggestions-done IDS=\"…\", then make import." >&2; \
 		exit 1; \
 	fi
@@ -226,44 +243,44 @@ tasks: need-app ## Check research tasks: build the import file into ../build and
 # Deliberately not $(MAKE): make -n really runs every line with $(MAKE), and some of these lines
 # start a model run. This way make -n only shows the steps.
 TOOLS = make -s --no-print-directory -C ../tools LANGUAGE=$(LANGUAGE)
-# What the model reads for everything that depends on the language of the stories (GESCHICHTEN-PROMPT.md).
+# What the model reads for everything that depends on the language of the stories (STORY-PROMPT.md).
 SPRACHE = the language pack tools/lang/$(LANGUAGE).md (read its section “For the writer” first)
 LAUF = $(CURDIR)/run.sh
 # The last lines of the check: how many stories, translations and lexicon entries, with how many findings.
 SUMME = grep -E '^[0-9]+ (stories|translations|lexicon entries)'
 # For the runs that go through every story: the files of translations are not theirs.
-OHNE_UEBERSETZUNGEN = The files geschichten/<schluessel>.<code>.md (two dots in the name) are translations: do not read or change them. \
+OHNE_UEBERSETZUNGEN = The files $(STORIES_NAME)/<schluessel>.<code>.md (two dots in the name) are translations: do not read or change them. \
 	A story whose words change makes its translations stale; make stories-check says so, and make translation brings them up.
 STAND = $(shell git -C .. rev-parse --short HEAD 2>/dev/null)
 # $(1) log folder
 KOSTEN = cat "$(1)"/*.json 2>/dev/null | grep -o '"total_cost_usd":[0-9.]*' | cut -d: -f2 \
 	| awk '{s+=$$1} END {printf "Cost: %.2f USD (logs: $(1))\n", s}'
 
-# One story is written by one `claude -p` run (GESCHICHTEN-PROMPT.md, "Tasks"): Go first writes the
+# One story is written by one `claude -p` run (STORY-PROMPT.md, "Tasks"): Go first writes the
 # material package (IDS: the people of the story; or MATERIAL=<finished folder>), the model exactly one file
-# geschichten/<KEY>.md, then make stories-check checks it. If it reports errors or warnings about this file, the
+# stories/<KEY>.md, then make stories-check checks it. If it reports errors or warnings about this file, the
 # same run gets them once for correction (a warning whose remedy is not in the story it names in its report). The run
 # fails only on errors of its own file: what the check says about the story's translations is theirs. CHAPTERS: chapters of old books as material (harvest); TASK: what is to
 # be told. The run may write only this one file (run.sh, mode dontAsk).
 # File rules absolute (Edit(//<path>)): a relative rule (./…) applies against the working folder of the session, and
 # every `cd` of the model in Bash moves that; afterwards the run rejected its own Write. An Edit rule also applies
 # to Write; own Write(…) rules do not take effect.
-GESCHICHTEN_ORDNER = $(abspath ../geschichten)
+GESCHICHTEN_ORDNER = $(abspath $(STORIES))
 STORY_MODEL ?= opus
 G_LOG = $(BUILD)/geschichten-laeufe/$(KEY)
 G_MAT = $(or $(MATERIAL),$(BUILD)/geschichten-material/$(KEY))
 G_WERKZEUGE = Read Grep Glob "Edit(/$(GESCHICHTEN_ORDNER)/$(KEY).md)" "Bash(wc *)" "Bash(ls *)" \
 	"Bash(make -s -C tools stories-check KEY=$(KEY))" $(G_NETZ)
-# G_ART: the task from GESCHICHTEN-PROMPT.md; G_NETZ: tools for the web (only make time-picture).
+# G_ART: the task from STORY-PROMPT.md; G_NETZ: tools for the web (only make time-picture).
 G_ART = New or harvest
 G_NETZ =
-G_AUFTRAG = Read GESCHICHTEN-PROMPT.md completely and carry out the task “$(G_ART)”. \
+G_AUFTRAG = Read $(STORY_PROMPT) completely and carry out the task “$(G_ART)”. \
 	KEY = $(KEY), MATERIAL = $(G_MAT), STATE = $(STAND), \
 	CHAPTERS = $(or $(CHAPTERS),none), TASK = $(or $(TASK),see the existing file or the material package). \
-	Write exactly one file, geschichten/$(KEY).md. The story text itself is written in the language of $(SPRACHE). \
+	Write exactly one file, $(STORIES_NAME)/$(KEY).md. The story text itself is written in the language of $(SPRACHE). \
 	You give your report as the answer.
-G_KORREKTUR = Correction according to GESCHICHTEN-PROMPT.md, task “Correction”. make stories-check reports for \
-	geschichten/$(KEY).md: $$(grep -E '^(ERROR|WARNING) $(KEY)\.md' "$(G_LOG)/check.txt") Fix every ERROR and every \
+G_KORREKTUR = Correction according to $(STORY_PROMPT), task “Correction”. make stories-check reports for \
+	$(STORIES_NAME)/$(KEY).md: $$(grep -E '^(ERROR|WARNING) $(KEY)\.md' "$(G_LOG)/check.txt") Fix every ERROR and every \
 	WARNING whose remedy is in the story; a WARNING whose remedy lies in the tree or with the family you name in your \
 	report. Write only this file.
 # (the check prints the findings of the story and of its translations: only those of the story's own file count here;
@@ -287,24 +304,24 @@ story: ## Write one story (Opus, about 1-2 USD): make story KEY=die-toepferei ID
 	@$(call KOSTEN,$(G_LOG))
 	@! $(G_FEHLER)
 
-# A translation (GESCHICHTEN-PROMPT.md, “Translations”) is one run as well: the model reads the story and the language
-# pack of the target language and writes exactly one file geschichten/<KEY>.<LANG>.md; make stories-check
+# A translation (STORY-PROMPT.md, “Translations”) is one run as well: the model reads the story and the language
+# pack of the target language and writes exactly one file stories/<KEY>.<LANG>.md; make stories-check
 # then holds it to its story (years, names, words of that language, pictures, paragraphs), and the run corrects once.
 # With a file already there the same run brings it up to the story (the check reported it as STALE). LANG: the code
 # of the language, as the app writes it (en, es, pt-BR); a region is checked with the pack of its language.
 TRANSLATION_MODEL ?= opus
 U_PACK = $(firstword $(subst -, ,$(TO_LANG)))
-U_DATEI = geschichten/$(KEY).$(TO_LANG).md
+U_DATEI = $(STORIES_NAME)/$(KEY).$(TO_LANG).md
 U_LOG = $(BUILD)/geschichten-laeufe/$(KEY).$(TO_LANG)
 U_STAND = $(shell $(TOOLS) translation-state KEY=$(KEY) 2>/dev/null)
 U_WERKZEUGE = Read Grep Glob "Edit(/$(GESCHICHTEN_ORDNER)/$(KEY).$(TO_LANG).md)" "Bash(wc *)" "Bash(ls *)" \
 	"Bash(make -s -C tools stories-check KEY=$(KEY))"
-U_AUFTRAG = Read GESCHICHTEN-PROMPT.md completely and carry out the task “Translation”. \
-	KEY = $(KEY), LANG = $(TO_LANG), STATE = $(U_STAND). The story is geschichten/$(KEY).md; the language you \
+U_AUFTRAG = Read $(STORY_PROMPT) completely and carry out the task “Translation”. \
+	KEY = $(KEY), LANG = $(TO_LANG), STATE = $(U_STAND). The story is $(STORIES_NAME)/$(KEY).md; the language you \
 	write in is that of the language pack tools/lang/$(U_PACK).md (read its section “For the writer” first). \
 	Write exactly one file, $(U_DATEI), without a status line in its head (a translation follows its story; \
 	a status line that is already there stays). You give your report as the answer.
-U_KORREKTUR = Correction according to GESCHICHTEN-PROMPT.md, task “Translation”. make stories-check reports for \
+U_KORREKTUR = Correction according to $(STORY_PROMPT), task “Translation”. make stories-check reports for \
 	$(U_DATEI): $$(grep -F "$(KEY).$(TO_LANG).md" "$(U_LOG)/check.txt") Fix every finding; write only this file.
 # (the check prints the findings of the story and of all its translations: only those of this file count here)
 U_FEHLER = grep -F "$(KEY).$(TO_LANG).md" "$(U_LOG)/check.txt" | grep -q '^ERROR'
@@ -312,7 +329,7 @@ U_FEHLER = grep -F "$(KEY).$(TO_LANG).md" "$(U_LOG)/check.txt" | grep -q '^ERROR
 .PHONY: translation
 translation: ## Translate one story for relatives who read another language (one run, Opus): make translation KEY=die-toepferei LANG=en
 	@[ -n "$(KEY)" ] && [ -n "$(TO_LANG)" ] || { echo 'ERROR: make translation KEY=<schluessel> LANG=<code of the language: en, es, pt-BR>' >&2; exit 1; }
-	@[ -f "../geschichten/$(KEY).md" ] || { echo 'ERROR: no story geschichten/$(KEY).md' >&2; exit 1; }
+	@[ -f "$(STORIES)/$(KEY).md" ] || { echo 'ERROR: no story $(STORIES_NAME)/$(KEY).md' >&2; exit 1; }
 	@[ "$(TO_LANG)" != "$(LANGUAGE)" ] || { echo 'ERROR: $(TO_LANG) is the language the stories are written in (LANGUAGE in config.mk): a translation is in another one' >&2; exit 1; }
 	@[ -f "../tools/lang/$(U_PACK).md" ] || { echo 'ERROR: no language pack tools/lang/$(U_PACK).md: the words of a translation are checked with the pack of its language (the framework, README.md, “Language”, says how to add one)' >&2; exit 1; }
 	@mkdir -p "$(U_LOG)"
@@ -327,15 +344,15 @@ translation: ## Translate one story for relatives who read another language (one
 	@! $(U_FEHLER)
 	@$(call KOSTEN,$(U_LOG))
 
-# Add cross-references (GESCHICHTEN-PROMPT.md, REFERENCES TO OTHER STORIES): one run goes through all stories and links where
+# Add cross-references (STORY-PROMPT.md, REFERENCES TO OTHER STORIES): one run goes through all stories and links where
 # a story already touches another, or inserts at most one short half sentence of reference. It may edit only
-# geschichten/*.md; afterwards make stories-check must be without errors.
+# stories/*.md; afterwards make stories-check must be without errors.
 LINK_MODEL ?= sonnet
 V_LOG = $(BUILD)/geschichten-laeufe/_verlinken
 V_MAT = $(BUILD)/geschichten-material/_verlinken
-V_AUFTRAG = Read GESCHICHTEN-PROMPT.md (RULES, especially REFERENCES TO OTHER STORIES, and “Format”) and \
+V_AUFTRAG = Read $(STORY_PROMPT) (RULES, especially REFERENCES TO OTHER STORIES, and “Format”) and \
 	$(V_MAT)/geschichten.tsv (all stories: schluessel, titel, kurz, hauptpersonen). Then go through every file \
-	geschichten/*.md. Where the text already touches another story (background story, aftermath, the same \
+	$(STORIES_NAME)/*.md. Where the text already touches another story (background story, aftermath, the same \
 	person elsewhere), turn the fitting words into a link [words](G:<schluessel>); only where nothing \
 	fits and the relation is close, insert at most one short half sentence of reference with a link. At most three links per \
 	story, none to itself, none in quotations, letter blocks or picture lines; many stories need \
@@ -352,18 +369,18 @@ stories-link: ## Add cross-references between the stories (one run, Sonnet); the
 	@$(TOOLS) stories-check | $(SUMME)
 	@$(call KOSTEN,$(V_LOG))
 
-# Add pictures (GESCHICHTEN-PROMPT.md, Format: usually two to four, at most five): one run goes through all
+# Add pictures (STORY-PROMPT.md, Format: usually two to four, at most five): one run goes through all
 # stories and puts fitting pictures of their people from bilder.tsv (material package over all people of the
 # stories) at the place the text tells about, and adds bilder: in the front matter. Not at the same time as
 # stories-link (same files).
 B_LOG = $(BUILD)/geschichten-laeufe/_bebildern
 B_MAT = $(BUILD)/geschichten-material/_bebildern
-B_IDS = $(shell grep -ho 'id: "@I[0-9]*@"' ../geschichten/*.md 2>/dev/null | grep -o 'I[0-9]*' | sort -u)
-B_AUFTRAG = Read GESCHICHTEN-PROMPT.md (RULES and “Format”, especially the paragraphs on pictures) and $(B_MAT)/bilder.tsv \
-	(datei, path under scratchpad/urkunden/, objekt, personen, art, erlaubt, titel, notiz). Then go through every file \
-	geschichten/*.md: Which pictures in bilder.tsv belong to its people (column personen against personen in the \
+B_IDS = $(shell grep -ho 'id: "@I[0-9]*@"' $(STORIES)/*.md 2>/dev/null | grep -o 'I[0-9]*' | sort -u)
+B_AUFTRAG = Read $(STORY_PROMPT) (RULES and “Format”, especially the paragraphs on pictures) and $(B_MAT)/bilder.tsv \
+	(datei, path under $(FACSIMILES_NAME)/, objekt, personen, art, erlaubt, titel, notiz). Then go through every file \
+	$(STORIES_NAME)/*.md: Which pictures in bilder.tsv belong to its people (column personen against personen in the \
 	front matter) and show something the text tells about? Portraits and family photos first, then letters, drawings, \
-	special documents; only rows with erlaubt = ja. Look at every picture (Read on scratchpad/urkunden/<path>) \
+	special documents; only rows with erlaubt = ja. Look at every picture (Read on $(FACSIMILES_NAME)/<path>) \
 	before you set it. Set it as a paragraph of its own ![Caption in one sentence.](bilder/<datei>) at the place \
 	the text is just telling about, and enter it in the front matter under bilder: with datei = the path and text = the same \
 	caption in double quotes. Together with the existing ones usually two to four, at most five pictures per story; no \
@@ -382,7 +399,7 @@ stories-illustrate: ## Add pictures to the stories (one run, Sonnet); then check
 	@$(call KOSTEN,$(B_LOG))
 
 
-# A time picture (GESCHICHTEN-PROMPT.md, “Time picture”) is a story with art: zeit: the same run as make story,
+# A time picture (STORY-PROMPT.md, “Time picture”) is a story with art: zeit: the same run as make story,
 # with the task “Time picture” and WebSearch/WebFetch for the general history. IDS: the family members it
 # concerned (for the one sentence about them).
 .PHONY: time-picture
@@ -390,12 +407,12 @@ time-picture: G_ART = Time picture
 time-picture: G_NETZ = WebSearch WebFetch
 time-picture: story ## Write a time picture (Opus, with web for general history): make time-picture KEY=kaiserreich IDS="I2" TASK="…"
 
-# Cross-references to the time pictures (GESCHICHTEN-PROMPT.md, “Time picture”, last paragraph): one run goes through the stories;
+# Cross-references to the time pictures (STORY-PROMPT.md, “Time picture”, last paragraph): one run goes through the stories;
 # where a half sentence already fits a time picture, it becomes the link, otherwise the time picture goes under verwandt.
 Z_LOG = $(BUILD)/geschichten-laeufe/_time-pictures-link
-Z_AUFTRAG = Read GESCHICHTEN-PROMPT.md (RULES, REFERENCES TO OTHER STORIES, “Format” and “Time picture”) and \
-	epochen.tsv. The time pictures are the files geschichten/*.md with art: zeit; read their front matter (titel, epochen, \
-	zeit, orte) and their text. Then go through every other file geschichten/*.md: Which time pictures explain the \
+Z_AUFTRAG = Read $(STORY_PROMPT) (RULES, REFERENCES TO OTHER STORIES, “Format” and “Time picture”) and \
+	$(EPOCHS_NAME). The time pictures are the files $(STORIES_NAME)/*.md with art: zeit; read their front matter (titel, epochen, \
+	zeit, orte) and their text. Then go through every other file $(STORIES_NAME)/*.md: Which time pictures explain the \
 	world it is set in (a common epoch and the same situation: the same camp, the same trade, the same city, \
 	the same region)? For each such time picture: where a half sentence of the text already speaks of it, turn the \
 	fitting words into a link [words](G:<schluessel>), at most one per time picture and never in quotations, \
@@ -412,16 +429,16 @@ time-pictures-link: ## Stories point to their time pictures: link where a half s
 	@$(TOOLS) stories-check | $(SUMME)
 	@$(call KOSTEN,$(Z_LOG))
 
-# Lexicon (GESCHICHTEN-PROMPT.md, “Lexicon”): one run writes, for a group of terms, one file each
-# lexikon/<schluessel>.md, with WebSearch/WebFetch for the general sources. It may write only lexikon/*.md.
-LEXIKON_ORDNER = $(abspath ../lexikon)
+# Lexicon (STORY-PROMPT.md, “Lexicon”): one run writes, for a group of terms, one file each
+# lexicon/<schluessel>.md, with WebSearch/WebFetch for the general sources. It may write only lexicon/*.md.
+LEXIKON_ORDNER = $(abspath $(LEXICON))
 LEXICON_MODEL ?= sonnet
 ifndef LAUF_NAME
 LAUF_NAME := $(shell date +%Y%m%d-%H%M%S)
 endif
 L_LOG = $(BUILD)/geschichten-laeufe/_lexikon/$(LAUF_NAME)
-L_AUFTRAG = Read GESCHICHTEN-PROMPT.md completely and carry out the task “Lexicon”. TERMS = $(TERMS). \
-	Do not change existing entries in lexikon/ and do not create a term twice. The entry text itself is written in the language of $(SPRACHE). \
+L_AUFTRAG = Read $(STORY_PROMPT) completely and carry out the task “Lexicon”. TERMS = $(TERMS). \
+	Do not change existing entries in $(LEXICON_NAME)/ and do not create a term twice. The entry text itself is written in the language of $(SPRACHE). \
 	You give your report as the answer.
 
 .PHONY: lexicon

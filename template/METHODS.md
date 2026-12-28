@@ -1,6 +1,6 @@
 # How this family history was researched
 
-The family reads this file in the app (note `REFN METHODIK`): how what is told is documented, which mistakes were
+The family reads this file in the app (note `REFN METHODS`): how what is told is documented, which mistakes were
 made and how they came out. Write it in the family's language. The general method (principles, reading traps,
 working with agents) is in `knowledge/METHOD.md`; here stands only what happened in THIS research.
 

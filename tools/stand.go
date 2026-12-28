@@ -21,18 +21,18 @@ import (
 // quoted or not.
 var standGedRe = regexp.MustCompile(`(\bged:\s*)("?)([0-9a-fA-F]+)("?)`)
 
-// restandStories switches every story in dir (geschichten/*.md) whose
+// restandStories switches every story in dir (stories/*.md) whose
 // stand.ged names oldFull (a full hash; the story may hold a short one) to
 // newShort, after checking that the tree and the chains are the same at
 // oldFull and newFull. show reads a file of the repo at a commit. It returns
 // the files it changed.
 func restandStories(dir, oldFull, newFull, newShort string, show func(commit, file string) (string, error)) ([]string, error) {
 	for _, f := range []string{gedPath, chainsPath} {
-		before, err := show(oldFull, f)
+		before, err := showEither(show, oldFull, f)
 		if err != nil {
 			return nil, err
 		}
-		after, err := show(newFull, f)
+		after, err := showEither(show, newFull, f)
 		if err != nil {
 			return nil, err
 		}

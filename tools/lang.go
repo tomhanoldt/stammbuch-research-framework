@@ -93,7 +93,7 @@ type Language struct {
 	countries   map[string]string // a country of today as it follows "in" (German: der Slowakei)
 	// a state by its two-letter code: what this language calls it, the usual name first
 	countryNames map[string][]string
-	regions      map[string][]string // a region of epochen.tsv -> the states of today it covers; "*" everyone
+	regions      map[string][]string // a region of epochs.tsv -> the states of today it covers; "*" everyone
 	texts        map[string]map[string]string
 	kin          kinshipWords
 }
@@ -442,7 +442,7 @@ func (l *Language) countryIn(country string) string {
 }
 
 // folder is the language pack of the research folder while a page is made for readers of another
-// language (lang is theirs then). The tree and epochen.tsv are written in the folder's words: what
+// language (lang is theirs then). The tree and epochs.tsv are written in the folder's words: what
 // is asked of those words is asked of this pack. nil: the folder's language is lang.
 var folder *Language
 
@@ -502,7 +502,7 @@ func (l *Language) countryName(name string) string {
 	return name
 }
 
-// regionCovers tells whether a region of epochen.tsv concerns people born in a
+// regionCovers tells whether a region of epochs.tsv concerns people born in a
 // country of today: the region names the country ("Ostdeutschland" names
 // Deutschland), the pack lists the country under the region (a former state),
 // or the region covers everyone ("*").

@@ -11,13 +11,13 @@ task.
 **What the agent makes of the answers** (at the end of the conversation, not during it):
 
 1. Fill in `FAMILY.md` (sections as below).
-2. Fill `stammbaum/familie.ged`: replace the placeholder person `@I1@` (the starting person) and the title of `@S1@`;
+2. Fill `tree/family.ged`: replace the placeholder person `@I1@` (the starting person) and the title of `@S1@`;
    add their parents and grandparents as far as named, with
    the family source of the informant (`REFN EIGENE-ANGABE` (own statement) for the person doing the research
    themselves, `REFN FAMILIENANGABE` (family statement) for others; `knowledge/EVIDENCE.md` §4c), QUAY 1, date of
    the conversation. Estimated years as `EST` with a note. Deceased people without a date with `DEAT Y`.
 3. `TODO.md`: one line for each "I don't know" and for each existing document not yet photographed.
-4. `PRUEFMATRIX.md`: the persons of the first three generations as rows, the sources that suit their regions and
+4. `SEARCH-MATRIX.md`: the persons of the first three generations as rows, the sources that suit their regions and
    decades as columns (`knowledge/SOURCES.md`).
 5. Propose a first work plan: the three questions that open up the most (usually: a marriage certificate of the
    grandparents' generation, the oldest family document, questioning the oldest living person).
@@ -31,7 +31,7 @@ Everything said here about living people stays in this folder.
 1. What is your name, and from which person should the tree grow (yourself, a child, a parent)? This person
    becomes `@I1@`.
 2. Who is going to read the stories later: only you, the closer family, distant relatives too? How old are the
-   youngest readers? (The tone depends on this; `GESCHICHTEN-PROMPT.md`.)
+   youngest readers? (The tone depends on this; `STORY-PROMPT.md`.)
 3. Are there several branches of the family with readers of their own (lines married in, siblings with families of
    their own)? Who from these branches can give information?
 4. What matters most to you: going back as far as possible, as many stories as possible from the 20th century, one
