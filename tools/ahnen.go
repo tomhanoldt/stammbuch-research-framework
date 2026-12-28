@@ -665,10 +665,9 @@ func portraits(nodes map[string]*gedNode, urkunden string) map[string]string {
 
 // --- questions to the family ---
 
-// The parts of a task's NOTE (the app's format, docs/operations.md there, "Aufgaben"): data format, German in
-// every language.
+// The parts of a task's NOTE (the app's format, docs/operations.md there, "Aufgaben") are read by
+// taskParts (words.go): their headings are format words of the language the note is written in.
 var (
-	noteHeading = regexp.MustCompile(`^(Warum|An|Betreff|Text|Beilegen|Danach|Alternativ):\s*(.*)$`)
 	numbered    = regexp.MustCompile(`^\d+[a-z]?\.\s`)
 	refInParens = regexp.MustCompile(` ?\(@[A-Z]+\d+@\)`)
 	bareRef     = regexp.MustCompile(`@([A-Z]+\d+)@`)
@@ -797,17 +796,16 @@ func (b ahnenBuilder) question(task *gedNode, forIDs []string, about string) Ahn
 	// Only a task that asks people (_CAT ask) has questions for the family; the
 	// numbered lines of any other are a letter to an office.
 	asks := task.firstValue("_CAT") == "ask"
-	section, alternative := "", false
-	for _, raw := range strings.Split(task.firstValue("NOTE"), "\n") {
-		l := strings.TrimSpace(raw)
-		if m := noteHeading.FindStringSubmatch(l); m != nil {
-			section, l = m[1], m[2]
-			switch section {
-			case "Alternativ":
+	alternative := false
+	for _, part := range taskParts(task.firstValue("NOTE")).lines {
+		l := part.text
+		if part.head != "" {
+			switch part.section {
+			case "alternative":
 				alternative = true
 				q.Ways = append(q.Ways, l)
 				continue
-			case "An":
+			case "to":
 				if !alternative && l != "" {
 					q.Ways = append(q.Ways, l)
 				}
@@ -815,9 +813,9 @@ func (b ahnenBuilder) question(task *gedNode, forIDs []string, about string) Ahn
 			}
 		}
 		switch {
-		case section == "Warum" && l != "":
+		case part.section == "why" && l != "":
 			q.Why = append(q.Why, b.familyText(l))
-		case section == "Text" && asks && !alternative && numbered.MatchString(l):
+		case part.section == "text" && asks && !alternative && numbered.MatchString(l):
 			q.Questions = append(q.Questions, b.familyText(l))
 		}
 	}

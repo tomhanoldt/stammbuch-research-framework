@@ -14,9 +14,10 @@ package main
 // Inside a STOFF.md section, paragraphs that name only people outside the
 // circle are left out. Superseded text is kept and marked.
 //
-// The narrative files are read by their format, which is German in every language:
-// the heading "Offene Ketten", the lines "Personen:" and "Status:", the marks
-// ÜBERHOLT and "(entfallen". What stoff.md says about them is in the language pack.
+// The narrative files are read by their format: the heading of the open chains, the lines of a
+// chain's people and status, the marks for what is superseded and dropped. These are format
+// words (words.go), read in the words of every language pack. What stoff.md says about them is
+// in the language pack.
 
 import (
 	"fmt"
@@ -329,11 +330,11 @@ func (m stoffMatcher) filterBlocks(lines []string) ([]string, int) {
 
 func markSuperseded(u *StoffUnit, title string) {
 	var notes []string
-	if strings.Contains(title, "(entfallen") {
+	if holdsWord(title, "chain.dropped", "(") {
 		notes = append(notes, tx("stoff.dropped"))
 		u.body = append([]string{"> " + tx("stoff.dropped_warning"), ""}, u.body...)
 	}
-	if strings.Contains(strings.Join(u.body, "\n"), "ÜBERHOLT") {
+	if holdsWord(strings.Join(u.body, "\n"), "mark.superseded", "") {
 		notes = append(notes, tx("stoff.superseded"))
 		u.body = append([]string{"> " + tx("stoff.superseded_warning"), ""}, u.body...)
 	}
@@ -382,7 +383,7 @@ func chainUnits(text string, m stoffMatcher) []StoffUnit {
 		all := strings.Join(body, "\n")
 		idText := s.title + "\n" + all
 		for _, l := range body {
-			if strings.HasPrefix(l, "Personen:") {
+			if _, people := cutLabel(l, "chain.people"); people {
 				idText = l
 				break
 			}
@@ -393,7 +394,7 @@ func chainUnits(text string, m stoffMatcher) []StoffUnit {
 		}
 		u := StoffUnit{Anchor: "K" + k[1], Origin: "BEWEISKETTEN.md › " + s.title, Reason: reason, Persons: persons, body: body}
 		for _, l := range body {
-			if st, ok := strings.CutPrefix(l, "Status:"); ok {
+			if st, ok := cutLabel(l, "chain.status"); ok {
 				if f := strings.Fields(st); len(f) > 0 {
 					u.Note = tx("stoff.status", "status", strings.Trim(f[0], ",;·"))
 				}
@@ -406,7 +407,7 @@ func chainUnits(text string, m stoffMatcher) []StoffUnit {
 	}
 	// the open questions of the included chains
 	for _, s := range group(secs, 1) {
-		if s.title != "Offene Ketten" {
+		if !isWord("chain.open", s.title) {
 			continue
 		}
 		var rows []string
@@ -428,7 +429,7 @@ func chainUnits(text string, m stoffMatcher) []StoffUnit {
 			}
 		}
 		if len(rows) > 2 {
-			u := StoffUnit{Anchor: "KO", Origin: "BEWEISKETTEN.md › Offene Ketten", Reason: tx("reason.open_chains"), body: rows}
+			u := StoffUnit{Anchor: "KO", Origin: "BEWEISKETTEN.md › " + s.title, Reason: tx("reason.open_chains"), body: rows}
 			markSuperseded(&u, s.title)
 			out = append(out, u)
 		}

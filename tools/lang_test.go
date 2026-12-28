@@ -603,7 +603,7 @@ func TestSuggestionsInEnglishAndSpanish(t *testing.T) {
 		"en": {
 			one: []string{"## Suggestion 12\n\n- ID: 12\n- Time: 21 December 2026 10:15:00\n- From: Erika Beispiel (ebeispiel)\n- Record: @I77@ INDI, Anna Muster\n- Kind: changed\n",
 				"### Points to research\n\n- Check the claim: Anna Muster (@I77@), BIRT: DATE 1 JAN 1900 → DATE 2 JAN 1900\n",
-				"### Source rule\n\nThe statement is itself a source: SOUR \"Mündliche Auskunft Erika Beispiel, 21 December 2026\", QUAY 1."},
+				"### Source rule\n\nThe statement is itself a source: SOUR \"Oral information Erika Beispiel, 21 December 2026\", QUAY 1."},
 			list: []string{"# Open suggestions from the family\n\nMade by `make suggestions`", "\n3 open suggestions.\n",
 				"- Document: read, document, assign: @X12@ “Sterbeurkunde Oma Anna”\n  - Key: 20261221-ab12cd34\n  - Uploaded by: ebeispiel, 21 DEC 2026\n",
 				"  - Linked: Anna Muster (@I77@), suggestion 41; task \"Taufe von Anna Muster anfragen\" at Anna Muster (@I77@), suggestion 42\n  - _STAT unassigned: no\n"},
@@ -612,7 +612,7 @@ func TestSuggestionsInEnglishAndSpanish(t *testing.T) {
 		"es": {
 			one: []string{"## Sugerencia 12\n\n- ID: 12\n- Fecha y hora: 21/12/2026 10:15:00\n- De: Erika Beispiel (ebeispiel)\n- Registro: @I77@ INDI, Anna Muster\n- Tipo: modificado\n",
 				"### Puntos por investigar\n\n- Comprobar la afirmación: Anna Muster (@I77@), BIRT: DATE 1 JAN 1900 → DATE 2 JAN 1900\n",
-				"### Regla de fuentes\n\nLa afirmación es en sí misma una fuente: SOUR «Mündliche Auskunft Erika Beispiel, 21/12/2026», QUAY 1."},
+				"### Regla de fuentes\n\nLa afirmación es en sí misma una fuente: SOUR «Información oral Erika Beispiel, 21/12/2026», QUAY 1."},
 			list: []string{"# Sugerencias abiertas de la familia\n\nGenerado por `make suggestions`", "\n3 sugerencias abiertas.\n",
 				"- Documento: leer, documentar, asignar: @X12@ «Sterbeurkunde Oma Anna»\n  - Clave: 20261221-ab12cd34\n  - Subido por: ebeispiel, 21 DEC 2026\n",
 				"  - Enlazado: Anna Muster (@I77@), sugerencia 41; tarea «Taufe von Anna Muster anfragen» en Anna Muster (@I77@), sugerencia 42\n  - _STAT unassigned: no\n"},
@@ -638,11 +638,11 @@ func TestSuggestionsInEnglishAndSpanish(t *testing.T) {
 }
 
 func TestStoryNotesInEnglishAndSpanish(t *testing.T) {
-	for code, c := range map[string][4]string{
+	for code, c := range map[string][5]string{
 		"en": {"This is how Anna Neumann remembers it, 2026.", "This is how the family tells it.",
-			"Some of it is told by Anna Neumann and Die forschende Person, 2026.", "*Picture: Die Töpferei 1985.*"},
+			"Some of it is told by Anna Neumann and Die forschende Person, 2026.", "*Picture: Die Töpferei 1985.*", "Story"},
 		"es": {"Así lo recuerda Anna Neumann, 2026.", "Así se cuenta en la familia.",
-			"Parte de ello lo cuentan Anna Neumann y Die forschende Person, 2026.", "*Imagen: Die Töpferei 1985.*"},
+			"Parte de ello lo cuentan Anna Neumann y Die forschende Person, 2026.", "*Imagen: Die Töpferei 1985.*", "Historia"},
 	} {
 		t.Run(code, func(t *testing.T) {
 			useLanguage(t, code)
@@ -658,7 +658,7 @@ func TestStoryNotesInEnglishAndSpanish(t *testing.T) {
 				t.Errorf("herkunft = %q, want %q", got, c[2])
 			}
 			g, _ := ParseStory("die-toepferei.md", goodStory)
-			if n := w.StoryNote(g); !strings.Contains(n.Text, c[3]) || n.Type != "Geschichte" || n.Refn != "G:die-toepferei" {
+			if n := w.StoryNote(g); !strings.Contains(n.Text, c[3]) || n.Type != c[4] || n.Refn != "G:die-toepferei" {
 				t.Errorf("note = %+v", n)
 			}
 		})

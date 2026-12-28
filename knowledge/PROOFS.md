@@ -49,7 +49,7 @@ Offen: Trauung der Eltern; Todestag des Vaters.
 Nachtrag 2.3.2030: Trauungsbild gelesen; Eintrag lautet „Johann Muster, Töpfer zu Ort A, Sohn des Töpfers Georg Muster daselbst“; Mutter nicht genannt; Glied 2 jetzt am Bild.
 ```
 
-Key to the structure words. A family writes its chains in its own language; the German words below are the German template, and these are the meanings of the words in it:
+Key to the structure words. A family writes its chains in its own language, the structure words included: those the tools and the app read (Status, Stand, Personen, the four status words, Glieder, Verbindung, Verworfen, Würde kippen, wenn, Sagt wörtlich, Sagt (Index), Faksimile) have their word for each language in `tools/lang/<code>.md`, "Format words". The German words below are the German template, and these are the meanings of the words in it:
 
 | Structure word | Meaning |
 |---|---|
@@ -67,7 +67,7 @@ Key to the structure words. A family writes its chains in its own language; the 
 | `Offen:` | open: what is missing, without influence on the statement |
 | `Nachtrag` | addendum: an addition with a date, appended and never replacing |
 
-Other German words in the example: *Fehlanzeige* (negative finding), *Kontrollprobe* (control probe), *Brückendokument* (bridge document), *Taufbuch* (baptism register), *Trauungsbuch* (marriage register), *Sterbebuch* (burial or death register), *Täufling* (the person baptised), *Bräutigam* (bridegroom), *Paten* (godparents), *Namensverzeichnis* (name index of a register), *am Bild gelesen* (read on the image). The four status words stay German in every language: BELEG (documented: read on the image or the original), INDIZ (clue: index, someone else's tree, family statement, or inference from several traces), WIDERLEGT (disproved) and OFFEN (open: not decided). "INDIZ, stark" means a strong clue.
+Other German words in the example: *Fehlanzeige* (negative finding), *Kontrollprobe* (control probe), *Brückendokument* (bridge document), *Taufbuch* (baptism register), *Trauungsbuch* (marriage register), *Sterbebuch* (burial or death register), *Täufling* (the person baptised), *Bräutigam* (bridegroom), *Paten* (godparents), *Namensverzeichnis* (name index of a register), *am Bild gelesen* (read on the image). The four status words, in German (each language pack has its own, "Format words"): BELEG (documented: read on the image or the original), INDIZ (clue: index, someone else's tree, family statement, or inference from several traces), WIDERLEGT (disproved) and OFFEN (open: not decided). "INDIZ, stark" means a strong clue.
 
 How a reader uses the template: the title is the citable statement. Status and date of the state show at a glance what holds and since when. Each link stands for itself and can be checked. "Verbindung" is the reasoning, "Würde kippen, wenn" is the test of one's own statement.
 

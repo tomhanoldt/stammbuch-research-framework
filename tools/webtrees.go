@@ -22,10 +22,8 @@ import (
 // maxLineLen is the GEDCOM 5.5.1 limit for one line, terminator included.
 const maxLineLen = 255
 
-const (
-	chainType    = "Beweiskette"
-	documentType = "Forschungsdokument"
-)
+// The TYPE under the REFN of a note the tools write (a chain, a research document, a story) is a
+// format word of the folder's language: word("type.chain"), "type.document", "type.story".
 
 // Note is a shared note record (0 @ID@ NOTE) generated from Markdown.
 type Note struct {
@@ -68,7 +66,7 @@ func ParseChains(md string) ([]Note, error) {
 				return nil, fmt.Errorf("proof chain %s is there twice", m[1])
 			}
 			seen[m[1]] = true
-			cur = &Note{ID: "N" + m[1], Refn: m[1], Type: chainType}
+			cur = &Note{ID: "N" + m[1], Refn: m[1], Type: own("type.chain")}
 			body = []string{strings.TrimPrefix(l, "## ")}
 			continue
 		}
@@ -80,7 +78,7 @@ func ParseChains(md string) ([]Note, error) {
 			continue
 		}
 		body = append(body, l)
-		if strings.HasPrefix(l, "Personen:") && cur.People == nil {
+		if _, people := cutLabel(l, "chain.people"); people && cur.People == nil {
 			for _, m := range xrefToken.FindAllStringSubmatch(l, -1) {
 				cur.People = append(cur.People, m[1])
 			}
@@ -94,7 +92,7 @@ func ParseChains(md string) ([]Note, error) {
 // METHODIK.md becomes REFN METHODIK.
 func DocumentNote(path, text string) Note {
 	name := strings.ToUpper(strings.TrimSuffix(filepath.Base(path), filepath.Ext(path)))
-	return Note{ID: "N" + name, Refn: name, Type: documentType, Text: strings.TrimSpace(text)}
+	return Note{ID: "N" + name, Refn: name, Type: own("type.document"), Text: strings.TrimSpace(text)}
 }
 
 // Record writes the note as GEDCOM lines: each text line a CONT, each line too

@@ -11,8 +11,9 @@ other).
 How to read it: a list is `- entry` lines, and a `*` at the end of a word means "also with an ending"
 (`database*` finds database and databases). A text is a `- key: text` line; `{name}` is filled in by the tool,
 `\n` is a line break. The keys and the section headings are the same in every language: translate only what
-follows the colon. The words that are data format (file names, `REFN WIDERLEGT`, `STAT DISPROVEN`, ÜBERHOLT,
-ENTFALLEN, the prefix "Mündliche Auskunft" of a family source) stay as they are in every language.
+follows the colon. What is data format and never shown to the family stays as it is in every language: file names, the keys and
+values of a story's head, identifiers (`REFN WIDERLEGT`, `REFN K7`, `STAT DISPROVEN`). The words of the format
+that the family does see are in "Format words" at the end of this pack.
 
 ## For the writer
 
@@ -606,7 +607,7 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - sugg.doc_link: {kind}: {label}, link to the uploaded document {doc} (suggestion {id}); check it and work it in together with the document
 - sugg.rule_doc: Link to an uploaded document: not a source of its own; it is checked with the document (the right person, the right task?) and worked in with it (AGENTS.md §5a, "Documents from the family").
 - sugg.rule_status: Only status tags of a task (_WT_USER STAT _SENT _CDATE _FAIL _WAY _UPDT): take them over into the GEDCOM unchanged, without checking sources (AGENTS.md §5a).
-- sugg.rule_claim: The statement is itself a source: SOUR "Mündliche Auskunft {who}, {date}", QUAY 1. If it contradicts the evidence, it is added as a NOTE, not silently put into the data (counter-evidence, knowledge/EVIDENCE.md §4a).
+- sugg.rule_claim: The statement is itself a source: SOUR "Oral information {who}, {date}", QUAY 1. If it contradicts the evidence, it is added as a NOTE, not silently put into the data (counter-evidence, knowledge/EVIDENCE.md §4a).
 - point.task: {kind}: {label}, _TODO "{task}": {old} → {new}
 - point.new: {verb}: {label}, {tag} new: {value}
 - point.value: {verb}: {label}, {tag}: {value}
@@ -655,3 +656,43 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - ahnen.legend.person: A person: name, birth name, years of life, place of birth (today's name), occupation
 - ahnen.legend.supposed: **Supposed, not yet documented:** much speaks for it, but no record confirms it
 - ahnen.legend.note: The small number on every card is the ancestor number: the father has 2, the mother 3; the father of number n has 2n, the mother 2n + 1. The years above the columns and the time bars below them are rough: they show when the people of a generation were born, about, and which times they lived through.
+
+## Format words
+
+The words of the data format that the family sees in its app: the labels of a chain and its status, the marks in
+notes, the type of a refuted statement and of the notes the tools write, the parts of a task's note. The research
+writes them in this language, and the tools write theirs in it. Whatever is read in a family's files is accepted
+in the words of every language pack, so a file may hold another language's words; `cd tools && make words` puts a
+folder's files into its own. A task's note is read in one language: the one most of its headings are in.
+
+- chain.status: Status
+- chain.asof: As of
+- chain.people: People
+- chain.links: Links
+- chain.says: Says verbatim
+- chain.says_index: Says (index)
+- chain.facsimile: Facsimile
+- chain.connection: Connection
+- chain.rejected: Rejected
+- chain.would_fall: Would fall if
+- chain.open: Open chains
+- chain.dropped: dropped
+- status.proven: DOCUMENTED
+- status.indication: CLUE
+- status.refuted: DISPROVEN
+- status.open: OPEN
+- mark.superseded: SUPERSEDED
+- mark.check: TO BE CHECKED
+- mark.helper: HELPER PERSON
+- type.refuted: Disproven statement
+- type.chain: Chain of evidence
+- type.document: Research document
+- type.story: Story
+- source.oral: Oral information
+- task.why: Why
+- task.to: To
+- task.subject: Subject
+- task.text: Text
+- task.enclose: Enclose
+- task.after: Afterwards
+- task.alternative: Alternative

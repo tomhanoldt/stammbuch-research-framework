@@ -193,7 +193,7 @@ func (n *gedNode) hasValue(tag, value string) bool {
 // refuted tells an event or fact that is counter-evidence (TYPE Widerlegte Angabe).
 func (n *gedNode) refuted() bool {
 	for _, k := range n.Kids {
-		if k.Tag == "TYPE" && strings.EqualFold(k.Value, disprovenFact) {
+		if k.Tag == "TYPE" && refutedType(k.Value) {
 			return true
 		}
 	}
@@ -472,7 +472,7 @@ func counterEvidence(t *Tree, c *Circle) []string {
 			listed[id] = true
 			kind := "REFN WIDERLEGT"
 			if p.Helper {
-				kind = "HILFSPERSON"
+				kind = own("mark.helper")
 			}
 			s := tx("counter.person", "id", id, "name", p.Name(), "kind", kind, "family", fid, "members", strings.Join(members, ", "))
 			for _, n := range p.Notes {
@@ -664,7 +664,7 @@ func (w personWriter) fact(b *strings.Builder, n *gedNode) {
 	head := lang.fact(n.Tag)
 	typ := n.firstValue("TYPE")
 	if n.Tag == "EVEN" || n.Tag == "FACT" {
-		if typ != "" && !strings.EqualFold(typ, disprovenFact) {
+		if typ != "" && !refutedType(typ) {
 			head += ": " + typ
 		}
 	}
@@ -686,7 +686,7 @@ func (w personWriter) fact(b *strings.Builder, n *gedNode) {
 		switch {
 		case k.Tag == "DATE" && k.Value == when.Date:
 			continue
-		case k.Tag == "TYPE" && (n.Tag == "EVEN" || n.Tag == "FACT" || strings.EqualFold(k.Value, disprovenFact)):
+		case k.Tag == "TYPE" && (n.Tag == "EVEN" || n.Tag == "FACT" || refutedType(k.Value)):
 			continue
 		}
 		w.detail(b, k, "")
