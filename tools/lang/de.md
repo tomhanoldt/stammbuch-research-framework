@@ -27,6 +27,8 @@ rules, this section says how they sound in German.
 - **Uncertain things sound uncertain:** "wohl", "vermutlich", "vieles spricht dafür". In a time picture, what the
   sources do not say for certain: "meist", "oft", "vermutlich". In a lexicon entry, differences by region: "in
   manchen Gegenden hieß …".
+- **A gap is said plainly, once,** in the words of the situation: "Warum er die Werkstatt aufgab, sagt kein Papier."
+  Never as the state of the search ("noch nicht gefunden").
 - **Memory is marked** in every paragraph of a remembered story that has no documented year, with one of the
   narrative words below: "Seine Tochter erzählt", "nach Annas Erinnerung", "in der Familie heißt es".
 - **Material of other stories** only in a half sentence: "Ihr Vater war einmal Fuhrmann gewesen und dann Schmied."

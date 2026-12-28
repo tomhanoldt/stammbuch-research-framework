@@ -26,34 +26,80 @@ One thing you would tell at the kitchen table: a day, a document, a person at a 
 generations, a village, a year. It stands on its own: readable without a predecessor, complete without a successor.
 One question per story: whoever cannot sum it up in one sentence (field kurz) has two stories.
 
-STRUCTURE
-Open with the most concrete thing (a date, a wording, an image), then the people and their situation, then the
-turn or the interpretation, then an ending that closes the story. No transition to the next story, no line of
-references, no heading in the text (the title is in the front matter).
+THE READER
+Write for one reader: someone of the family, sixteen or seventy, who opens the app in the evening and knows nothing
+of the research. They read on if the first paragraph gives them a person and a reason, and they stop at the first
+paragraph that only lists. A report hands over what is known; a story lets the reader be there. This is a story.
 
-TONE
-Warm, third person, names instead of kinship words ("Anna", "Karl"). Interpretations are welcome and recognisable as
-the narrator's voice ("This is how a house becomes a home: stone by stone, in one summer."; in the language of the
-stories: language pack). Compassion yes; invented feelings and thoughts of the people no. Historical context only as
-the situation of the people, two or three sentences at most.
+BEFORE YOU WRITE (in your head or in notes, not in the file)
+- The one sentence: what happens to whom, and what is different afterwards. Without it there is no story yet.
+- What the person wanted or had to face. The story follows that, not the calendar.
+- The one or two moments you can tell closely, because a source or a relative gives the day, the place, the act or
+  the wording. Everything else is the way between them.
+- The picture or the wording the story ends on.
+- What stays out: true, known, and changing nothing for these people.
 
-LENGTH follows the material, never a quota, and short wins: most stories 250 to 500 words, none above 700 (raetsel
-and legende none above 600), a time picture (zeit) 200 to 350. Above these the check warns; above 1,500 it is two
-stories and an error. These limits hold against a TASK that asks for more: write within them and say in the report
-what did not fit.
-
-SHORT AND HUMAN
-A family story is read for the people in it, not for what is known about their time or their things.
-- Historical background in one or two sentences, and only what the people's lives need right there. The rest belongs
-  in a time picture: link it (field `zeitbilder`). No paragraph of history before the people appear.
-- An object, a document, a building or a place in one sentence. No inventory (shape, colour, marks, measures).
-- Tell people, not facts: who they were to each other, what a thing meant to them, what it changed in their lives, and
-  what ties them to the family that reads it (kinship among the people: "Anna, the mother of Marie"). Fewer dates in a row,
-  nothing explained twice, no list of sources in the text.
+HOW IT IS TOLD
+- Open inside a moment chosen from what is known: a day, a wording, a thing in someone's hands, a line in a
+  register. Not with a birth and not with the century. Who, where and when follow in the next sentences.
+- Close up and far away. Tell the moments that carry the story closely (what was done, written, said, kept) and the
+  years between them in a sentence. A life told from one distance throughout is a chronicle.
+- One telling particular instead of three general ones: the name of the dog, the price of the plot, the word the
+  priest underlined. It comes from the material; where the material has none, the sentence does without.
+- Tell people, not facts: who they were to each other, what a thing meant to them, what it changed in their lives.
+  A family story is read for the people in it, not for what is known about their time or their things.
+- People act. Concrete nouns and active verbs, the short sentence for the hard fact, sentences of different length.
+  Few dates in a row, nothing explained twice.
+- What people felt shows in what they did, wrote and kept, or in what a relative tells of them. The narrator does
+  not feel for them: compassion yes, invented feelings and thoughts no.
+- The narrator may interpret, once or twice, recognisably and resting on what is documented ("This is how a house
+  becomes a home: stone by stone, in one summer."; in the language of the stories: language pack).
+- History enters where it changes what someone could do that day, in one or two sentences. The rest belongs in a
+  time picture: link it (field `zeitbilder`). No paragraph of history before the people appear.
+- An object, a document, a building or a place in one sentence, no inventory (shape, colour, marks, measures):
+  sixty words describing a drinking glass become "a small stemmed glass, slightly greenish, without a mark"; a
+  paragraph on the parties of a year becomes one sentence about the ancestor who joined one.
+- What is not known may be part of the story: said once, plainly, in the words of the situation ("Why he gave up
+  the workshop, no paper says."), where the gap belongs to these people. One word of doubt for one uncertain thing:
+  a paragraph of "probably" and "perhaps" is a paragraph nobody finishes.
+- End on something to see or to hear: an act, a thing, a wording from the material, the opening picture come back
+  with another weight, or the gap named plainly. Not a moral, not a summary of what was just told, no look ahead to
+  another story. A last sentence that could stand under any other story is the wrong one.
+- Say it plainly. Say what happened, not how significant it was. No contrast set up only to be knocked down ("not
+  only … but also"), no group of three where the material has two, no sentence that sums up the paragraph it closes.
+  Such sentences carry no fact, and a reader hears in them that nobody was there.
+- Third person, names instead of kinship words ("Anna", "Karl"), and who they were to each other ("Anna, the mother
+  of Marie"): that ties them to the family that reads. No heading in the text (the title is in the front matter),
+  no list of sources in it, no transition to the next story.
 - Still invent nothing. Warmth comes from choosing and ordering what is known, from the people's own words and from
   the narrator's recognisable voice, never from made-up scenes, feelings or weather.
-- The measure: sixty words describing a drinking glass become one sentence ("a small stemmed glass, slightly greenish,
-  without a mark"); a paragraph on the parties of a year becomes one sentence about the ancestor who joined one.
+
+THE SAME FACTS, TOLD TWICE (invented; they show the difference and are not sentences to reuse)
+  an opening  as a list:    Karl Muster was born on 3 May 1872 in Lindenau, the son of the smith Otto Muster. In
+                            1896 he married Anna Beispiel. In 1902 he took over the smithy.
+              as a story:   For eleven years after Karl Muster took over the smithy in Lindenau, the tax list went
+                            on naming his father. "Otto Muster, smith", it says in 1913, and beneath it stands
+                            Karl's signature.
+  a feeling   as a claim:   Anna was heartbroken when the letter came.
+              as a story:   The letter came in March. Anna kept it in the lid of her sewing box for fifty-one
+                            years; her daughter found it there. (The daughter tells it.)
+  a gap       as research:  It is not known where he was between 1917 and 1919; this needs further research.
+              as a story:   Between the field post card of 1917 and the wedding of 1919 no paper names him. He came
+                            back; that much the church book knows.
+  an ending   as a moral:   Her life shows how hard the years after the war were for many women.
+              as a story:   The savings book has one last entry, four marks, on the day before she left the village.
+
+LENGTH follows the material and nothing else. A story is as long as what is known and worth telling carries it.
+Thin sources make a short story, and that is right. A life with letters, articles and three generations in it may
+take a thousand words, and that is right too.
+The measure is the paragraph: each one brings something new from a source, a moment told closely, or a turn. A
+paragraph that does none of these goes, however true it is.
+What is padding: facts that change nothing for these people (every office held, every address, each award with its
+date), general history, a second telling of what was told, sentences about how remarkable something is. Cut those,
+and what is left is the length. Do not stretch a thin story, and do not starve a rich one.
+Most stories come out between 250 and 700 words: that is what the material of one question usually carries, not a
+length to write towards. Above 1,500 words the check reports an error: by then it is two stories, each with its own
+question. A time picture (zeit) explains one thing in 200 to 350 words, and the check warns above that.
 
 DETAILS IN MEASURE
 Stories need not be free of particulars or evidence. A street name, a birthday, an exact date, the name of the
@@ -135,6 +181,18 @@ stay as they are:
 **Not a story:** mere life dates, pure lists of names, research path and method, repetition without anything new, a
 memory without a scene or a point (becomes a task), historical context without an event in the family (becomes a
 time picture, `art: zeit`, see below).
+
+**Keep, merge or remove.** The stories of a folder are read against each other from time to time, and whenever the
+rules change:
+- **Keep** a story whose one sentence can be said and that meets a carrying criterion.
+- **Merge** two stories that answer the same question, that tell the same turn from two sides, or of which one is
+  only the background or the aftermath of the other (it was split off to stay short). The merged story has one
+  question and stays under 1,500 words; it keeps the key the other stories link more often, and the links to the
+  other key (`G:<schluessel>` in texts, `verwandt`) are moved to it.
+- **Remove** a story that falls under "Not a story", or that tells nothing another story does not tell. Its file is
+  deleted (git keeps it), and the links to it go.
+Merging and removing are decided in the main thread and named to the human, who can overrule
+(`knowledge/STORIES.md`, "3. The decision").
 
 **Weight (`gewicht`):** `3` meets `WENDE` or `UNERWARTET` and `MENSCH`, or `WELT` with a scene. `2` one criterion
 clearly met. `1` nice, but dispensable. The app puts the heavier ones first when sorted by weight and among stories of
@@ -336,15 +394,21 @@ existing stories: schluessel, titel, kurz, hauptpersonen; the targets for refere
 are the material and the tone; take over what carries, and strike address, method, chains of names and dates,
 transitions, the line of references and everything another story tells. Check every fact against the person files;
 what is not there drops out or is marked as a memory. Write exactly one file, `geschichten/<KEY>.md`, with the
-full front matter (`stand.ged` = STATE, `status: entwurf`). Then check it yourself with `make -s -C tools
-stories-check KEY=<KEY>` and fix every finding until no ERROR comes any more (WARNING about length:
-shorten, if possible). The caller checks once more afterwards.
+full front matter (`stand.ged` = STATE, `status: entwurf`). Read your draft once as the reader it is for: does the
+first sentence put them somewhere, does every paragraph pass the measure of LENGTH, could the last sentence stand under
+another story? Then check it with `make -s -C tools stories-check KEY=<KEY>` and fix every finding until no ERROR
+comes any more. The caller checks once more afterwards.
+
+If `geschichten/<KEY>.md` is there already, the run is a **rewrite**: the old text is material like a chapter, not a
+draft to polish. Tell the story anew by these rules from the person files and stoff.md; keep what carried, and keep the
+anchors of the front matter unless the new text needs others. `stand.ged` = STATE, `status: entwurf`: the family
+reads it again before it is shown. Say in the report what the old text had that the new one leaves out.
 
 **Correction** (Korrektur). The findings of the check are in the task, errors and warnings. Fix each in
 `geschichten/<KEY>.md`: add an anchor if the tree carries the statement (look it up in the person file), otherwise
 change or strike the sentence. Never keep a statement the tree does not carry. A warning is fixed like an error where
-its remedy is in the story (too many pictures: keep those closest to the text; too long; a paragraph without a
-narrative word). Where its remedy lies in the tree or with the family (a short form the tree does not know), leave the
+its remedy is in the story (too many pictures: keep those closest to the text; a time picture that is too long; a
+paragraph without a narrative word). Where its remedy lies in the tree or with the family (a short form the tree does not know), leave the
 story and name the warning in the report.
 
 **Update** (Nachführung; the check reports STALE). Read the story and the changed records (person files), adapt the

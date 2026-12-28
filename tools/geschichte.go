@@ -64,8 +64,10 @@ var (
 	storyBases   = []string{"belegt", "erschlossen", "erinnert", "ueberliefert", "gemischt"}
 	storyRoles   = []string{"haupt", "neben", "genannt"}
 	storyStates  = []string{"entwurf", "fertig", "veraltet"}
-	// short and human (GESCHICHTEN-PROMPT.md): above these the check warns; above maxStoryWords it is an error
-	storyMaxWords = map[string]int{"szene": 700, "leben": 700, "muster": 700, "ort": 700, "zeit": 350, "raetsel": 600, "legende": 600}
+	// The length of a story follows its material (GESCHICHTEN-PROMPT.md, LENGTH): the check has no number for
+	// it below maxStoryWords, where it is two stories and an error. A picture of a time explains one thing:
+	// above this the check warns.
+	storyMaxWords = map[string]int{"zeit": 350}
 	storyKeys     = []string{"schluessel", "titel", "untertitel", "art", "warum", "grundlage", "erinnert_von", "herkunft", "personen", "kanten", "linien", "orte", "zeit", "epochen", "quellen", "belege", "zeitbilder", "bilder", "verwandt", "gewicht", "kurz", "stand", "status"}
 	storyRequired = []string{"schluessel", "titel", "untertitel", "art", "warum", "grundlage", "personen", "zeit", "gewicht", "kurz", "stand", "status"}
 	storyKeyRe    = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)

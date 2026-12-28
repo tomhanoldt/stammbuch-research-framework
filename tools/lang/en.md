@@ -30,6 +30,8 @@ rules, this section says how they sound in English.
 - **Uncertain things sound uncertain:** "probably", "it seems", "much suggests that". In a time picture, what the
   sources do not say for certain: "mostly", "often", "presumably". In a lexicon entry, differences by region: "in
   some regions it was called …".
+- **A gap is said plainly, once,** in the words of the situation: "Why he gave up the workshop, no paper says."
+  Never as the state of the search ("not found yet").
 - **Memory is marked** in every paragraph of a remembered story that has no documented year, with one of the
   narrative words below: "His daughter tells", "as Anna remembers it", "in the family it is said".
 - **Material of other stories** only in a half sentence: "Her father had once been a carter and then a smith."
