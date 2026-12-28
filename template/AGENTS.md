@@ -383,7 +383,7 @@ title in that language where the app's own title is in another.
 ## 7. What the family contributes
 
 The person who does the research keeps passing on photos (certificates, book pages) and statements of the family.
-Photos are saved under `scratchpad/facsimiles/von-<who>/` and evaluated; statements go into the GEDCOM with QUAY 1,
+Photos are saved under `scratchpad/facsimiles/from-<who>/` and evaluated; statements go into the GEDCOM with QUAY 1,
 date and their family source and, if they contradict a source, into `CONTRADICTIONS.md`.
 
 Crop and straighten phone photos before committing: `cd server && make pictures` writes previews and

@@ -127,8 +127,8 @@ pictures-test:
 # (we replace a committed photo only if it becomes clearly better). First `make pictures`, look at the pairs in
 # ../build/bilder/paare, set what fails to "aus" in pictures.txt, then `make pictures-replace`.
 # `make pictures PNG=1` also keeps the lossless version (../build/bilder/png), for dewarp/flatten.sh.
-# Folders under ../scratchpad/facsimiles with phone photos: what the family brings (von-<who>) and photographed
-# books (buch-<short title>). Others in ../config.mk.
+# Folders under ../scratchpad/facsimiles with phone photos: what the family brings (from-<who>) and photographed
+# books (book-<short title>). Others in ../config.mk.
 BILDER_ORDNER ?= $(notdir $(wildcard $(FACSIMILES)/from-* $(FACSIMILES)/book-* $(FACSIMILES)/von-* $(FACSIMILES)/buch-*))
 BILDER_LISTE := $(BUILD)/bilder/liste.txt
 BILDER_DOCKER = docker run --rm -e PNG=$(PNG) -e ANGABEN=/s/$(PICTURES_TXT) -v $(abspath $(FACSIMILES)):/u$(1) -v $(CURDIR):/s:ro -v $(BUILD)/bilder:/b \

@@ -30,7 +30,7 @@ Still to ask (urgent first): <oldest living relatives, what>.
 
 | What | With whom | Photographed? | Filed at |
 |---|---|---|---|
-| <family record book (Familienstammbuch)> | <…> | no | `scratchpad/facsimiles/von-<who>/` |
+| <family record book (Familienstammbuch)> | <…> | no | `scratchpad/facsimiles/from-<who>/` |
 
 ## Traditions and legends
 
