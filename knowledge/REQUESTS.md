@@ -220,6 +220,16 @@ The letters themselves stay German so that they can be sent as they are; above e
 5. Cost commitment with a ceiling ("I will bear costs up to <amount> euros").
 6. Ask for the call number of the find, so that it can be cited.
 
+**Set out to be read.** A request is plain text: it arrives in a mail program or on paper exactly as it was
+written. Short paragraphs with an empty line between them, in this order: the salutation; who writes and why;
+what is asked for; what is known about the person; costs and thanks; the closing. Wherever several things of
+one kind are named (the people with their dates, the records asked for, the enclosures), they stand as a list,
+one to a line, each line beginning with "- ". A request in one block is read to its third line.
+
+**A form is prepared, not sent.** Where an archive has its own order form or application, it is filled in as
+far as the tree allows and filed for the person, who checks it, signs it and sends it. Nobody else signs or
+sends anything.
+
 ### Template 1: Standesamt, certificate or register extract
 
 This letter asks a Standesamt for a scan of, or a printout from, a birth, marriage or death register entry, with the descent proved by a chain of certificates and a cost ceiling given.

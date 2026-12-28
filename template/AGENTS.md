@@ -77,8 +77,10 @@ In working files, persons are named by their ID (`@I12@`); check before use with
   framework. Searching for a deceased person in a portal or an archive is the work itself; nothing about living
   people goes into a search field (below). Place names may be looked up for coordinates (Nominatim in Docker, at most one request per second,
   user agent `stammbuch-research`), but only place names.
-- **Humans do the logins.** Never enter, choose or store passwords, never solve CAPTCHAs, do not submit forms or
-  archive requests, buy nothing, take out or renew no subscription, change nothing on accounts or on other people's
+- **Forms and requests are prepared, never sent.** A form (an archive's order form, an application) may be filled
+  in and a request written out, and filed as a file for the human; the human checks it, signs it and sends it.
+  Never insert a signature, never submit, never confirm.
+- **Humans do the logins.** Never enter, choose or store passwords, never solve CAPTCHAs, buy nothing, take out or renew no subscription, change nothing on accounts or on other people's
   family trees. If a session expires: stop, report, the human logs in again. Which accesses exist and what applies
   there: `FAMILY.md` and `knowledge/ACCOUNTS.md`.
 - **A step that needs a human is asked for at once.** When the work meets something only the person can do (a
@@ -119,6 +121,19 @@ In working files, persons are named by their ID (`@I12@`); check before use with
   <date>); what is rejected goes into the data as counter-evidence (`knowledge/EVIDENCE.md` §4a). The only
   exception is where `FAMILY.md` provides for it for the own memories of the person who does the research
   (`REFN EIGENE-ANGABE`, own statement; `knowledge/EVIDENCE.md` §4c).
+- **What the family reads is written in the family's language** (`LANGUAGE` in `config.mk`, the language of the
+  stories), from the first line on: in the tree the notes at people, events and families, the titles of the
+  sources and their `PUBL` lines, the pages of the citations, the texts of the tasks (`_TODO`), the chains in
+  `BEWEISKETTEN.md`; and the stories and the lexicon. All of it is shown in the app and in an export exactly as it
+  was written: nothing translates it on the way. A tree with notes in one language beside stories in another
+  shows the family a mixed app, and putting that right afterwards means going through every line of the tree.
+  A quotation from a source stays in the words of the source. The fixed words the tools read (`Status:`,
+  `Personen:`, `ÜBERHOLT`, `WIDERLEGT`, `HILFSPERSON` and the like) stay as they are in every language.
+- **Working files are written in the folder's working language** (`WORK_LANGUAGE` in `config.mk`; without it the
+  family's language): the research reports, `STOFF.md`, `WIDERSPRUECHE.md`, `METHODIK.md`, the briefs for agents.
+  The family does not read them. A family whose language is not the one the agents and the framework share may
+  set English here, so that a report can be read and reused across families; a folder that has worked in the
+  family's language keeps it. A transcription keeps the words of its source in either case.
 - **Visibility** (who sees what in the app, whether living people are shown in full) is a decision of the family and
   is recorded in `FAMILY.md`. Without a decision this applies: the app requires login, living people are shown to
   members, and nothing goes outside.
@@ -139,8 +154,8 @@ otherwise each portal stops in the middle of its run (`knowledge/METHOD.md` §4)
 ### Template: research commission
 
 ```text
-Family research in <absolute path of this folder> (reports and transcriptions are written in the family's
-language, as set in `config.mk`, `LANGUAGE`). <Portal> is logged in in the browser, read only.
+Family research in <absolute path of this folder> (reports are written in the folder's working language,
+`WORK_LANGUAGE` in `config.mk`, else `LANGUAGE`; a transcription keeps the words of its source). <Portal> is logged in in the browser, read only.
 GOAL: <one question, e.g. "parents of Anna Muster (@I7@)">.
 
 PRIOR WORK: <reports in scratchpad/recherche/…, sections>, BEWEISKETTEN.md <K numbers>,
@@ -273,7 +288,7 @@ That is why `make import` stops as long as some are open and not marked done.
 "Aufgaben"; check with `cd server && make tasks`). What the family does on a task comes back as a suggestion.
 `offen.md` labels it:
 - "Handlung: Status-Tags unverändert übernehmen" (action: take over the status tags unchanged): `_WT_USER STAT _SENT
-  _CDATE _FAIL _WAY` are actions, not claims. They go into the GEDCOM without a source check and unchanged.
+  _CDATE _FAIL _WAY _UPDT` are actions, not claims (`_UPDT`: the day of the family's last action on the task). They go into the GEDCOM without a source check and unchanged.
 - "Auskunft: prüfen und einarbeiten" (information: check and work in): `DATA` and uploaded files are information and
   are checked like any other. Take the files over into the own media (`scratchpad/urkunden/<source>/`, descriptive
   name) and adjust the path in `FILE`.
@@ -283,7 +298,7 @@ That is why `make import` stops as long as some are open and not marked done.
   (worked in on <date>). Never overwrite a status set by the family.
 
 We write only the title, `_CAT`, `_PRTY`, `DATE`, `_COST`, `NOTE` and attachment `OBJE`; never the family's tags
-(`_WT_USER STAT _SENT _CDATE DATA _FAIL _WAY`). The family reads the `NOTE`: no file paths, no chain abbreviations,
+(`_WT_USER STAT _SENT _CDATE DATA _FAIL _WAY _UPDT`). The family reads the `NOTE`: no file paths, no chain abbreviations,
 no repo or agent jargon. References `@I…@` may appear in `Warum:` and `Danach:` (the app turns them into links with
 names), never in `Text:` (letters to archives): spell out names there.
 
@@ -292,6 +307,19 @@ information), so that it does not get stuck on one person. `2 _FOR @I…@` only 
 the task (own memory, an item in their own possession). Requests ask for scans by e-mail, not for copies by post; for
 research purposes a scan of the register entry is enough instead of a certified certificate. Rules and letter
 templates: `knowledge/REQUESTS.md`.
+
+A letter (`Text:`) is plain text and arrives as it is written, in a mail program or on paper. It is set out to be
+read: short paragraphs with an empty line between them (the salutation; who writes and why; what is asked for;
+what is known; costs and thanks; the closing), and a list wherever several things of one kind are named (the
+people with their dates, the records asked for, the enclosures): one to a line, each line beginning with "- ".
+Never one block of text.
+
+A task that needs a form or a letter that is more than its `Text:` (an archive's own order form, an application
+with fields to fill) gets it prepared: filled in as far as the tree and `FAMILY.md` allow, filed under
+`scratchpad/urkunden/anfragen/<key>.pdf` (or `.txt`), and attached to the task as `2 OBJE`, so that it lies with
+the task in the app. The `NOTE` says in plain words what is left for the person to do with it: check it, sign it,
+enclose a copy of an identity document where the archive asks for one, send it. No file path in the `NOTE`; and
+nothing is signed or sent by an agent (§3).
 
 **Documents from the family** (format: `docs/operations.md` of the app, section "Dokumente"). What the family
 uploads comes back as suggestions: a new `OBJE` with `1 _UPL` per document and a suggestion of its own per link.

@@ -570,7 +570,7 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - sugg.task_upload: {kind}: {label}, hochgeladene Antwort zu einer Aufgabe: {file}. Die Datei liegt in data/media/aufgaben/ der App; in die eigenen Medien übernehmen und den Weg in FILE anpassen.
 - sugg.doc_link: {kind}: {label}, Verknüpfung mit dem hochgeladenen Dokument {doc} (Vorschlag {id}); mit dem Dokument prüfen und einarbeiten
 - sugg.rule_doc: Verknüpfung eines hochgeladenen Dokuments: keine eigene Quelle, sie wird mit dem Dokument geprüft (stimmt die Person, die Aufgabe?) und mit ihm eingearbeitet (AGENTS.md §5a, „Dokumente der Familie“).
-- sugg.rule_status: Nur Status-Tags einer Aufgabe (_WT_USER STAT _SENT _CDATE _FAIL _WAY): ohne Quellenprüfung unverändert ins GEDCOM übernehmen (AGENTS.md §5a).
+- sugg.rule_status: Nur Status-Tags einer Aufgabe (_WT_USER STAT _SENT _CDATE _FAIL _WAY _UPDT): ohne Quellenprüfung unverändert ins GEDCOM übernehmen (AGENTS.md §5a).
 - sugg.rule_claim: Die Aussage ist selbst eine Quelle: SOUR „Mündliche Auskunft {who}, {date}“, QUAY 1. Widerspricht sie Belegen, kommt sie als NOTE dazu, nicht still in die Daten (Gegenbeweis nach knowledge/EVIDENCE.md §4a).
 - point.task: {kind}: {label}, _TODO „{task}“: {old} → {new}
 - point.new: {verb}: {label}, {tag} neu: {value}

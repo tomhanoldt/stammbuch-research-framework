@@ -578,7 +578,7 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - sugg.task_upload: {kind}: {label}, respuesta subida a una tarea: {file}. El archivo está en data/media/aufgaben/ de la aplicación; copiarlo a los medios propios y ajustar la ruta en FILE.
 - sugg.doc_link: {kind}: {label}, enlace con el documento subido {doc} (sugerencia {id}); comprobarlo e incorporarlo junto con el documento
 - sugg.rule_doc: Enlace con un documento subido: no es una fuente propia; se comprueba con el documento (¿la persona correcta, la tarea correcta?) y se incorpora con él (AGENTS.md §5a, «Documents from the family»).
-- sugg.rule_status: Solo etiquetas de estado de una tarea (_WT_USER STAT _SENT _CDATE _FAIL _WAY): copiarlas al GEDCOM sin cambios y sin comprobar fuentes (AGENTS.md §5a).
+- sugg.rule_status: Solo etiquetas de estado de una tarea (_WT_USER STAT _SENT _CDATE _FAIL _WAY _UPDT): copiarlas al GEDCOM sin cambios y sin comprobar fuentes (AGENTS.md §5a).
 - sugg.rule_claim: La afirmación es en sí misma una fuente: SOUR «Mündliche Auskunft {who}, {date}», QUAY 1. Si contradice las pruebas, se añade como NOTE, no se introduce sin más en los datos (contraprueba, knowledge/EVIDENCE.md §4a).
 - point.task: {kind}: {label}, _TODO «{task}»: {old} → {new}
 - point.new: {verb}: {label}, {tag} nuevo: {value}

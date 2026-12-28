@@ -605,7 +605,7 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - sugg.task_upload: {kind}: {label}, uploaded answer to a task: {file}. The file is in data/media/aufgaben/ of the app; take it over into your own media and adjust the path in FILE.
 - sugg.doc_link: {kind}: {label}, link to the uploaded document {doc} (suggestion {id}); check it and work it in together with the document
 - sugg.rule_doc: Link to an uploaded document: not a source of its own; it is checked with the document (the right person, the right task?) and worked in with it (AGENTS.md §5a, "Documents from the family").
-- sugg.rule_status: Only status tags of a task (_WT_USER STAT _SENT _CDATE _FAIL _WAY): take them over into the GEDCOM unchanged, without checking sources (AGENTS.md §5a).
+- sugg.rule_status: Only status tags of a task (_WT_USER STAT _SENT _CDATE _FAIL _WAY _UPDT): take them over into the GEDCOM unchanged, without checking sources (AGENTS.md §5a).
 - sugg.rule_claim: The statement is itself a source: SOUR "Mündliche Auskunft {who}, {date}", QUAY 1. If it contradicts the evidence, it is added as a NOTE, not silently put into the data (counter-evidence, knowledge/EVIDENCE.md §4a).
 - point.task: {kind}: {label}, _TODO "{task}": {old} → {new}
 - point.new: {verb}: {label}, {tag} new: {value}

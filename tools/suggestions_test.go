@@ -281,6 +281,7 @@ func TestMarkdownTaskStatusOnly(t *testing.T) {
 	for name, extra := range map[string]string{
 		"übernommen": "\n2 _WT_USER e\n2 STAT open",
 		"gesendet":   "\n2 _WT_USER e\n2 STAT open\n2 _SENT 22 DEC 2026",
+		"mit Tag":    "\n2 _WT_USER e\n2 STAT open\n2 _UPDT 22 DEC 2026",
 		"unmöglich":  "\n2 _WT_USER e\n2 STAT completed\n2 _CDATE 5 JAN 2027\n2 _FAIL Archiv hat keine Bücher\n3 CONT vor 1900\n2 _WAY 1",
 	} {
 		md := taskSuggestion(taskRec + extra).Markdown()

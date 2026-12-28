@@ -345,7 +345,8 @@ const (
 )
 
 // statusTags are the level-2 tags of a task that record an action, not a claim.
-var statusTags = map[string]bool{"_WT_USER": true, "STAT": true, "_SENT": true, "_CDATE": true, "_FAIL": true, "_WAY": true}
+// (_UPDT: the day of the family's last action on a task, which the app notes with every action)
+var statusTags = map[string]bool{"_WT_USER": true, "STAT": true, "_SENT": true, "_CDATE": true, "_FAIL": true, "_WAY": true, "_UPDT": true}
 
 // taskKind sorts a changed _TODO: taskStatus when only status tags changed,
 // taskResult when DATA or OBJE changed, "" for anything else (an ordinary claim).
