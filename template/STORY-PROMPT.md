@@ -402,7 +402,10 @@ comes any more. The caller checks once more afterwards.
 If `stories/<KEY>.md` is there already, the run is a **rewrite**: the old text is material like a chapter, not a
 draft to polish. Tell the story anew by these rules from the person files and stoff.md; keep what carried, and keep the
 anchors of the front matter unless the new text needs others. `stand.ged` = STATE, `status: entwurf`: the family
-reads it again before it is shown. Say in the report what the old text had that the new one leaves out.
+reads it again before it is shown. A rewrite is told better, not longer: where it grows, each paragraph it adds
+has to pass the measure of LENGTH, and what another story of the folder already tells stays a half sentence with a
+link (`geschichten.tsv` in the material package lists them). Say in the report what the old text had that the new
+one leaves out, and both lengths.
 
 **Correction** (Korrektur). The findings of the check are in the task, errors and warnings. Fix each in
 `stories/<KEY>.md`: add an anchor if the tree carries the statement (look it up in the person file), otherwise
