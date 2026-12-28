@@ -605,6 +605,8 @@ func (w *StoryWorld) Check(s *Story) []Finding {
 	w.checkNames(s, add)
 	w.checkGiven(s, add)
 	w.checkWords(s, add)
+	w.checkLiving(s, add)
+	w.checkDoubt(s, add)
 	w.checkLength(s, add)
 	w.checkBasis(s, families, add)
 	w.checkStale(s, families, add)
@@ -1084,6 +1086,65 @@ func paragraphs(body string) []paragraph {
 		out[i].text = strings.TrimSpace(out[i].text)
 	}
 	return out
+}
+
+// checkLiving reports the private matters of the living (STORY-PROMPT.md, THE LIVING): a story that has
+// someone alive at its centre or beside it uses none of the pack's private words, not in its text, not in
+// a quotation (a letter or a newspaper that says it does not make it tellable) and not in kurz. A net for
+// the plain cases, not the rule: the rule is the prompt's.
+func (w *StoryWorld) checkLiving(s *Story, add addFunc) {
+	who, role := "", ""
+	for _, p := range s.Personen {
+		if person := w.tree.People[p.ID]; person != nil && (p.Rolle == "haupt" || p.Rolle == "neben") && person.Living() == LivingYes {
+			who, role = p.ID, p.Rolle
+			break
+		}
+	}
+	if who == "" {
+		return
+	}
+	report := func(text string, line func(int) int) {
+		lower := strings.ToLower(maskLinkTargets(text))
+		for _, r := range lang.private {
+			for _, i := range findWord(lower, r) {
+				add(kindError, line(i), "%q: a private matter of someone alive (@%s@ is %s of this story and alive): it stays out of a story (STORY-PROMPT.md, THE LIVING; tools/lang/%s.md, Private words)", r.show, who, role, lang.Code)
+			}
+		}
+	}
+	report(s.Body, s.lineAt)
+	report(s.Titel+"\n"+s.Untertitel+"\n"+s.Kurz, func(int) int { return 0 })
+}
+
+// checkDoubt reports a supposition told as a fact, as far as a program can see it: a story that anchors a
+// chain whose status is not the documented one has a word of doubt in its text, outside quotations.
+func (w *StoryWorld) checkDoubt(s *Story, add addFunc) {
+	var open []string
+	for _, b := range s.Belege {
+		text, ok := w.chains[b]
+		if !ok {
+			continue
+		}
+		for _, l := range strings.Split(text, "\n") {
+			if st, ok := cutLabel(l, "chain.status"); ok {
+				if f := strings.Fields(st); len(f) > 0 && !isWord("status.proven", strings.Trim(f[0], ",;·")) {
+					open = append(open, b+" is not documented (status "+strings.Trim(f[0], ",;·")+")")
+				}
+				break
+			}
+		}
+	}
+	if len(open) == 0 {
+		return
+	}
+	lower := strings.ToLower(maskQuotes(maskLinkTargets(s.Body)))
+	for _, r := range lang.doubt {
+		if len(findWord(lower, r)) > 0 {
+			return
+		}
+	}
+	for _, chain := range open {
+		add(kindError, 0, "chain %s: what rests on it is told as a supposition, and the text has no word of doubt (tools/lang/%s.md, Doubt words; STORY-PROMPT.md, DO NOT 5)", chain, lang.Code)
+	}
 }
 
 func (w *StoryWorld) checkLength(s *Story, add addFunc) {

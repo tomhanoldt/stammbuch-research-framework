@@ -120,6 +120,13 @@ In working files, persons are named by their ID (`@I12@`); check before use with
   `scratchpad/facsimiles/<source>/` with a descriptive name. Its title, date and page number in a note are a
   lead, not evidence: what the article says is the source, and a portal may be gone tomorrow. Where a portal
   offers no download, a screenshot at a zoom that leaves the text readable serves.
+- **A supposition is never told as a fact**, in the tree, in a chain or in a story. What is only probable carries
+  its word of doubt where it is said; an indication does not become documented by being retold. The check of the
+  stories reports a story that rests on a chain that is not documented and has no word of doubt.
+- **No dramatic or private matter of anyone alive in a story**: divorce, separation, custody, adoption, illness,
+  a crime done or suffered, arrest, debts, love life, quarrels. Not because a newspaper printed it, not in a
+  quotation, not on a wish. Such a story is not written. The check reports the plain words (language pack,
+  "Private words") in a story with someone alive at its centre or beside it; the rule is wider than the list.
 - **Do not delete evidence.** A facsimile is replaced only if the new shot is better; then change all references
   (OBJE/FILE, reports, chains) to the new file.
 - **Do not tidy contradictions away.** What is superseded stays, marked "ÜBERHOLT am <date>: …" (superseded on

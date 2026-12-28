@@ -132,7 +132,7 @@ func TestParsePackRefusesABrokenPack(t *testing.T) {
 		}
 	}
 	empty := string(good)[:strings.Index(string(good), "## Forms of address")] + "## Forms of address\n\n" +
-		string(good)[strings.Index(string(good), "## Word endings"):]
+		string(good)[strings.Index(string(good), "## Private words"):]
 	if _, err := parsePack(empty); err == nil || !strings.Contains(err.Error(), `section "## Forms of address" is empty`) {
 		t.Errorf("an empty list: err = %v", err)
 	}
