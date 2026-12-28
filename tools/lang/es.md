@@ -32,6 +32,8 @@ rules, this section says how they sound in Spanish.
 - **Uncertain things sound uncertain:** "probablemente", "al parecer", "todo indica que". In a time picture, what
   the sources do not say for certain: "por lo general", "a menudo", "presumiblemente". In a lexicon entry,
   differences by region: "en algunas comarcas se llamaba …".
+- **A gap is said plainly, once,** in the words of the situation: "Por qué dejó el taller, ningún papel lo dice."
+  Never as the state of the search ("aún no encontrado").
 - **Memory is marked** in every paragraph of a remembered story that has no documented year, with one of the
   narrative words below: "Su hija cuenta", "según recuerda Anna", "en la familia se dice".
 - **Material of other stories** only in a half sentence: "Su padre había sido carretero y después herrero."

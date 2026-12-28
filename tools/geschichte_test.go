@@ -437,28 +437,20 @@ func TestCheckWords(t *testing.T) {
 
 func TestCheckLength(t *testing.T) {
 	w := storyWorld(t)
-	// short and human: a story is warned about above 700 words (a riddle or a legend, which have
-	// less to tell, above 600 as before), a picture of a time above 350
-	long := strings.Replace(goodStory, "art: muster", "art: legende", 1) + strings.Repeat("Wort ", 700)
-	_, fs := checkOne(t, w, long)
-	if got := findingTexts(fs, kindWarning); !strings.Contains(got, "words, for legende at most 600") {
-		t.Errorf("warnings:\n%s", got)
-	}
-	for _, art := range []string{"szene", "leben", "muster", "ort"} {
-		_, fs := checkOne(t, w, strings.Replace(goodStory, "art: muster", "art: "+art, 1)+strings.Repeat("Wort ", 680))
-		if got := findingTexts(fs, kindWarning); !strings.Contains(got, "words, for "+art+" at most 700") {
-			t.Errorf("%s with more than 700 words: %s", art, got)
-		}
-		_, fs = checkOne(t, w, strings.Replace(goodStory, "art: muster", "art: "+art, 1)+strings.Repeat("Wort ", 600))
-		if got := findingTexts(fs, kindWarning); strings.Contains(got, "at most") {
-			t.Errorf("%s with fewer than 700 words: %s", art, got)
+	// length follows the material: a story of any kind may be as long as its material carries, and
+	// the check says nothing about it below the point where it is two stories
+	for _, art := range []string{"szene", "leben", "muster", "ort", "raetsel", "legende"} {
+		_, fs := checkOne(t, w, strings.Replace(goodStory, "art: muster", "art: "+art, 1)+strings.Repeat("Wort ", 1300))
+		if got := findingTexts(fs, kindWarning) + findingTexts(fs, kindError); strings.Contains(got, "words") {
+			t.Errorf("%s with 1,300 words more than the story: %s", art, got)
 		}
 	}
-	if storyMaxWords["zeit"] != 350 || storyMaxWords["raetsel"] != 600 {
-		t.Errorf("a picture of a time at most %d words (want 350), a riddle %d (want 600)", storyMaxWords["zeit"], storyMaxWords["raetsel"])
+	// a picture of a time explains one thing: it is warned about above 350 words
+	if storyMaxWords["zeit"] != 350 || len(storyMaxWords) != 1 {
+		t.Errorf("only a picture of a time has a length the check warns about (350 words): %v", storyMaxWords)
 	}
 	tooLong := goodStory + strings.Repeat("Wort ", 1600)
-	_, fs = checkOne(t, w, tooLong)
+	_, fs := checkOne(t, w, tooLong)
 	if got := findingTexts(fs, kindError); !strings.Contains(got, "more than 1500") {
 		t.Errorf("errors:\n%s", got)
 	}

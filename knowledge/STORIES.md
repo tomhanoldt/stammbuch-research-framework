@@ -31,7 +31,7 @@ Then there were the costs: 25 to 33 USD per book, over 120 USD for four, and eve
 |---|---|
 | **The unit is the story**, not the book: one thing that one would tell at the kitchen table (a day, a document, a person at a turning point, a pattern, a village, a year). It stands on its own: readable without predecessors, complete without successors. | A small unit is written once, checked once and read by everyone. Compiling costs nothing and needs no model. |
 | **One question per story.** Whoever cannot sum it up in one sentence has two stories. | Prevents the mountain of material. The field `kurz` (three, four sentences) is the test. |
-| **Length by material, never by target, and short wins.** Most stories 250 to 500 words, none above 700, a time picture 200 to 350; over 1,500 are two. | Length is no mark of quality. The first sixty stories ran to 500 and 600 words on average, and their readers found the historical background and the descriptions of objects far too long (rule of 24 Dec 2026, below). |
+| **Length by material, never by a number.** A story is as long as what is known and worth telling carries it; the measure is the paragraph (something new from a source, a moment told closely, or a turn). A time picture 200 to 350 words; over 1,500 are two stories. | Length is no mark of quality, in either direction. The first sixty stories ran long because background and descriptions of objects filled them (rule of 24 Dec 2026, below); the limit of 700 words that followed then cut stories whose material was rich (rule of 28 Dec 2026, below). The rule is there against filling, not against telling. |
 | **Third person, names instead of kinship words, no form of address.** How people are related to each other is said by the tree or a line above the text, not by the paragraph. | The same story applies to all readers; the kinship word is the program's computing work, not narrative material. |
 | **No method in the text** (misreadings, archive routes, databases, "not found", disputes over dates between sources). What a source is, the tree says. A document may appear in the story as a thing. | The research path is a different genre. It stays in the tree, the proof chain and the list of contradictions. |
 | **No chains of names and dates.** Godparents, marriage witnesses and rows of siblings only if one of them acts; one year per turn. "Born then, married then, died then" is the tree. | Chains are a directory, not a narrative. When three dates stand in a row, they must be the punchline. |
@@ -127,7 +127,7 @@ It checks every file by machine:
 2. **Year check:** every four-digit year and every date in the text occurs as a date on an anchored person or family, on a place anchor, in an anchored chain or source, or in a quoted time picture.
 3. **Name check:** every capitalised surname from the tree in the text belongs to an anchored person or line. A compound surname (two surnames, a double name with a hyphen) is borne part by part: its bearer may be called by either. A list of surnames that are also ordinary words is passed over.
 4. **Word check:** forbidden words (German, as the stories are German: Texterkennung [text recognition], OCR, Index, Scan, Normdatei [authority file], Signatur [shelfmark], Kette [chain], Recherche [research], Fundstelle [place where found], Datenbank [database], Transkript [transcript], "wir fanden" ["we found"], "am Original" ["at the original"], "verlesen" [misread], "nicht gefunden" [not found] and the kinship prefixes Urgroß- and Urur- [great-]) outside quotations; "dein" [your] and "unser" [our] outside quotations.
-5. **Length check:** word count against the kind; more than six anchored people with the role haupt or neben: WARNING.
+5. **Length check:** a time picture above 350 words: WARNING; any story above 1,500 words: ERROR (two stories); more than six anchored people with the role haupt or neben: WARNING. A story of another kind has no number (rule of 28 Dec 2026).
 6. **Quotation check:** every quotation must stand word for word in a note, chain or report that the head names. It is the most expensive check and should at first only warn.
 7. **Basis check:** with `belegt` no anchored statement may hang only on family sources; with `erinnert`, `ueberliefert`, `gemischt` the field `erinnert_von` (remembered by) must be filled, and every paragraph without a documented year carries a narrating word ("erzählt" [tells], "erinnert" [remembers], "in der Familie heißt es" [in the family it is said]).
 8. **Staleness:** a hash over all records of the anchors reports when an anchor has changed since the state of the check. A new or completed research task does not count as a change: it is not a fact that a story tells.
@@ -181,8 +181,20 @@ then: background in one or two sentences, only what the people's lives need at t
 that is linked; an object, a document, a building or a place in one sentence, no inventory; people instead of facts
 (who they were to each other, what a thing meant to them, what it changed, what ties them to the family that reads);
 fewer dates in a row, nothing explained twice. Nothing is invented for it: warmth comes from choosing and ordering
-what is known. The lengths the holdings show below were written under the older, longer limits; the stories are being
-shortened by hand, and the check warns above the new limits.
+what is known.
+
+**Length by material (rule of 28 Dec 2026).** The limits per kind that came with "short and human" (700 words, 600
+for a riddle or a legend) did what they were for and one thing more: a life with a row of newspaper articles,
+letters and three generations of one trade in it did not fit into 500 words without losing what made it worth
+telling. The verdict of the person who runs the research: where so much comes together, the length has to be defined
+more softly; the rule is only there so that a story is not filled up with empty talk or with hard facts nobody
+wants. Since then a story has no number. Its measure is the paragraph: each one brings something new from a source,
+a moment told closely, or a turn, and one that does none of these goes. Padding is named (facts that change nothing
+for the people, general history, repetition, sentences about how remarkable something is). The check keeps two
+numbers: a time picture is warned about above 350 words, and any story above 1,500 is an error, because by then it
+is two. The same day the prompt got what it had lacked, how a story is told and not only what it must not contain
+("Told, not reported", below), and the stories of the folders are read again: rewritten, and looked at for whether
+two belong together or one should go (the prompt, "Keep, merge or remove").
 
 The field `art` (kind) determines tone, checking and length. The values below are derived from the rules and from the holdings; the lengths are word counts of the text without head and picture lines for the finished stories (range, mean). Of the 60 finished stories, 18 belong to `leben` (life), 16 to `szene` (scene), 12 to `zeit` (time picture), 8 to `muster` (pattern), 3 to `legende` (legend), 2 to `raetsel` (riddle) and 1 to `ort` (place).
 
@@ -190,42 +202,42 @@ The field `art` (kind) determines tone, checking and length. The values below ar
 
 **Material:** a day, a document, an action to which a date, a wording or a surviving thing can be tied: an entry with a time of day, a form, a newspaper page, a letter, a court decision, a list with numbers.
 **Structure:** opening with the thing and its date, often a wording. Then the people and their situation, briefly. Then the turn: what does the thing reveal, what stands behind it? The close goes back to the thing or to its consequence, often with a number or a short sentence that closes the arc.
-**Length:** rule up to 700 words, mostly 250 to 500 (until 24 Dec 2026: up to 800); in the holdings 340 to 780, mean about 530.
+**Length:** by the material (24 to 28 Dec 2026: up to 700 words; before: up to 800); in the holdings 340 to 780, mean about 530.
 **Typical faults:** the research path creeps in (how the document was found). Two scenes in one (the tell-tale sign is the phrase "and besides"). The background is told at length instead of being linked in a half-sentence. The thing is explained instead of being left standing. Invented additions: weather, clothing, thoughts.
 
 ### leben
 
 **Material:** a person at a turning point, documented in two, three sources that show a break against each other: a change of occupation, a move across a national border, loss of a position, advancement after long years, a decision that a name in the register reveals. Never a whole curriculum vitae.
 **Structure:** opening with the most exact moment of the turn (a day in the register, a wording), then a short look back at the before, then the after and, where it exists, the gap ("warum, sagt kein Papier" ["why, no paper says"]), finally a return to the opening picture or a contrast that interprets the turn.
-**Length:** rule up to 700, mostly 250 to 500 (until 24 Dec 2026: up to 1,200); in the holdings 280 to 950, mean about 580.
+**Length:** by the material (24 to 28 Dec 2026: up to 700 words; before: up to 1,200); in the holdings 280 to 950, mean about 580.
 **Typical faults:** chronicle (date after date); lists of godparents and siblings; home addresses without action; a second life in the same text; the hero is idealised instead of interpreted.
 
 ### muster
 
 **Material:** the same thing shows itself only when three or more generations or lines are laid side by side: an occupation over generations, fathers who die before their daughter's wedding, a family from which no one gets out, the rise and fall over a century.
 **Structure:** a question that the pattern poses ("Wer verlässt die Schmiede?" ["Who leaves the smithy?"]), an opening with the most concrete case, then the other cases as counterparts, not as a series of curricula vitae, then the interpretation, at the end the open question or the break in the pattern.
-**Length:** rule up to 700, mostly 250 to 500 (until 24 Dec 2026: up to 1,200); in the holdings 440 to 780, mean about 620.
+**Length:** by the material (24 to 28 Dec 2026: up to 700 words; before: up to 1,200); in the holdings 440 to 780, mean about 620.
 **Typical faults:** counting generations; name soup (the check demands "at most six names"); single lives one after another without the pattern being brought together; repetition without anything new (the second case brings nothing that the first did not show); material that would be a story of its own is taken along at length.
 
 ### ort
 
 **Material:** a village, a street, a region as the family experienced it: many relatives in one place, an influx from the neighbouring valley, a family name that every scribe spells differently.
 **Structure:** opening with an entry in which the place itself occurs, then distance, border, language, spelling of the name; then the people who arrived there; a close that shows how the newcomer became someone "from here".
-**Length:** rule up to 700 (until 24 Dec 2026: up to 1,200). The holdings contain only a single story of this kind (about 680 words, basis `erschlossen`), so the derivation is thin.
+**Length:** by the material (24 to 28 Dec 2026: up to 700 words; before: up to 1,200). The holdings contain only a single story of this kind (about 680 words, basis `erschlossen`), so the derivation is thin.
 **Typical faults:** travel guide, local chronicle instead of people. The geography is explained instead of being told as the situation of the people. A time picture is disguised as a place story.
 
 ### raetsel
 
 **Material:** an open question, told as a question: a name on a form with empty fields behind it, a father whom only the family names, a man who must have witnessed a wedding, a person whose attribution rests on a similarity of names.
 **Structure:** opening with the little that is there (a line, an empty field). Then the family's account, if there is one, and why it cannot be pinned down. Then candidates with "what speaks for it" and "what speaks against it", explicitly as candidates. Then what would decide the question (a file, a single answer from a living person). The close names the gap and breaks off there ("… ein Name, und dahinter ein leeres Feld" ["… a name, and behind it an empty field"]).
-**Length:** rule up to 600; in the holdings 390 to 480, mean about 430.
+**Length:** by the material (until 28 Dec 2026: up to 600 words); in the holdings 390 to 480, mean about 430.
 **Typical faults:** the candidate becomes a fact. Three unknowns in one sentence without the text saying that there are three. The language of research ("noch nicht gefunden" ["not yet found"], "Archiv X ist zu prüfen" ["archive X is to be checked"]) instead of the language of the gap ("kein Papier nennt" ["no paper names"]). The riddle is solved before it is posed.
 
 ### legende
 
 **Material:** an account of the family that can be checked against the data: a kinship with a famous person "over a few corners", an inherited thing with a great origin, a migration legend told in many places, an ending that the family tells as it needs it.
 **Structure:** opening with the account, word for word and benevolent. Then what the data say about it. Then the true core or the place where the account could arise (a common first name that makes two men confusable), and why a family tells it so (a gap is hard to bear, a place or a famous name fills it). The close leaves the account its dignity: it was careful enough to be able to be true, or it said something true about the tellers.
-**Length:** rule up to 600; in the holdings 310 to 380, mean about 350.
+**Length:** by the material (until 28 Dec 2026: up to 600 words); in the holdings 310 to 380, mean about 350.
 **Typical faults:** exposure. The text knows better and says so loudly. Yet the memory is the material, not the doubt about it. The legend is confused with a riddle (legend: there is an account; riddle: there is a question). The source of the account is not named in the prose ("so erzählt es …" ["this is how X tells it"]).
 
 ### zeit
@@ -240,6 +252,39 @@ The field `art` (kind) determines tone, checking and length. The values below ar
 ## Craft
 
 The two sample texts attached to the concept paper come with a comparison with the old book chapter: **Weg (Methodik)** [away (method)], **Weg (Recherchefrage als Erzählung)** [away (research question as narrative)], **Weg (Zeitkontext, der nur Länge macht)** [away (historical context that only makes length)], **Weg (gehört in eine andere Geschichte)** [away (belongs in another story)], **Weg (Anrede)** [away (form of address)], **Neu** [new]. From this and from the finished stories the following can be read off. Example sentences are invented (the Muster family).
+
+### Told, not reported
+
+Until 28 Dec 2026 the prompt said at length what a story must not contain and little about how one is told; the
+stories were correct and read like research reports in prose. What it says since then comes from the craft of
+narrative journalism and of writing family history, and from what is documented about instructing a model:
+
+- **A report hands over what is known; a story lets the reader be there.** One or two moments are told closely, the
+  years between them in a sentence (Jack Hart on the ladder of abstraction: down to the scene, up only for meaning).
+  A string of names and dates is correct and dead.
+- **Open inside a moment chosen from what is known**, then who, where, when. Chosen, not invented: once one detail
+  is made up, every other is suspect.
+- **One telling particular** ("get the name of the dog", Roy Peter Clark), concrete nouns, active verbs, the short
+  sentence for the hard fact.
+- **End on something to see or hear**, not on a summary or a moral: a good ending says "over" and fixes the point
+  by implication (Chip Scanlan, "Putting Endings First").
+- **What is not known is said once and plainly**; hedges are not stacked. Where the record of a person is silent,
+  what is documented about people like them may stand in, named as that.
+- **Feelings by what people did, wrote and kept**, or by what a relative tells. Writing guides that ask for the
+  look on a face and the smell of a kitchen are followed only where a source supplies them.
+- **For the model:** it is told what to do and why, more than what not to do; it gets a reader to write for; it
+  plans before it writes; and it gets pairs of the same facts told twice, several and unlike each other, marked as
+  showing a difference, so that it does not copy their surface (Anthropic's guidance on prompting: positive
+  instructions, reasons, varied examples). The patterns that make a text sound machine-made in any language are
+  named with their reason: the contrast set up to be knocked down, the reflex group of three, the sentence that
+  states significance, the closing summary.
+- **Length without a number:** a model follows short length targets and misses long ones, and a number says
+  nothing about substance. Editors cut by asking what a paragraph or a word adds; that is the measure here.
+
+Not settled by any source read: a lower bound for a story, and how much of this a model keeps to over a long text.
+Read: Hart (Nieman Storyboard, interview on "Storycraft"); Clark, "Fifty Writing Tools" (Poynter); Scanlan,
+"Putting Endings First" (Poynter); Lynn Palermo, The Family History Writing Studio; Anthropic, "Prompting best
+practices"; Wikipedia, "Signs of AI writing"; LIFEBench (a benchmark of how models follow length instructions).
 
 ### Opening
 
@@ -506,7 +551,7 @@ At the end the concept paper had left five decisions open. The researcher approv
 
 - **Perpetration in one's own family.** No text of the holdings treats a case; the rules in the section "Craft" are inferred. Open: who decides how much is shown; whether an entry as a fellow traveller belongs in the story or only on the tree.
 - **The kind `ort`** is thinly documented (one story in the holdings); length, tone and faults are estimated from the concept paper and a single example. The concept paper proposed more place stories (a village full of relatives, a village in which nothing happened in a thousand years); in the holdings they were written as other kinds, and whether that is intended remained undecided.
-- **Lengths:** the rule names upper limits per kind; the holdings are mostly far below (mean between 350 and 680 words). Whether the upper limit or the mean is to apply is not said.
+- **Lengths:** settled on 28 Dec 2026: no number per kind; the material decides (above, "Length by material").
 - **Quotation check:** the concept paper names it as the most expensive and says it may at first only warn; whether it now reports errors is not in the files read.
 - **The weight** is "an editorial number, not a measurement". How strictly level 3 is awarded is not fixed.
 - **Cross-references:** concept paper and prompt differ slightly (a warning from four references; "sparingly, at most two, three"). In the holdings there are often three.
