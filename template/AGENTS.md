@@ -119,6 +119,14 @@ In working files, persons are named by their ID (`@I12@`); check before use with
   <date>); what is rejected goes into the data as counter-evidence (`knowledge/EVIDENCE.md` §4a). The only
   exception is where `FAMILY.md` provides for it for the own memories of the person who does the research
   (`REFN EIGENE-ANGABE`, own statement; `knowledge/EVIDENCE.md` §4c).
+- **What the family reads is written in the family's language** (`LANGUAGE` in `config.mk`, the language of the
+  stories), from the first line on: in the tree the notes at people, events and families, the titles of the
+  sources and their `PUBL` lines, the pages of the citations, the texts of the tasks (`_TODO`), the chains in
+  `BEWEISKETTEN.md`; and the stories and the lexicon. All of it is shown in the app and in an export exactly as it
+  was written: nothing translates it on the way. A tree with notes in one language beside stories in another
+  shows the family a mixed app, and putting that right afterwards means going through every line of the tree.
+  A quotation from a source stays in the words of the source. The fixed words the tools read (`Status:`,
+  `Personen:`, `ÜBERHOLT`, `WIDERLEGT`, `HILFSPERSON` and the like) stay as they are in every language.
 - **Visibility** (who sees what in the app, whether living people are shown in full) is a decision of the family and
   is recorded in `FAMILY.md`. Without a decision this applies: the app requires login, living people are shown to
   members, and nothing goes outside.
