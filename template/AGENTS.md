@@ -127,8 +127,12 @@ In working files, persons are named by their ID (`@I12@`); check before use with
   `BEWEISKETTEN.md`; and the stories and the lexicon. All of it is shown in the app and in an export exactly as it
   was written: nothing translates it on the way. A tree with notes in one language beside stories in another
   shows the family a mixed app, and putting that right afterwards means going through every line of the tree.
-  A quotation from a source stays in the words of the source. The fixed words the tools read (`Status:`,
-  `Personen:`, `ÜBERHOLT`, `WIDERLEGT`, `HILFSPERSON` and the like) stay as they are in every language.
+  A quotation from a source stays in the words of the source. The words of the format itself that the family
+  sees (the labels and status of a chain, the marks ÜBERHOLT and HILFSPERSON, the type of a refuted statement,
+  the headings of a task's note) are written in the family's language too: each language's words stand in
+  `tools/lang/<code>.md`, "Format words". The tools and the app read them in every language, and
+  `cd tools && make words` puts a folder's chains and tree into its own. Identifiers stay as they are in every
+  language: `REFN WIDERLEGT`, `REFN K7`, `STAT DISPROVEN`, the keys and values of a story's head.
 - **Working files are written in the folder's working language** (`WORK_LANGUAGE` in `config.mk`; without it the
   family's language): the research reports, `STOFF.md`, `WIDERSPRUECHE.md`, `METHODIK.md`, the briefs for agents.
   The family does not read them. A family whose language is not the one the agents and the framework share may

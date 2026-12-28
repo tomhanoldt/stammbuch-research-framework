@@ -11,8 +11,9 @@ other).
 How to read it: a list is `- entry` lines, and a `*` at the end of a word means "also with an ending"
 (`transcrip*` finds transcripción and transcripciones). A text is a `- key: text` line; `{name}` is filled in by
 the tool, `\n` is a line break. The keys and the section headings are the same in every language: translate only
-what follows the colon. The words that are data format (file names, `REFN WIDERLEGT`, `STAT DISPROVEN`, ÜBERHOLT,
-ENTFALLEN, the prefix "Mündliche Auskunft" of a family source) stay as they are in every language.
+what follows the colon. What is data format and never shown to the family stays as it is in every language: file names, the keys and
+values of a story's head, identifiers (`REFN WIDERLEGT`, `REFN K7`, `STAT DISPROVEN`). The words of the format
+that the family does see are in "Format words" at the end of this pack.
 
 ## For the writer
 
@@ -579,7 +580,7 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - sugg.doc_link: {kind}: {label}, enlace con el documento subido {doc} (sugerencia {id}); comprobarlo e incorporarlo junto con el documento
 - sugg.rule_doc: Enlace con un documento subido: no es una fuente propia; se comprueba con el documento (¿la persona correcta, la tarea correcta?) y se incorpora con él (AGENTS.md §5a, «Documents from the family»).
 - sugg.rule_status: Solo etiquetas de estado de una tarea (_WT_USER STAT _SENT _CDATE _FAIL _WAY _UPDT): copiarlas al GEDCOM sin cambios y sin comprobar fuentes (AGENTS.md §5a).
-- sugg.rule_claim: La afirmación es en sí misma una fuente: SOUR «Mündliche Auskunft {who}, {date}», QUAY 1. Si contradice las pruebas, se añade como NOTE, no se introduce sin más en los datos (contraprueba, knowledge/EVIDENCE.md §4a).
+- sugg.rule_claim: La afirmación es en sí misma una fuente: SOUR «Información oral {who}, {date}», QUAY 1. Si contradice las pruebas, se añade como NOTE, no se introduce sin más en los datos (contraprueba, knowledge/EVIDENCE.md §4a).
 - point.task: {kind}: {label}, _TODO «{task}»: {old} → {new}
 - point.new: {verb}: {label}, {tag} nuevo: {value}
 - point.value: {verb}: {label}, {tag}: {value}
@@ -628,3 +629,44 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - ahnen.legend.person: Una persona: nombre, apellido de nacimiento, años de vida, lugar de nacimiento (nombre de hoy), oficio
 - ahnen.legend.supposed: **Supuesto, aún sin documentar:** mucho habla a favor, pero ningún papel lo confirma
 - ahnen.legend.note: El número pequeño de cada tarjeta es el número de antepasado: el padre tiene el 2, la madre el 3; el padre del número n tiene el 2n, la madre el 2n + 1. Los años sobre las columnas y las barras de tiempo debajo son aproximados: muestran cuándo nacieron más o menos las personas de una generación y qué épocas vivieron.
+
+## Format words
+
+The words of the data format that the family sees in its app: the labels of a chain and its status, the marks in
+notes, the type of a refuted statement and of the notes the tools write, the parts of a task's note. The research
+writes them in this language, and the tools write theirs in it. Whatever is read in a family's files is accepted
+in the words of every language pack, so a file may hold another language's words; `cd tools && make words` puts a
+folder's files into its own. A task's note is read in one language: the one most of its headings are in.
+
+- chain.status: Estado
+- chain.asof: Fecha
+- chain.people: Personas
+- chain.links: Eslabones
+- chain.says: Dice literalmente
+- chain.says_index: Dice (índice)
+- chain.facsimile: Facsímil
+- chain.connection: Conexión
+- chain.rejected: Descartado
+- chain.would_fall: Caería si
+- chain.open: Cadenas abiertas
+- chain.dropped: suprimida
+- status.proven: DOCUMENTADO
+- status.indication: INDICIO
+- status.refuted: REFUTADO
+- status.open: ABIERTO
+- mark.superseded: SUPERADO
+- mark.superseded_on: SUPERADO el
+- mark.check: POR COMPROBAR
+- mark.helper: PERSONA AUXILIAR
+- type.refuted: Dato refutado
+- type.chain: Cadena de prueba
+- type.document: Documento de investigación
+- type.story: Historia
+- source.oral: Información oral
+- task.why: Por qué
+- task.to: Para
+- task.subject: Asunto
+- task.text: Texto
+- task.enclose: Adjuntar
+- task.after: Después
+- task.alternative: Alternativa

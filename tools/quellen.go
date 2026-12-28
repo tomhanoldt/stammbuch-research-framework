@@ -146,7 +146,7 @@ func CheckSources(r io.Reader) (*SourceReport, error) {
 					cur.counter = true
 				}
 			case "NOTE":
-				if strings.Contains(l.value, "HILFSPERSON") {
+				if holdsWord(l.value, "mark.helper", "") {
 					cur.counter = true
 				}
 			}

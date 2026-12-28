@@ -9,8 +9,9 @@ same keys (a test holds them against each other).
 How to read it: a list is `- entry` lines, and a `*` at the end of a word means "also with an ending" (`Scan*`
 finds Scan, Scans, Scanner). A text is a `- key: text` line; `{name}` is filled in by the tool, `\n` is a line
 break. The keys and the section headings are the same in every language: translate only what follows the colon.
-The words that are data format (file names, `REFN WIDERLEGT`, `STAT DISPROVEN`, ÜBERHOLT, ENTFALLEN, the prefix
-"Mündliche Auskunft" of a family source) stay as they are in every language.
+What is data format and never shown to the family stays as it is in every language: file names, the keys and
+values of a story's head, identifiers (`REFN WIDERLEGT`, `REFN K7`, `STAT DISPROVEN`). The words of the format
+that the family does see are in "Format words" at the end of this pack.
 
 ## For the writer
 
@@ -620,3 +621,44 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - ahnen.legend.person: Eine Person: Name, Geburtsname, Lebensjahre, Geburtsort (heutiger Name), Beruf
 - ahnen.legend.supposed: **Vermutet, noch nicht belegt:** vieles spricht dafür, aber kein Papier bestätigt es
 - ahnen.legend.note: Die kleine Zahl auf jeder Karte ist die Ahnennummer: der Vater hat die 2, die Mutter die 3; der Vater von Nummer n hat 2n, die Mutter 2n + 1. Die Jahre über den Spalten und die Zeitbalken darunter sind grob: Sie zeigen, wann die Menschen einer Generation ungefähr geboren wurden und welche Zeiten sie erlebten.
+
+## Format words
+
+The words of the data format that the family sees in its app: the labels of a chain and its status, the marks in
+notes, the type of a refuted statement and of the notes the tools write, the parts of a task's note. The research
+writes them in this language, and the tools write theirs in it. Whatever is read in a family's files is accepted
+in the words of every language pack, so a file may hold another language's words; `cd tools && make words` puts a
+folder's files into its own. A task's note is read in one language: the one most of its headings are in.
+
+- chain.status: Status
+- chain.asof: Stand
+- chain.people: Personen
+- chain.links: Glieder
+- chain.says: Sagt wörtlich
+- chain.says_index: Sagt (Index)
+- chain.facsimile: Faksimile
+- chain.connection: Verbindung
+- chain.rejected: Verworfen
+- chain.would_fall: Würde kippen, wenn
+- chain.open: Offene Ketten
+- chain.dropped: entfallen
+- status.proven: BELEG
+- status.indication: INDIZ
+- status.refuted: WIDERLEGT
+- status.open: OFFEN
+- mark.superseded: ÜBERHOLT
+- mark.superseded_on: ÜBERHOLT am
+- mark.check: ZU PRÜFEN
+- mark.helper: HILFSPERSON
+- type.refuted: Widerlegte Angabe
+- type.chain: Beweiskette
+- type.document: Forschungsdokument
+- type.story: Geschichte
+- source.oral: Mündliche Auskunft
+- task.why: Warum
+- task.to: An
+- task.subject: Betreff
+- task.text: Text
+- task.enclose: Beilegen
+- task.after: Danach
+- task.alternative: Alternativ

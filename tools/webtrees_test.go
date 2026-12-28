@@ -437,7 +437,7 @@ func TestBuildImportWithoutRESNReportsZero(t *testing.T) {
 }
 
 func TestBuildImportLinksStoriesToPeopleAndFamilies(t *testing.T) {
-	story := Note{ID: "NGabc", Refn: "G:die-toepferei", Type: storyNoteType, Text: "# Die Töpferei",
+	story := Note{ID: "NGabc", Refn: "G:die-toepferei", Type: own("type.story"), Text: "# Die Töpferei",
 		People: []string{"I3"}, Families: []string{"F1", "F99"}}
 	out, rep, err := BuildImport(importGed, []Note{story}, nil)
 	if err != nil {

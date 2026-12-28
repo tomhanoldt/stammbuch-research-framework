@@ -54,6 +54,8 @@ func main() {
 	stampKeys := flag.String("stories-stamp", "", "the schluessel of stories that were read against a change of the tree, separated by spaces: set their stand.ged to the current commit and stand.geprueft to today; only stories the check calls STALE")
 	standAlt := flag.String("state-old", "", "after a rebase: the commit the stories' stand.ged names; with -state-new")
 	standNeu := flag.String("state-new", "", "after a rebase: the commit that replaced -state-old; the stories are switched to it if the tree and the chains are the same at both")
+	wordsRewrite := flag.Bool("words", false, "the format words of -chains and -ged (labels of chains, status, marks, the parts of a task's note) in the folder's language: tell how many lines would change; with -write, change them")
+	wordsWrite := flag.Bool("write", false, "with -words: write the files")
 	readerLang := flag.String("reader-lang", "", "with -booklet or -poster: the language of its readers, the code of a pack: the page's own words are that pack's, and a story is taken in its finished translation into that language where there is one")
 	language := flag.String("lang", defaultLanguage, "the language the stories are written in: the code of a pack in tools/lang ("+strings.Join(languageCodes(), ", ")+")")
 	flag.Parse()
@@ -62,6 +64,12 @@ func main() {
 		fail(err)
 	}
 	lang = l
+	if *wordsRewrite {
+		if err := rewriteWords(*ketten, *in, *wordsWrite); err != nil {
+			fail(err)
+		}
+		return
+	}
 	si := storySources{ged: *in, ketten: *ketten, zeitbilder: *zeitbilder, epochen: *epochen, prompt: *prompt, orte: *orte, urkunden: *urkunden, repo: *repo}
 
 	if *ahnen != "" || *ahnenPoster != "" {

@@ -148,14 +148,14 @@ func parseLine(s string) (line, bool) {
 	return l, l.tag != ""
 }
 
-// disprovenFact is the TYPE under an event or occupation that turns it into
-// counter-evidence (knowledge/EVIDENCE.md 4a), and disprovenCandidate the REFN value of a
-// rejected candidate.
-const (
-	disprovenFact      = "Widerlegte Angabe"
-	disprovenCandidate = "WIDERLEGT"
-	helperNote         = "HILFSPERSON"
-)
+// The TYPE under an event or occupation that turns it into counter-evidence
+// (knowledge/EVIDENCE.md 4a) and the word a helper person's note begins with are format words
+// (words.go: "type.refuted", "mark.helper"), read in every language. disprovenCandidate is the
+// REFN value of a rejected candidate: an identifier, the same in every language.
+const disprovenCandidate = "WIDERLEGT"
+
+// refutedType tells the TYPE of a refuted statement.
+func refutedType(value string) bool { return isWord("type.refuted", value) }
 
 // fact is an event or occupation while its block is being read. It only reaches
 // the person or family once the block is complete, because a "2 TYPE Widerlegte
@@ -168,7 +168,7 @@ type fact struct {
 }
 
 func (f *fact) read(l line) {
-	if l.tag == "TYPE" && strings.EqualFold(l.value, disprovenFact) {
+	if l.tag == "TYPE" && refutedType(l.value) {
 		f.disproven = true
 		return
 	}
@@ -293,7 +293,7 @@ func Parse(r io.Reader) (*Tree, error) {
 					}}
 				case "NOTE":
 					p.Notes = append(p.Notes, l.value)
-					if strings.HasPrefix(l.value, helperNote) {
+					if beginsWithWord(l.value, "mark.helper") {
 						p.Helper = true
 					}
 				case "REFN":

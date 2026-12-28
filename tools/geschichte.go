@@ -40,7 +40,6 @@ const (
 	kindWarning = "WARNING"
 	kindStale   = "STALE"
 
-	storyNoteType = "Geschichte"
 	gedPath       = "stammbaum/familie.ged"
 	chainsPath    = "BEWEISKETTEN.md"
 	maxStoryWords = 1500
@@ -572,7 +571,7 @@ func (w *StoryWorld) isFamilySource(id string) bool {
 	if rec == nil || rec.Tag != "SOUR" {
 		return false
 	}
-	return w.isOwnSource(id) || rec.hasValue("REFN", familySourceRefn) || strings.HasPrefix(rec.firstValue("TITL"), "Mündliche Auskunft")
+	return w.isOwnSource(id) || rec.hasValue("REFN", familySourceRefn) || beginsWithWord(rec.firstValue("TITL"), "source.oral")
 }
 
 // isOwnSource tells the source of the researcher's own memories (REFN EIGENE-ANGABE).
@@ -1604,7 +1603,7 @@ func (w *StoryWorld) StoryNote(s *Story) Note {
 		text += "*" + h + "*\n\n"
 	}
 	fams, _ := w.storyFamilies(s)
-	return Note{ID: "NG" + hex.EncodeToString(sum[:])[:10], Refn: "G:" + s.Schluessel, Type: storyNoteType,
+	return Note{ID: "NG" + hex.EncodeToString(sum[:])[:10], Refn: "G:" + s.Schluessel, Type: own("type.story"),
 		Text: text + noteBody(s.Body), People: s.people("haupt", "neben"), Families: fams}
 }
 

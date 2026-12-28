@@ -16,8 +16,9 @@ package main
 //	name sections     "- name: text" lines whose names are words of the language (Countries,
 //	                  Epoch regions)
 //
-// What is data format stays German in every language and is in no pack: file names, the
-// keys and values of a story's head, the status marks, the marks in the tree.
+// What is data format and never shown to the family is in no pack and the same in every
+// language: file names, the keys and values of a story's head, identifiers (REFN WIDERLEGT).
+// The words of the format that the family sees are the pack's "Format words" (words.go).
 
 import (
 	"embed"
@@ -60,16 +61,17 @@ const (
 	packDetails      = "Details"
 	packLabels       = "Labels"
 	packPhrases      = "Phrases"
+	packWords        = "Format words"
 )
 
 var (
 	// packSections are all of them, in the order of a pack.
 	packSections = []string{packWriter, packForbidden, packNarrative, packAddress, packEndings, packNames, packLetters,
-		packQuotes, packRegions, packPlaces, packPhotos, packPortraits, packCutOuts, packCountries, packCountryNames, packEpochs, packMonths, packFacts, packDetails, packLabels, packPhrases}
+		packQuotes, packRegions, packPlaces, packPhotos, packPortraits, packCutOuts, packCountries, packCountryNames, packEpochs, packMonths, packFacts, packDetails, packLabels, packPhrases, packWords}
 	// packNeeded are the lists a pack cannot leave empty.
 	packNeeded = []string{packForbidden, packNarrative, packAddress, packQuotes}
 	// packTexts are the sections whose keys are the same in every pack.
-	packTexts = []string{packMonths, packFacts, packDetails, packLabels, packPhrases}
+	packTexts = []string{packMonths, packFacts, packDetails, packLabels, packPhrases, packWords}
 )
 
 // Language is one pack, read.

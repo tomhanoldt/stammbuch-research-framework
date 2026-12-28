@@ -168,6 +168,15 @@ stories-stamp: ## A story read against a change of the tree, its text holds: set
 	@test -n "$(KEYS)" || { echo 'KEYS missing: make stories-stamp KEYS="<schluessel> <schluessel>"' >&2; exit 1; }
 	@$(TOOL) $(STORY_FLAGS) -stories-stamp "$(KEYS)"
 
+# The format words (lang/<code>.md, "Format words": the labels of a chain and its status, the marks in notes, the
+# type of a refuted statement, the headings of a task's note) are written in the folder's language. The tools read
+# them in every language, so nothing breaks while a folder's files still hold another one's (German, from before
+# the words were the pack's). This puts the chains and the tree into the folder's language: first it only tells
+# how many lines would change; WRITE=1 writes. Then read the diff, run the checks and commit.
+.PHONY: words
+words: ## The format words of the chains and the tree in the folder's language: how many lines would change; WRITE=1 writes them
+	@$(TOOL) -chains "$(KETTEN)" -ged "$(GED)" -words $(if $(WRITE),-write)
+
 # After a rebase the commits have new hashes, and stand.ged of the stories names one that is no longer on the
 # branch (the check reports "the state cannot be read"). If the tree and the chains are the same at the new commit,
 # this switches the stories to it; otherwise it stops, and the stories are read against the change.
