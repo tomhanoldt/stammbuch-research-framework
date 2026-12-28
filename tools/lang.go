@@ -44,6 +44,8 @@ const (
 	packForbidden    = "Forbidden words"
 	packNarrative    = "Narrative words"
 	packAddress      = "Forms of address"
+	packPrivate      = "Private words"
+	packDoubt        = "Doubt words"
 	packEndings      = "Word endings"
 	packNames        = "Name endings"
 	packLetters      = "Letters"
@@ -66,10 +68,10 @@ const (
 
 var (
 	// packSections are all of them, in the order of a pack.
-	packSections = []string{packWriter, packForbidden, packNarrative, packAddress, packEndings, packNames, packLetters,
+	packSections = []string{packWriter, packForbidden, packNarrative, packAddress, packPrivate, packDoubt, packEndings, packNames, packLetters,
 		packQuotes, packRegions, packPlaces, packPhotos, packPortraits, packCutOuts, packCountries, packCountryNames, packEpochs, packMonths, packFacts, packDetails, packLabels, packPhrases, packWords}
 	// packNeeded are the lists a pack cannot leave empty.
-	packNeeded = []string{packForbidden, packNarrative, packAddress, packQuotes}
+	packNeeded = []string{packForbidden, packNarrative, packAddress, packPrivate, packDoubt, packQuotes}
 	// packTexts are the sections whose keys are the same in every pack.
 	packTexts = []string{packMonths, packFacts, packDetails, packLabels, packPhrases, packWords}
 )
@@ -79,6 +81,8 @@ type Language struct {
 	Code string
 
 	forbidden   []wordRule // research words a story must not use, kinship words from a reader's point of view
+	private     []wordRule // dramatic and private matters: not in a story that has someone alive at its centre or beside it
+	doubt       []wordRule // words of doubt: one of them where a story rests on a chain that is not documented
 	narrative   []wordRule // a paragraph of a remembered story without a documented year needs one
 	address     []wordRule // words that address the reader or speak as the family
 	endings     []string   // endings a word of the lexicon may carry in a story, the bare word first
@@ -216,6 +220,8 @@ func parsePack(md string) (*Language, error) {
 	l.forbidden = wordRules(list(packForbidden))
 	l.narrative = wordRules(list(packNarrative))
 	l.address = wordRules(list(packAddress))
+	l.private = wordRules(list(packPrivate))
+	l.doubt = wordRules(list(packDoubt))
 
 	letters, err := packPairs(packLetters, raw[packLetters])
 	if err != nil {

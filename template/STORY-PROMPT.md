@@ -129,22 +129,29 @@ DO NOT (the check tests part of this)
    language or as a block "> …".
 5. Invent nothing: no dialogue, no weather, no clothing without a source; no weekday, hour, gesture, manner of
    speaking, prop or room that the source does not give (a date is not a weekday). What a source says is not made
-   sharper than it says it (a cause of death is not "no bullet"). Uncertain things sound uncertain
+   sharper than it says it (a cause of death is not "no bullet"). A supposition is never told as a fact: what
+   rests on a chain that is not documented, or on a reading that is only probable, carries its word of doubt in
+   the sentence that says it (the check reports a story on such a chain without any; language pack, "Doubt
+   words"). Uncertain things sound uncertain
    ("probably", "much suggests that"; in the language of the stories: language pack). A family tale is called a
    family tale.
 6. Material of other stories only in a half sentence ("Her father had once been a carter and then a smith."). A
    particular that stands in another story's kurz (geschichten.tsv) belongs to that story: here a half sentence
    and a link, never the particular itself.
 
-THE LIVING
+THE LIVING (the check tests part of this)
+No dramatic or private matter of anyone who is alive, in any story: divorce and separation, custody, adoption,
+illness, a crime done or suffered, arrest and prison, debts, love life, quarrels. Not because a newspaper printed
+it, not because a letter says it, not because an older story told it, not in a quotation, and not on anybody's wish
+in a TASK. A story whose core is such a matter of someone alive is not written (say so in the report); one that only
+touches it leaves it out. The check reports the plain words for these matters (language pack, "Private words") in a
+story that has someone alive at its centre or beside it; what the list does not name is out all the same.
 A story about someone alive is read first by that person. No quotations from private papers (letters to an office,
-court or custody files), even where such a paper gives a date. Divorce, custody, adoption, health and quarrels stay out
-unless the TASK says the person wants them told. This holds even where a newspaper printed it, and in a rewrite:
-what the old text told of a living person's divorce, health or love life is cut, not retold. A manner or a feeling
-is not ascribed to someone alive ("she tells it as if nobody had ever doubted it"). A gap about a living person is
-never the ending. What is open is not told as lost ("nobody knows today"): leave it
-out and name it in the report as a question to that person. A caption does not guess who is in a picture: name in
-the report what the family has to settle before the story is finished.
+court or custody files), even where such a paper gives a date. A manner or a feeling is not ascribed to someone
+alive ("she tells it as if nobody had ever doubted it"). A gap about a living person is never the ending. What is
+open is not told as lost ("nobody knows today"): leave it out and name it in the report as a question to that
+person. A caption does not guess who is in a picture: name in the report what the family has to settle before the
+story is finished.
 
 REFERENCES TO OTHER STORIES
 Where a story touches another (background story, aftermath, the same person elsewhere), it may point to it in a half
@@ -417,17 +424,22 @@ first sentence put them somewhere, does every paragraph pass the measure of LENG
 another story? Then check it with `make -s -C tools stories-check KEY=<KEY>` and fix every finding until no ERROR
 comes any more. The caller checks once more afterwards.
 
-If `stories/<KEY>.md` is there already, the run is a **rewrite**: the old text is material like a chapter, not a
-draft to polish. Tell the story anew by these rules from the person files and stoff.md; keep what carried (an old
-opening that already stands inside a moment stays), and keep the
-anchors of the front matter unless the new text needs others. `stand.ged` = STATE, `status: entwurf`: the family
-reads it again before it is shown. A rewrite is told better, not longer: where it grows, each paragraph it adds
-has to pass the measure of LENGTH, and what another story of the folder already tells stays a half sentence with a
-link (`geschichten.tsv` in the material package lists them). What the old text said with doubt ("probably", "much
-suggests that") stays in doubt unless a chain in stoff.md now proves it: a rewrite never turns an indication (a chain
-whose status is not the documented one) into a fact, and never states more than the old text did without a source
-for it. Say in the report what the old text had that the new one leaves out, both lengths, every word of doubt
-that was dropped and why, and every particular that is new, with where it stands in the material.
+If `stories/<KEY>.md` is there already, the run is a **rewrite**: the story is told anew from the material, not
+from the old text. The old text does not shape the new one, and what it knew is not lost:
+1. Of the old file read only the front matter: its anchors (people, families, places, chains, sources) and its one
+   sentence (kurz). Do not read its text yet.
+2. Plan and write the story from the person files and stoff.md by these rules, as if there had never been one. Keep
+   the anchors unless the new text needs others.
+3. Then read the old text once, as an audit, and take nothing over because it was there. What it said with doubt
+   ("probably", "much suggests that") stays in doubt in yours unless a chain in stoff.md now proves it: a rewrite
+   never turns an indication (a chain whose status is not the documented one) into a fact, and never states more
+   than the material does. A fact it had that the material carries and that your story lacks: does the story need
+   it? Where its opening already stood inside a moment the material gives, yours is at least as good or takes it.
+4. A rewrite is told better, not longer: each paragraph passes the measure of LENGTH, and what another story of the
+   folder already tells stays a half sentence with a link (`geschichten.tsv` in the material package lists them).
+`stand.ged` = STATE, `status: entwurf`: the family reads it again before it is shown. Say in the report both
+lengths, what the old text had that the new one leaves out, every word of doubt the old text had and where it
+stands now, and every particular that the old text did not have, with its place in the material.
 
 **Correction** (Korrektur). The findings of the check are in the task, errors and warnings. Fix each in
 `stories/<KEY>.md`: add an anchor if the tree carries the statement (look it up in the person file), otherwise

@@ -123,6 +123,9 @@ example: ## Build an invented family in build/ and run every check and the impor
 	$(MAKE) -C "$(EXAMPLE)/tools" stories
 	$(MAKE) -C "$(EXAMPLE)/tools" places-file
 	$(MAKE) -C "$(EXAMPLE)/server" media
+	@# a rewrite's material is made for the story's own people (I1 to I5 here), whatever IDS names
+	@$(MAKE) -n -C "$(EXAMPLE)/server" story KEY=$(basename $(notdir $(STORY))) IDS=I9 | grep -q 'story-material IDS="I1 I2 I3 I4 I5 I9"' \
+		|| { echo "ERROR: the material of a rewrite does not hold the story's own people" >&2; exit 1; }
 	$(MAKE) -C "$(EXAMPLE)/tools" booklet-page ROOT=I4
 	$(MAKE) -C "$(EXAMPLE)/tools" poster-page ROOT=I4
 	@echo ""

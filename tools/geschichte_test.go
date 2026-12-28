@@ -456,6 +456,69 @@ func TestCheckLength(t *testing.T) {
 	}
 }
 
+// No dramatic matters of people who are alive: a story that has a living person at its centre or beside it
+// (haupt, neben) does not use the words of the pack's list, in the text, in a quotation or in kurz.
+func TestCheckTheLivingKeepTheirPrivateMatters(t *testing.T) {
+	w := storyWorld(t)
+	// Karl (@I2@, haupt) was born about 1960 and has no death: he is alive
+	_, fs := checkOne(t, w, strings.Replace(goodStory, "1985 heiratete Karl", "Karl ist geschieden. 1985 heiratete Karl", 1))
+	if got := findingTexts(fs, kindError); !strings.Contains(got, `"geschieden*": a private matter of someone alive (@I2@ is haupt of this story and alive)`) {
+		t.Errorf("a living man's divorce:\n%s", got)
+	}
+	_, fs = checkOne(t, w, strings.Replace(goodStory, "kurz: Karl Neumann wird Töpfer wie sein Vater Otto.", "kurz: Karl Neumann nach der Scheidung.", 1))
+	if got := findingTexts(fs, kindError); !strings.Contains(got, "a private matter of someone alive") {
+		t.Errorf("in kurz:\n%s", got)
+	}
+	_, fs = checkOne(t, w, strings.Replace(goodStory, "soll Otto gesagt haben.", "soll Otto gesagt haben. Er schrieb: „Nach der Scheidung kam Karl zurück.“", 1))
+	if got := findingTexts(fs, kindError); !strings.Contains(got, "a private matter of someone alive") {
+		t.Errorf("in a quotation (a letter that says it does not make it tellable):\n%s", got)
+	}
+	// a story of the dead may tell it: Otto (@I4@) died before 1940; Karl and Berta are only named
+	dead := strings.Replace(goodStory, `  - {id: "@I2@", rolle: haupt}`, `  - {id: "@I2@", rolle: genannt}`, 1)
+	dead = strings.Replace(dead, `  - {id: "@I3@", rolle: neben}`, `  - {id: "@I3@", rolle: genannt}`, 1)
+	_, fs = checkOne(t, w, strings.Replace(dead, "Otto Neumann heiratete 1921.", "Otto Neumann heiratete 1921 und wurde geschieden.", 1))
+	if got := findingTexts(fs, kindError); strings.Contains(got, "private matter") {
+		t.Errorf("a story of the dead:\n%s", got)
+	}
+	// and a story of the living without such a word is fine
+	_, fs = checkOne(t, w, goodStory)
+	if got := findingTexts(fs, kindError); strings.Contains(got, "private matter") {
+		t.Errorf("the good story:\n%s", got)
+	}
+}
+
+// What rests on a chain that is not documented is told as a supposition: the text has a word of doubt.
+func TestCheckASuppositionIsNotToldAsAFact(t *testing.T) {
+	base := storyWorld(t)
+	world := func(status string) *StoryWorld {
+		w, err := NewStoryWorld(StoryInputs{GED: storyGed, Chains: strings.Replace(storyChains, "Status: BELEG", "Status: "+status, 1),
+			Zeitbilder: storyZeitbilder, Prompt: storyPrompt, Epochen: testEpochen, Places: storyPlaces, Urkunden: base.urkunden, Old: base.old})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return w
+	}
+	for _, status := range []string{"INDIZ (stark) · Stand: 1.1.2026", "OFFEN", "WIDERLEGT"} {
+		_, fs := checkOne(t, world(status), goodStory)
+		if got := findingTexts(fs, kindError); !strings.Contains(got, "chain K1 is not documented") || !strings.Contains(got, "no word of doubt") {
+			t.Errorf("status %s, a text without doubt:\n%s", status, got)
+		}
+		_, fs = checkOne(t, world(status), strings.Replace(goodStory, "Sein Sohn Karl kam", "Sein Sohn, wohl der älteste, Karl kam", 1))
+		if got := findingTexts(fs, kindError); strings.Contains(got, "no word of doubt") {
+			t.Errorf("status %s, a text with a word of doubt:\n%s", status, got)
+		}
+	}
+	// a documented chain asks for nothing, and a word of doubt inside a quotation is not the narrator's
+	_, fs := checkOne(t, world("BELEG"), goodStory)
+	if got := findingTexts(fs, kindError); strings.Contains(got, "no word of doubt") {
+		t.Errorf("a documented chain:\n%s", got)
+	}
+	_, fs = checkOne(t, world("INDIZ"), strings.Replace(goodStory, "soll Otto gesagt haben.", "soll Otto gesagt haben. „Das ist wohl wahr.“", 1))
+	if got := findingTexts(fs, kindError); !strings.Contains(got, "no word of doubt") {
+		t.Errorf("doubt only inside a quotation:\n%s", got)
+	}
+}
+
 func TestCheckBasisBelegt(t *testing.T) {
 	w := storyWorld(t)
 	// Bertas death year hangs only on the reader's own word

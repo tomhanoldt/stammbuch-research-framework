@@ -115,6 +115,54 @@ Words that address the reader or speak as the family. The check reports them out
 - ours
 - ourselves
 
+## Private words
+
+Dramatic and private matters of a person. A story that has someone alive at its centre or beside it (`rolle: haupt`
+or `neben`) does not tell them: the check reports these words there as an error, in the text, in a quotation and in
+`kurz`, regardless of case (`STORY-PROMPT.md`, THE LIVING). The list is a net, not the rule: what is not on it is
+out all the same.
+
+- divorce*
+- custody
+- adoption
+- adopted
+- suicide*
+- prison*
+- jail*
+- arrested
+- convicted
+- conviction*
+- affair
+- bankrupt*
+- alcoholic*
+- depression
+- miscarriage*
+- abortion*
+- rape
+- raped
+- abuse*
+
+## Doubt words
+
+Words by which the narrator says that something is supposed and not known. A story that rests on a chain whose
+status is not the documented one needs at least one of them outside quotations; the check reports an error
+otherwise (`STORY-PROMPT.md`, DO NOT 5).
+
+- probably
+- perhaps
+- likely
+- presumably
+- possibly
+- apparently
+- it seems
+- seems to
+- may have
+- might have
+- suggests
+- not proven
+- not certain
+- uncertain
+
 ## Word endings
 
 The endings a word of the lexicon may carry in a story (cottager: cottagers, the cottager's).

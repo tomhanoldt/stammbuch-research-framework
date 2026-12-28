@@ -286,6 +286,18 @@ Read: Hart (Nieman Storyboard, interview on "Storycraft"); Clark, "Fifty Writing
 "Putting Endings First" (Poynter); Lynn Palermo, The Family History Writing Studio; Anthropic, "Prompting best
 practices"; Wikipedia, "Signs of AI writing"; LIFEBench (a benchmark of how models follow length instructions).
 
+**What the first rewrites showed (review of 28 Dec 2026).** Eight rewrites were read against their old texts and
+the material by a reviewer who knew nothing of how they had been received. Where the sources were registers the
+rewrites were clean and better. Where the model had to find a moment it staged one: a weekday that was another
+day, a manner of telling ascribed to someone alive, an indication retold as known, and a living man's divorce
+taken from a newspaper. The person who runs the research set two rules as absolute on reading that: a supposition
+is never told as a fact, and a story holds no dramatic matter of anyone alive. Both are in the prompt and in the
+hard rules, and each has a net in the check (a list of private words for a story with someone alive in it; a word
+of doubt where a story rests on a chain that is not documented). The nets catch the plain cases only. A rewrite
+is told anew from the material since then, with the old text read afterwards as an audit of doubts and facts: the
+old stories were written under older rules and should not shape the new ones, but they hold the research's
+caution, and the review's worst findings were doubts that a rewrite had dropped.
+
 ### Opening
 
 The story begins with the most concrete thing there is: a date with a time of day from a register, a wording, a thing with its features, a number. Never with the epoch ("Im 19. Jahrhundert …" ["In the 19th century …"]) and never with the occasion of the research. An opening with a quotation works if the quotation already contains the punchline. A small newspaper advertisement ("Werkstatt zu verkaufen, ev. gegen ein Haus auf dem Land zu vertauschen" ["Workshop for sale, possibly to be exchanged for a house in the country"]) can carry a whole story, because in one sentence it shows wish and situation; thin material carries if one sharpens it into a question.

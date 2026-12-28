@@ -112,6 +112,58 @@ Words that address the reader or speak as the family. The check reports them out
 - unserer
 - unseres
 
+## Private words
+
+Dramatic and private matters of a person. A story that has someone alive at its centre or beside it (`rolle: haupt`
+or `neben`) does not tell them: the check reports these words there as an error, in the text, in a quotation and in
+`kurz`, regardless of case (`STORY-PROMPT.md`, THE LIVING). The list is a net, not the rule: what is not on it is
+out all the same.
+
+- Scheidung*
+- geschieden*
+- Sorgerecht*
+- Adoption*
+- adoptiert*
+- Suizid*
+- Selbstmord*
+- Gefängnis*
+- Haftstrafe*
+- verhaftet*
+- Verhaftung*
+- vorbestraft*
+- Affäre*
+- Insolvenz*
+- Alkoholiker*
+- Depression*
+- Fehlgeburt*
+- Abtreibung*
+- Vergewaltigung*
+- Missbrauch*
+- Entmündigung*
+
+## Doubt words
+
+Words by which the narrator says that something is supposed and not known. A story that rests on a chain whose
+status is not the documented one needs at least one of them outside quotations; the check reports an error
+otherwise (`STORY-PROMPT.md`, DO NOT 5).
+
+- wohl
+- vermutlich
+- wahrscheinlich
+- vielleicht
+- möglicherweise
+- offenbar
+- anscheinend
+- mutmaßlich
+- spricht dafür
+- dürfte*
+- könnte*
+- nicht bewiesen
+- nicht belegt
+- nicht sicher
+- ungewiss*
+- vermut*
+
 ## Word endings
 
 The endings a word of the lexicon may carry in a story (Büdner: Büdnern, des Büdners).
