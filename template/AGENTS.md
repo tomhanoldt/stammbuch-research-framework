@@ -318,6 +318,23 @@ on one large page), both as PDF in `build/export/`. For relatives who read anoth
 written in, add `LANG=<code>` (`make booklet ROOT=I12 LANG=en`): the page's own words are in that language, each
 story in its finished translation where there is one, and the file carries the code in its name.
 
+Relatives who should walk through the tree on a screen, without an account on the family's server, get a
+static export for one person: `cd server && make export PERSON=I12 OUT=/abs/folder ZIP=1` (add `PASSWORD=1` to
+lock the zip). It is the app as a folder that opens by a double click: the tree, the people with their pictures,
+the stories, the tasks to read, everyone's own page with the evidence, and the GEDCOM of that part. It holds
+everyone the person can reach over family links and nobody else, as the app shows them at that moment, so
+import first. What it cannot do is whatever needs the server: taking a task, uploading, suggesting a change.
+- `OUT` lies outside this folder and outside every repository: an export is the family's data, and the app
+  refuses a folder a commit could pick up. It is never committed, attached to an issue or uploaded anywhere by
+  an agent; the human passes it on.
+- The password of a locked zip is drawn by the app and written to a file beside the zip. Do not open that file,
+  do not repeat its content, and never choose or set a password yourself: tell the human where the file lies.
+- `CONTACT=<an e-mail address>` is whom its readers write to: a task's page then offers to hand the task in
+  and to ask about it, by a link that opens the reader's own mail program. The address stands on every page of
+  the export, so the human names it; never take one from an account or from the tree.
+- Whether to make one, and for whom, is the human's decision: it puts living people into a file that leaves
+  the server.
+
 ---
 
 ## 7. What the family contributes
