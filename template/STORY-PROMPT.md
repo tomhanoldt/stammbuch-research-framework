@@ -25,6 +25,11 @@ WHAT A STORY IS
 One thing you would tell at the kitchen table: a day, a document, a person at a turning point, a pattern across
 generations, a village, a year. It stands on its own: readable without a predecessor, complete without a successor.
 One question per story: whoever cannot sum it up in one sentence (field kurz) has two stories.
+One strand per story: the people at its centre and beside it (rolle haupt, neben) are of one line or one household.
+The app shows a story only to a reader who may see every one of them, and a part of the family is given the app with
+only its own strands in it: a story that gathers people of several strands is lost to every reader who sees one of
+them. Someone of another strand who has to be named is genannt, in a half sentence. Small stories that each stand
+on one strand reach more readers than one large story that stands on three.
 
 THE READER
 Write for one reader: someone of the family, sixteen or seventy, who opens the app in the evening and knows nothing
@@ -208,8 +213,11 @@ time picture, `art: zeit`, see below).
 rules change:
 - **Keep** a story whose one sentence can be said and that meets a carrying criterion.
 - **Merge** two stories that answer the same question, that tell the same turn from two sides, or of which one is
-  only the background or the aftermath of the other (it was split off to stay short). The merged story has one
-  question and stays under 1,500 words; it keeps the key the other stories link more often, and the links to the
+  only the background or the aftermath of the other (it was split off to stay short), and only where both stand
+  on the same strand: the same people or the same household at their centre. Two stories of different lines stay
+  two, however alike their subject, and link each other (`verwandt`): merged, the story would be hidden from every
+  reader who sees only one of the lines. The merged story has one question, no more people as haupt or neben than
+  the larger of the two had, and stays under 1,500 words; it keeps the key the other stories link more often, and the links to the
   other key (`G:<schluessel>` in texts, `verwandt`) are moved to it.
 - **Remove** a story that falls under "Not a story", or that tells nothing another story does not tell. Its file is
   deleted (git keeps it), and the links to it go.
