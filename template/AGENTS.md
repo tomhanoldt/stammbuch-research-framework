@@ -369,7 +369,9 @@ static export for one person: `cd server && make export PERSON=I12 OUT=/abs/fold
 lock the zip). It is the app as a folder that opens by a double click: the tree, the people with their pictures,
 the stories, the tasks to read, everyone's own page with the evidence, and the GEDCOM of that part. It holds
 everyone the person can reach over family links and nobody else, as the app shows them at that moment, so
-import first. What it cannot do is whatever needs the server: taking a task, uploading, suggesting a change.
+import first. That follows every marriage into the next family; `SCOPE=kin` makes it one branch instead: the
+person's relatives by blood and the partner of each of them. A story is in an export only if everyone at its
+centre and beside it is. What it cannot do is whatever needs the server: taking a task, uploading, suggesting a change.
 It is read in the language of this folder (`LANGUAGE` in `config.mk`): the app's own words exist in English,
 German and Spanish; what the research wrote (notes, chains, tasks, sources) stays in the language it was
 written in, and so do the stories unless they have a version in that language. `TITLE="…"` gives its pages a
