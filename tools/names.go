@@ -333,6 +333,12 @@ func renameFolder(dir string, write bool) ([]string, error) {
 			}
 			return nil
 		}
+		// a paper named by its mark (a word, so it is not changed here): told wherever it stands
+		for _, mark := range documentMarks {
+			if c := wholeWords(string(data), mark); c > 0 {
+				left = append(left, fmt.Sprintf("%s still names %s (%d)", filepath.ToSlash(rel), mark, c))
+			}
+		}
 		if n == 0 {
 			return nil
 		}

@@ -122,7 +122,7 @@ func TestRenameFolderMovesTheFilesAndRewritesWhatNamesThem(t *testing.T) {
 	}
 	tree := "0 HEAD\n0 @I1@ INDI\n1 NOTE Die lokale Zeitung, siehe scratchpad/urkunden/zeitung.jpg\n0 TRLR\n"
 	write("stammbaum/familie.ged", tree)
-	write("BEWEISKETTEN.md", "## K1. x\nFaksimile: `scratchpad/urkunden/a.jpg`\n")
+	write("BEWEISKETTEN.md", "## K1. x (Fehlerprotokoll der METHODIK, 1)\nFaksimile: `scratchpad/urkunden/a.jpg`\n")
 	write("GESCHICHTEN-PROMPT.md", "one file per story, `geschichten/<schluessel>.md`\n")
 	write("geschichten/die-muehle.md", "Die lokale Zeitung schrieb von den Familiengeschichten. (METHODIK)\n")
 	write("scratchpad/urkunden/a.jpg", "picture")
@@ -164,7 +164,7 @@ func TestRenameFolderMovesTheFilesAndRewritesWhatNamesThem(t *testing.T) {
 	if got := read(".gitignore"); got != "local/\nscratchpad/suggestions/open.md\n" {
 		t.Errorf(".gitignore: %q", got)
 	}
-	if got := read("PROOF-CHAINS.md"); got != "## K1. x\nFaksimile: `scratchpad/facsimiles/a.jpg`\n" {
+	if got := read("PROOF-CHAINS.md"); got != "## K1. x (Fehlerprotokoll der METHODIK, 1)\nFaksimile: `scratchpad/facsimiles/a.jpg`\n" {
 		t.Errorf("the chains: %q", got)
 	}
 	if got := read("STORY-PROMPT.md"); got != "one file per story, `stories/<schluessel>.md`\n" {
@@ -179,7 +179,8 @@ func TestRenameFolderMovesTheFilesAndRewritesWhatNamesThem(t *testing.T) {
 	if got := read("stories/die-muehle.md"); !strings.Contains(got, "Die lokale Zeitung schrieb von den Familiengeschichten. (METHODIK)") {
 		t.Errorf("a story was changed: %q", got)
 	}
-	if got := strings.Join(report, "\n"); !strings.Contains(got, "tree/family.ged: 1 names") || !strings.Contains(got, "stories/die-muehle.md still names METHODIK (1)") {
+	// (a paper named by its mark, in a chain as in a story: a word, so it is told and not changed)
+	if got := strings.Join(report, "\n"); !strings.Contains(got, "tree/family.ged: 1 names") || !strings.Contains(got, "stories/die-muehle.md still names METHODIK (1)") || !strings.Contains(got, "PROOF-CHAINS.md still names METHODIK (1)") {
 		t.Errorf("what was done and what is left to look at:\n%s", got)
 	}
 	// the framework's own folders come with `make update`, not from here
@@ -187,7 +188,7 @@ func TestRenameFolderMovesTheFilesAndRewritesWhatNamesThem(t *testing.T) {
 		t.Errorf("a file of the tools was changed: %q", got)
 	}
 	// once more: nothing left to do but what is left for a human
-	if report, err = renameFolder(dir, true); err != nil || len(report) != 1 {
+	if report, err = renameFolder(dir, true); err != nil || len(report) != 2 {
 		t.Errorf("a second run: %v, %v", report, err)
 	}
 
