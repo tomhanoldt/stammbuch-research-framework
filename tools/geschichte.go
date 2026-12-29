@@ -457,6 +457,7 @@ type StoryWorld struct {
 	narrative  []wordRule
 	common     map[string]bool
 	surnames   map[string]bool // folded surnames of everyone in the tree
+	foldLang   *Language       // the pack the surnames were folded with (the folder's language)
 	names      *names          // surnames and first names, to tell a word of the lexicon from a name
 	urkunden   string
 	old        func(commit, file string) (string, error)
@@ -471,7 +472,7 @@ func NewStoryWorld(in StoryInputs) (*StoryWorld, error) {
 	}
 	w := &StoryWorld{tree: tree, nodes: parseGedNodes(in.GED), chains: map[string]string{},
 		places: map[string]PlaceFeature{}, zeitbilder: map[string]string{}, common: map[string]bool{},
-		surnames: map[string]bool{}, urkunden: in.Urkunden, old: in.Old,
+		surnames: map[string]bool{}, foldLang: lang, urkunden: in.Urkunden, old: in.Old,
 		oldNodes: map[string]map[string]*gedNode{}, oldChains: map[string]map[string]string{}}
 	if w.chains, err = chainTexts(in.Chains); err != nil {
 		return nil, err
@@ -930,6 +931,12 @@ func (w *StoryWorld) amount(after string) bool {
 func (w *StoryWorld) checkNames(s *Story, add addFunc) {
 	// a compound surname (two surnames as in Spain, a double name with a hyphen) is borne part by
 	// part: its bearer may be called by either, also when someone else has that part alone
+	//
+	// Fold names with the pack the StoryWorld was built with (w.foldLang, the folder's language), not
+	// with the global lang: a translation of a Spanish story into German runs this under the German
+	// pack, but the surnames in w.surnames were folded with the Spanish pack (í→i). The word from
+	// the text and the allowed set must be folded the same way.
+	fold := w.foldLang.foldName
 	allowed := map[string]bool{}
 	allow := func(name string) {
 		allowed[name] = true
@@ -939,24 +946,33 @@ func (w *StoryWorld) checkNames(s *Story, add addFunc) {
 	}
 	for _, id := range s.people(storyRoles...) {
 		if p := w.tree.People[id]; p != nil {
-			for _, n := range personSurnames(p) {
-				allow(n)
+			// personSurnames uses the global foldName; re-fold with the folder's pack
+			if s := fold(p.Surname); len([]rune(s)) >= 3 {
+				allow(s)
+			}
+			for _, a := range p.AlsoKnown {
+				f := strings.Fields(a)
+				if len(f) > 1 {
+					if s := fold(f[len(f)-1]); len([]rune(s)) >= 3 {
+						allow(s)
+					}
+				}
 			}
 			for _, n := range p.OtherSurnames {
-				allow(foldName(n))
+				allow(fold(n))
 			}
 		}
 	}
 	for _, l := range s.Linien {
-		allow(foldName(l))
+		allow(fold(l))
 	}
 	reported := map[string]bool{}
 	prose := maskLinkTargets(s.Body)
 	for _, m := range capitalWordRe.FindAllStringIndex(prose, -1) {
 		word := s.Body[m[0]:m[1]]
-		f := foldName(word)
+		f := fold(word)
 		if !w.surnames[f] {
-			t, ok := lang.nameStem(f, w.surnames)
+			t, ok := w.foldLang.nameStem(f, w.surnames)
 			if !ok {
 				continue
 			}

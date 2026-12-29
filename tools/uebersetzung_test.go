@@ -554,3 +554,48 @@ func TestATranslationWithoutAStatusFollowsItsStory(t *testing.T) {
 		t.Errorf("the text of the translation: %v", err)
 	}
 }
+
+// A Spanish tree with an accented surname (Martínez): a German translation that quotes it
+// unaccented from a parish book must not report it as a name without an anchored person.
+// The surname was folded with the folder's (Spanish) pack when the StoryWorld was built;
+// under the German pack foldName does not fold í→i, so the word and the allowed set must
+// be folded with the same pack (the folder's) as the surnames.
+func TestCheckTranslationDoesNotMisreportAnAccentedSurname(t *testing.T) {
+	ged := strings.Replace(storyGed, "1 NAME Karl /Neumann/", "1 NAME Karl /Martínez/", 1)
+	ged = strings.Replace(ged, "1 NAME Hugo /Lindner/", "1 NAME Hugo /Martínez/", 1)
+	withLanguage(mustLanguage("es"), func() {
+		w, err := NewStoryWorld(StoryInputs{GED: ged, Chains: storyChains, Zeitbilder: storyZeitbilder,
+			Prompt: storyPrompt, Epochen: testEpochen, Places: storyPlaces, Urkunden: storyWorld(t).urkunden,
+			Old: func(string, string) (string, error) { return ged, nil }})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !w.surnames["martinez"] {
+			t.Fatal("Martínez is not in the surnames as martinez")
+		}
+		story := strings.ReplaceAll(goodStory, "Neumann", "Martínez")
+		s, sfs := ParseStory("die-toepferei.md", story)
+		if s == nil || len(sfs) > 0 {
+			t.Fatalf("the story: %v", sfs)
+		}
+		translation := strings.ReplaceAll(goodTranslation, "Neumann", "Martínez")
+		translation = strings.Replace(translation, "Otto is said to have told him.",
+			"«Polonia Martinez muger de Ju.o Muñoz», the register said. Otto is said to have told him.", 1)
+		translation = strings.ReplaceAll(translation, "STAND", originalState(s))
+		translation = strings.Replace(translation, "sprache: en", "sprache: de", 1)
+		tr, pfs := ParseTranslation("die-toepferei.de.md", translation)
+		if tr == nil {
+			t.Fatalf("parse: %v", pfs)
+		}
+		cfs := w.CheckTranslation(tr, map[string]*Story{s.Schluessel: s})
+		for _, f := range append(pfs, cfs...) {
+			if strings.Contains(f.Text, "name Martinez") || strings.Contains(f.Text, "name Martínez") {
+				t.Errorf("Martinez is the unaccented spelling of an anchored person's surname, not a stranger:\n%s",
+					findingTexts(append(pfs, cfs...), kindError))
+			}
+		}
+	})
+	if lang.Code != "de" {
+		t.Errorf("the check left the language at %s", lang.Code)
+	}
+}
