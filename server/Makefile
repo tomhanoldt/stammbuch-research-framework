@@ -185,9 +185,9 @@ stories-check: ## Check every story against the tree (STORY-PROMPT.md); stops on
 		|| { echo "ERROR: stories do not fit the tree: fix them first ($(STORY_PROMPT), Correction), then make import" >&2; exit 1; }
 
 .PHONY: sources
-sources: ## Every person and every shown claim needs a SOUR; lists the gaps, stops if there are any
+sources: ## Every person and every shown claim needs a SOUR, and parents' years fit their children's; lists the gaps, stops if there are any
 	@$(TOOLS) sources \
-		|| { echo "ERROR: sources are missing: enter them first (AGENTS.md), then make import" >&2; exit 1; }
+		|| { echo "ERROR: sources are missing, or the years of parents and children do not fit: set that right first (AGENTS.md), then make import" >&2; exit 1; }
 
 .PHONY: import
 import: need-app stories-check sources media ## Build GEDCOM (with chains, stories, documents, coordinates), stories, place data and media and load them into the app; stops while suggestions of the family are open

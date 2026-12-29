@@ -31,7 +31,7 @@ func main() {
 	erledigt := flag.String("done", "../scratchpad/suggestions/done.txt", "done list for -suggestions: one change_id per line, # comments")
 	offen := flag.String("open", "../scratchpad/suggestions/open.md", "where -suggestions writes the open suggestions")
 	count := flag.Bool("count", false, "with -suggestions: print only the number of open suggestions (for make)")
-	quellen := flag.String("sources", "", "check that every person and every shown claim has a SOUR: report the gaps of this GEDCOM file, exit 1 if there are any")
+	quellen := flag.String("sources", "", "check that every person and every shown claim has a SOUR and that parents' years fit their children's: report the gaps of this GEDCOM file, exit 1 if there are any")
 	warn := flag.Bool("warn", false, "with -sources: only report, always exit 0")
 	material := flag.String("material", "", "write the material package of a story for these people (\"I2 I3\") into the directory -out")
 	stoff := flag.String("raw", "../RAW-MATERIAL.md,../PROOF-CHAINS.md,../CONTRADICTIONS.md,../TIME-PICTURES.md", "comma-separated narrative files for -material")
@@ -168,7 +168,7 @@ func main() {
 			fail(err)
 		}
 		if n > 0 && !*warn {
-			fmt.Fprintf(os.Stderr, "%d findings without a SOUR\n", n)
+			fmt.Fprintf(os.Stderr, "%d findings (a missing SOUR, or years of parents and children that do not fit)\n", n)
 			os.Exit(1)
 		}
 		return

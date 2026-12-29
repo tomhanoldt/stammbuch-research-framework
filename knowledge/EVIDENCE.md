@@ -87,7 +87,8 @@ occupations, places and dates: the citation always carries the rating. `PEDI` na
 Everything the family sees in webtrees is documented at least once. **Every person and every statement shown**
 (birth, baptism, death, also as `DEAT Y`, burial, marriage, occupation, residence, …) has its own `SOUR`; one on
 the person is not enough for their events. A statement by the family counts as a source (section 4c).
-`cd tools && make sources` lists the gaps; `make import` aborts as long as there are any.
+`cd tools && make sources` lists the gaps; `make import` aborts as long as there are any. The same report names
+parents and children whose years do not fit (section 4, rule 13).
 
 Every source is a record of its own, `0 @S<n>@ SOUR`, with title, archive, call number and, where there is one, the
 image as `OBJE`. A correct citation gives: archive, holding, call number or volume, leaf or entry number, date,
@@ -130,6 +131,19 @@ and for portals the date of access.
    `1 NAME` (`Johann Friedrich* Wilhelm /Muster/`), a short form as `2 NICK`; both only with a paper or a
    statement that shows the use, cited at the name. A guess from the position is no evidence
    (`knowledge/NAMES.md`).
+13. **Before a link to the parents is written, the years are held against each other:** the father's and the
+    mother's year of birth against the child's, and their deaths. A child was once hung on a family whose father
+    was born after the child: the name and the place fitted, the generation did not. `cd tools && make sources`
+    names such pairs itself, as a finding where the years cannot be (a parent born after the child or younger than
+    twelve at its birth, a mother dead before it, a father dead more than a year before it) and as a warning where
+    they are rare (a mother over 55, a father over 80): there a namesake of another generation may have been
+    taken. Dates that only say "before" or "after" are not held against anything.
+14. **Before a find from a film is entered as new, look for the same film and frame.** The facsimile folder and
+    `SEARCH-MATRIX.md` are searched for the film number and the frame number: the same entry was once entered a
+    second time under another year, because a later run read the same frame differently. And the year is read
+    **on the frame itself** (the head of the page, its foot, a pencil note) and the report names where it stands;
+    it is never taken from the page before or after. Volumes are bound and filmed out of order (`knowledge/METHOD.md`,
+    section 3).
 
 ## 4a. Counter-evidence in the data
 
