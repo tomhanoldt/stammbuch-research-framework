@@ -144,6 +144,17 @@ DO NOT (the check tests part of this)
    particular that stands in another story's kurz (geschichten.tsv) belongs to that story: here a half sentence
    and a link, never the particular itself.
 
+SELF-REPORTS AND FAMILY RECOLLECTIONS
+A person's own CV, autobiography, party form, or letter of application is their claim, not a fact. Attribute it
+("he wrote", "she stated in 1952") wherever no second document supports it, and keep visible where their
+versions differ. A family recollection in the narrator's indicative voice reads as fact: attribute it ("she
+says") or use reported speech.
+
+HEAD AND BODY
+The head fields (untertitel, kurz, orte text, bilder text) must not state a detail more firmly than the body
+does. A place that the body leaves open does not stand as certain in the summary; a year that the body calls
+approximate is not bare in the subtitle.
+
 THE LIVING (the check tests part of this)
 No dramatic or private matter of anyone who is alive, in any story: divorce and separation, custody, adoption,
 illness, a crime done or suffered, arrest and prison, debts, love life, quarrels. Not because a newspaper printed
@@ -152,8 +163,8 @@ in a TASK. A story whose core is such a matter of someone alive is not written (
 touches it leaves it out. The check reports the plain words for these matters (language pack, "Private words") in a
 story that has someone alive at its centre or beside it; what the list does not name is out all the same.
 A story about someone alive is read first by that person. No quotations from private papers (letters to an office,
-court or custody files), even where such a paper gives a date. A manner or a feeling is not ascribed to someone
-alive ("she tells it as if nobody had ever doubted it"). A gap about a living person is never the ending. What is
+court or custody files), even where such a paper gives a date. A manner, a feeling, a habit or an anecdote is not ascribed to someone
+alive ("she tells it as if nobody had ever doubted it"), even a harmless one. A gap about a living person is never the ending. What is
 open is not told as lost ("nobody knows today"): leave it out and name it in the report as a question to that
 person. A caption does not guess who is in a picture: name in the report what the family has to settle before the
 story is finished.

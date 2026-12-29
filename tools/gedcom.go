@@ -142,8 +142,12 @@ func parseLine(s string) (line, bool) {
 	}
 	// A pointer such as "1 FAMC @F1@" carries its target in the value, not as a
 	// leading cross-reference identifier - that form is only used by records.
-	if l.xref == "" && strings.HasPrefix(l.value, "@") && strings.HasSuffix(l.value, "@") && len(l.value) > 2 {
-		l.xref = l.value[1 : len(l.value)-1]
+	// A valid pointer is exactly one @X…@ id with no space inside it. A malformed
+	// pointer such as "@O1004 1006@" (two ids in one field) is not a cross-reference.
+	if l.xref == "" && strings.HasPrefix(l.value, "@") && len(l.value) > 2 {
+		if end := strings.Index(l.value[1:], "@"); end > 0 && !strings.ContainsRune(l.value[1:end+1], ' ') {
+			l.xref = l.value[1 : end+1]
+		}
 	}
 	return l, l.tag != ""
 }
