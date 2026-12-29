@@ -223,13 +223,16 @@ import: need-app stories-check sources media ## Build GEDCOM (with chains, stori
 # and outside every other repository (the app refuses anything else), and the password of a locked
 # zip is drawn by the app and written to a file beside it. Nobody chooses it, and no agent reads it.
 # CONTACT is the address its readers write to (to hand a task in, to ask): the human names it.
+# SCOPE=kin makes it the export of one branch: only the person's relatives by blood and the partner of each of
+# them, not the families those partners come from. A story is in it only if everyone at its centre and beside it
+# is (which is why a story stands on one strand).
 # The export is read in the language of this folder (LANGUAGE in ../config.mk, the one the stories
 # are written in); TITLE gives its pages a title in that language where the app's own is in another.
 .PHONY: export
-export: need-app ## The app for one relative as a folder (and zip) to pass on, without a server: make export PERSON=I12 OUT=/abs/folder [TITLE="…"] [CONTACT=name@example.org] [ZIP=1 [PASSWORD=1]]
+export: need-app ## The app for one relative as a folder (and zip) to pass on, without a server: make export PERSON=I12 OUT=/abs/folder [SCOPE=kin] [TITLE="…"] [CONTACT=name@example.org] [ZIP=1 [PASSWORD=1]]
 	@$(MAKE) --no-print-directory -C $(THEME) export PERSON="$(PERSON)" OUT="$(OUT)" LANGUAGE=$(LANGUAGE) \
 		$(if $(TITLE),TITLE="$(TITLE)") $(if $(CONTACT),CONTACT="$(CONTACT)") $(if $(ZIP),ZIP=$(ZIP)) $(if $(PASSWORD),PASSWORD=$(PASSWORD)) \
-		$(if $(WIDTH),WIDTH=$(WIDTH)) $(if $(WIDTH_EVIDENCE),WIDTH_EVIDENCE=$(WIDTH_EVIDENCE))
+		$(if $(WIDTH),WIDTH=$(WIDTH)) $(if $(WIDTH_EVIDENCE),WIDTH_EVIDENCE=$(WIDTH_EVIDENCE)) $(if $(SCOPE),SCOPE=$(SCOPE))
 
 # Research tasks for the family (1 _TODO at INDI/FAM, format: docs/operations.md of the app,
 # section "Aufgaben"). Only builds the import file and checks it, loads nothing.
