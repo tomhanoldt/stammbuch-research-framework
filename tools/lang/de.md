@@ -50,8 +50,9 @@ outside quotations, regardless of case. A family adds its own in `STORY-PROMPT.m
 - Normdatei*
 - Archivsignatur*
 - Signatur
-- Kette
-- Ketten
+- Beweiskette*
+- Indizienkette*
+- Belegkette*
 - Recherche*
 - recherchiert
 - Fundstelle*
@@ -163,6 +164,49 @@ otherwise (`STORY-PROMPT.md`, DO NOT 5).
 - nicht sicher
 - ungewiss*
 - vermut*
+
+## Quantity words
+
+A four-digit number is read as a year. The word after it says where it is an amount instead: money, a measure,
+the people of a place counted ("1500 Mark", "1840 Einwohner"). The check then leaves the number alone. A word that also
+follows a year in a sentence (people, houses, days) is not listed: a year without an anchor would pass. With `*`
+at the end also with an ending. A family adds its own (an old measure of its region) in `STORY-PROMPT.md`,
+"Quantity words".
+
+- Mark
+- Reichsmark
+- Rentenmark
+- Goldmark
+- Papiermark
+- RM
+- DM
+- Pfennig*
+- Taler*
+- Thaler*
+- Reichstaler*
+- Groschen
+- Gulden
+- Kreuzer*
+- Kronen
+- Franken
+- Rubel
+- Dollar*
+- Pfund
+- Euro
+- Einwohner*
+- Seelen
+- Stück
+- Meter*
+- Kilometer*
+- Meilen
+- Hektar
+- Morgen
+- Quadratmeter*
+- Kilo
+- Kilogramm
+- Zentner*
+- Tonnen
+- Liter*
 
 ## Word endings
 

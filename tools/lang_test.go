@@ -159,7 +159,7 @@ func TestTheFamilysWordsAddToThePack(t *testing.T) {
 		t.Errorf("without the family's lists the words are those of the pack: %d forbidden, %d narrative, %d common",
 			len(w.forbidden), len(w.narrative), len(w.common))
 	}
-	in.Prompt = "## Forbidden words\n\n- Index\n- Quelle*\n- Kette*\n- kette\n\n## Narrative words\n\n- erzähl*\n- so ging die Sage\n\n" +
+	in.Prompt = "## Forbidden words\n\n- Index\n- Quelle*\n- Kette*\n- signatur\n\n## Narrative words\n\n- erzähl*\n- so ging die Sage\n\n" +
 		"## Words that are also surnames\n\n- Töpfer\n"
 	if w, err = NewStoryWorld(in); err != nil {
 		t.Fatal(err)
@@ -180,7 +180,7 @@ func TestTheFamilysWordsAddToThePack(t *testing.T) {
 	if !w.common["toepfer"] || len(w.common) != 1 {
 		t.Errorf("the surnames that are also words are the family's: %v", w.common)
 	}
-	if len(lang.forbidden) != 24 || len(lang.narrative) != 13 {
+	if len(lang.forbidden) != 25 || len(lang.narrative) != 13 {
 		t.Errorf("the family's words must not get into the pack: %d forbidden, %d narrative", len(lang.forbidden), len(lang.narrative))
 	}
 }
@@ -849,5 +849,32 @@ func TestEpochsForAsksThePackOfTheFolder(t *testing.T) {
 	t.Cleanup(func() { folder = nil })
 	if got := names(epochsFor(epochs, born)); got != "Aufklärung, Weimarer Republik" {
 		t.Errorf("for English readers of a German folder: %s", got)
+	}
+}
+
+// The research word for a chain of evidence is the compound: the bare word is also an iron chain, a
+// chain of hills or one around a neck, and a story may tell of those.
+func TestTheWordForAChainOfEvidenceIsNotAnIronChain(t *testing.T) {
+	for code, c := range map[string]struct{ story, research string }{
+		"de": {"die kette am tor, zwei ketten aus eisen", "die beweiskette hält, eine indizienkette"},
+		"en": {"the chain on the gate, two iron chains", "the proof chain holds, a chain of evidence"},
+		"es": {"la cadena del portón, dos cadenas de hierro", "la cadena de pruebas, la cadena probatoria"},
+	} {
+		l, err := loadLanguage(code)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := func(text string) (n int) {
+			for _, r := range l.forbidden {
+				n += len(findWord(text, r))
+			}
+			return n
+		}
+		if n := found(c.story); n != 0 {
+			t.Errorf("%s: %q is told of a chain of iron, %d words are forbidden in it", code, c.story, n)
+		}
+		if n := found(c.research); n < 2 {
+			t.Errorf("%s: %q names the chain of evidence twice, %d found", code, c.research, n)
+		}
 	}
 }

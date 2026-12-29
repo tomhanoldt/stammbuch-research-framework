@@ -560,7 +560,7 @@ func TestGermanWordLists(t *testing.T) {
 		}
 		return strings.Join(out, "|")
 	}
-	if got, want := shown(w.forbidden), "Texterkennung|OCR|Index|Indizes|Scan*|Normdatei*|Archivsignatur*|Signatur|Kette|Ketten|Recherche*|"+
+	if got, want := shown(w.forbidden), "Texterkennung|OCR|Index|Indizes|Scan*|Normdatei*|Archivsignatur*|Signatur|Beweiskette*|Indizienkette*|Belegkette*|Recherche*|"+
 		"recherchiert|Fundstelle*|Datenbank*|Transkript*|wir fanden|wir wissen das|am Original|verlesen|steht nirgends|"+
 		"noch nicht gefunden|nicht gefunden|Urgroß*|Urur*"; got != want {
 		t.Errorf("forbidden words:\n got  %s\n want %s", got, want)

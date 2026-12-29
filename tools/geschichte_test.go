@@ -971,3 +971,86 @@ func TestStoryEntryCarriesQuellen(t *testing.T) {
 		t.Errorf("json: %s", b)
 	}
 }
+
+// A four-digit number before a word of quantity (money, a measure, people counted) is an amount,
+// not a year: German and Spanish write such a number without a thousands separator.
+func TestCheckYearsLeavesAmountsAlone(t *testing.T) {
+	w := storyWorld(t)
+	src := strings.Replace(goodStory, "1985 heiratete Karl",
+		"Das Dorf hatte 1840 Einwohner, der Brand kostete 1500 Mark und 1200 Taler. 1977 kaufte er ein Pferd. 1985 heiratete Karl", 1)
+	_, fs := checkOne(t, w, src)
+	got := findingTexts(fs, kindError)
+	for _, amount := range []string{"year 1840", "year 1500", "year 1200"} {
+		if strings.Contains(got, amount) {
+			t.Errorf("%s is an amount, the word after it says so:\n%s", amount, got)
+		}
+	}
+	if !strings.Contains(got, "year 1977") || !strings.Contains(got, "Quantity words") {
+		t.Errorf("1977 is a year without an anchor, and the finding names the remedy for an amount:\n%s", got)
+	}
+	// a word after the number that is no word of quantity leaves it a year
+	src = strings.Replace(goodStory, "1985 heiratete Karl", "Um 1840 Menschen zu retten. 1985 heiratete Karl", 1)
+	if _, fs := checkOne(t, w, src); !strings.Contains(findingTexts(fs, kindError), "year 1840") {
+		t.Errorf("1840 before another word stays a year:\n%s", findingTexts(fs, kindError))
+	}
+}
+
+// A family adds its own words of quantity (an old measure of its region) in its prompt file.
+func TestCheckYearsKnowsTheFamilysWordsOfQuantity(t *testing.T) {
+	in := StoryInputs{GED: storyGed, Chains: storyChains, Zeitbilder: storyZeitbilder, Epochen: testEpochen, Places: storyPlaces,
+		Urkunden: storyWorld(t).urkunden, Old: func(string, string) (string, error) { return storyGed, nil },
+		Prompt: storyPrompt + "\n## Quantity words\n\n- Scheffel\n- Rute*\n"}
+	w, err := NewStoryWorld(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := strings.Replace(goodStory, "1985 heiratete Karl", "Er erntete 1300 Scheffel auf 1100 Ruten. 1985 heiratete Karl", 1)
+	_, fs := checkOne(t, w, src)
+	if got := findingTexts(fs, kindError); strings.Contains(got, "year 1300") || strings.Contains(got, "year 1100") {
+		t.Errorf("the family's words of quantity:\n%s", got)
+	}
+}
+
+// A word that begins a sentence is written with a capital whatever it is. Where the same text
+// also writes it small, it is an ordinary word there (a conjunction that is also somebody's
+// surname), in a quotation as outside one. In the middle of a sentence it stays a name.
+func TestCheckNamesLeavesTheStartOfASentenceAlone(t *testing.T) {
+	ged := strings.Replace(storyGed, "1 NAME Hugo /Lindner/", "1 NAME Hugo /Weil/", 1)
+	if ged == storyGed {
+		t.Fatal("the tree of the test has changed")
+	}
+	w, err := NewStoryWorld(StoryInputs{GED: ged, Chains: storyChains, Zeitbilder: storyZeitbilder, Prompt: storyPrompt,
+		Epochen: testEpochen, Places: storyPlaces, Urkunden: storyWorld(t).urkunden,
+		Old: func(string, string) (string, error) { return ged, nil }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := func(add string) string {
+		t.Helper()
+		_, fs := checkOne(t, w, strings.Replace(goodStory, "1985 heiratete Karl", add+" 1985 heiratete Karl", 1))
+		return findingTexts(fs, kindError)
+	}
+	for name, add := range map[string]string{
+		"in a quotation":      "„Weil es regnete, blieb ich“, schrieb er, und er blieb, weil es regnete.",
+		"outside a quotation": "Er blieb, weil es regnete. Weil es regnete, blieb auch sie.",
+		"after a colon":       "Er schrieb es so: Weil es regnete, blieb er, und weil es spät war.",
+		"a paragraph begins":  "Er blieb, weil es regnete.\n\nWeil es regnete, blieb auch sie.",
+	} {
+		if got := names(add); strings.Contains(got, "name Weil") {
+			t.Errorf("%s: the word begins a sentence and the text writes it small as well:\n%s", name, got)
+		}
+	}
+	for name, add := range map[string]string{
+		"in the middle of a sentence":       "Er blieb, weil es regnete, bei Herrn Weil.",
+		"never written small in this text":  "Er blieb. Weil kam am Abend.",
+		"in the middle, inside a quotation": "„Der alte Weil kam“, schrieb er, weil es so war.",
+	} {
+		if got := names(add); !strings.Contains(got, "name Weil") {
+			t.Errorf("%s: a surname of the tree without an anchor:\n%s", name, got)
+		}
+	}
+	// the finding names the remedy for a word that is no name here
+	if got := names("Er blieb bei Herrn Weil."); !strings.Contains(got, "Words that are also surnames") {
+		t.Errorf("the finding does not say where an ordinary word is listed:\n%s", got)
+	}
+}

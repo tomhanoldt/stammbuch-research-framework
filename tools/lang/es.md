@@ -174,6 +174,40 @@ otherwise (`STORY-PROMPT.md`, DO NOT 5).
 - se supone
 - supuestamente
 
+## Quantity words
+
+A four-digit number is read as a year. The word after it says where it is an amount instead: money, a measure,
+the people of a place counted ("1500 pesos", "1840 habitantes"). The check then leaves the number alone. A word that also
+follows a year in a sentence (people, houses, days) is not listed: a year without an anchor would pass. With `*`
+at the end also with an ending. A family adds its own (an old measure of its region) in `STORY-PROMPT.md`,
+"Quantity words".
+
+- pesos
+- pesetas
+- reales
+- duros
+- escudos
+- maravedís
+- maravedíes
+- ducados
+- francos
+- dólares
+- libras
+- euros
+- habitantes
+- almas
+- metros
+- kilómetros
+- leguas
+- varas
+- hectáreas
+- fanegas
+- kilos
+- kilogramos
+- quintales
+- toneladas
+- litros
+
 ## Word endings
 
 The endings a word of the lexicon may carry in a story (labrador: labradores, labradora, labradoras).

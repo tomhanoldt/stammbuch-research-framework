@@ -163,6 +163,47 @@ otherwise (`STORY-PROMPT.md`, DO NOT 5).
 - not certain
 - uncertain
 
+## Quantity words
+
+A four-digit number is read as a year. The word after it says where it is an amount instead: money, a measure,
+the people of a place counted ("1500 marks", "1840 inhabitants"). The check then leaves the number alone. A word that also
+follows a year in a sentence (people, houses, days) is not listed: a year without an anchor would pass. With `*`
+at the end also with an ending. A family adds its own (an old measure of its region) in `STORY-PROMPT.md`,
+"Quantity words".
+
+- mark
+- marks
+- reichsmark*
+- thaler*
+- taler*
+- guilders
+- dollars
+- pounds
+- shillings
+- francs
+- crowns
+- roubles
+- rubles
+- pesos
+- euros
+- inhabitants
+- souls
+- metres
+- meters
+- kilometres
+- kilometers
+- miles
+- feet
+- yards
+- acres
+- hectares
+- kilos
+- kilograms
+- tons
+- tonnes
+- litres
+- liters
+
 ## Word endings
 
 The endings a word of the lexicon may carry in a story (cottager: cottagers, the cottager's).
