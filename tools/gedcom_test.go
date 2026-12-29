@@ -548,3 +548,21 @@ func TestFmtDateNamesEstimatesInGerman(t *testing.T) {
 		}
 	}
 }
+
+// A GEDCOM pointer is exactly one @X…@ id. A malformed pointer such as "@O1004 1006@" (two ids
+// in one field, from a shell loop that did not split) must not be parsed as a valid cross-reference.
+func TestParseLineRejectsAMalformedPointer(t *testing.T) {
+	for _, c := range []struct{ name, line, wantXref string }{
+		{"good pointer", "2 OBJE @O1004@", "O1004"},
+		{"space inside", "2 OBJE @O1004 1006@", ""},
+		{"two pointers", "2 OBJE @O1004@ @O1006@", "O1004"},
+	} {
+		l, ok := parseLine(c.line)
+		if !ok {
+			t.Fatalf("%s: not parsed", c.name)
+		}
+		if l.xref != c.wantXref {
+			t.Errorf("%s: xref = %q, want %q", c.name, l.xref, c.wantXref)
+		}
+	}
+}

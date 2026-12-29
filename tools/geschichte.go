@@ -1208,8 +1208,21 @@ func (w *StoryWorld) checkDoubt(s *Story, add addFunc) {
 		}
 		for _, l := range strings.Split(text, "\n") {
 			if st, ok := cutLabel(l, "chain.status"); ok {
-				if f := strings.Fields(st); len(f) > 0 && !isWord("status.proven", strings.Trim(f[0], ",;·")) {
-					open = append(open, b+" is not documented (status "+strings.Trim(f[0], ",;·")+")")
+				// A mixed status ("BELEG; link 3 INDIZ") has a part that is not documented:
+				// any word that names an undocumented status makes the chain open for the doubt rule.
+				proven := false
+				if f := strings.Fields(st); len(f) > 0 {
+					proven = isWord("status.proven", strings.Trim(f[0], ",;·"))
+				}
+				hasOpen := false
+				for _, w := range strings.Fields(st) {
+					w = strings.Trim(w, ",;·")
+					if isWord("status.indication", w) || isWord("status.open", w) {
+						hasOpen = true
+					}
+				}
+				if !proven || hasOpen {
+					open = append(open, b+" is not documented (status "+strings.TrimSpace(st)+")")
 				}
 				break
 			}

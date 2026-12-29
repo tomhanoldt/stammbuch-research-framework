@@ -1054,3 +1054,25 @@ func TestCheckNamesLeavesTheStartOfASentenceAlone(t *testing.T) {
 		t.Errorf("the finding does not say where an ordinary word is listed:\n%s", got)
 	}
 }
+
+// A chain whose status is mixed ("BELEG; link 3 INDIZ") counts as not-BELEG for the doubt-word
+// rule: the INDIZ part needs a word of doubt. The old check read only the first word.
+func TestCheckDoubtSeesAMixedChainStatus(t *testing.T) {
+	chains := strings.Replace(storyChains, "Status: BELEG", "Status: BELEG; Glied 3 INDIZ", 1)
+	w, err := NewStoryWorld(StoryInputs{GED: storyGed, Chains: chains, Zeitbilder: storyZeitbilder,
+		Prompt: storyPrompt, Epochen: testEpochen, Places: storyPlaces, Urkunden: storyWorld(t).urkunden,
+		Old: func(string, string) (string, error) { return storyGed, nil }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// the good story has no word of doubt: with a pure BELEG chain it passed, with a mixed status it must not
+	_, fs := checkOne(t, w, goodStory)
+	if got := findingTexts(fs, kindError); !strings.Contains(got, "no word of doubt") {
+		t.Errorf("a chain whose status contains INDIZ needs a word of doubt:\n%s", got)
+	}
+	// add a word of doubt: it passes again
+	_, fs = checkOne(t, w, strings.Replace(goodStory, "Otto Neumann heiratete", "Otto Neumann heiratete vermutlich", 1))
+	if got := findingTexts(fs, kindError); strings.Contains(got, "no word of doubt") {
+		t.Errorf("with a word of doubt it must pass:\n%s", got)
+	}
+}
