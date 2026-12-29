@@ -116,6 +116,15 @@ For each story a program writes a small package: the overview of the circle of p
 
 ### 5. The run (model; the strongest model for new work, a cheaper one for updates)
 
+**Who runs it (rule of 29 December 2026).** The session that does the research writes the stories: its main thread
+hands the task to a background agent with the brief of `knowledge/STORY-BRIEF.md`, one agent per strand of the
+family with three to four stories. Very few families have an API key, and a round of about sixty rewrites over the
+paid run (`make story`, one `claude -p` per story) used up a key in one night; runs started in parallel failed and
+were charged all the same. The paid run stays for a family that has a key, one run at a time. What its Makefile
+enforced (one file, the correction pass, no commit) has no enforcement for an agent of the session and stands in
+its brief; and because nothing but the check reads a round of fifteen writers, two fresh agents read a sample
+against the material afterwards. In the first such round they found faults the check had passed.
+
 A run writes **exactly one** file. It reads the writing rules, the task (what is to be told, kind, carrying criteria, basis, weight) and the material, checks every fact against the people files and strikes whatever is not there. It starts the check itself and fixes every error message until none comes. It reports in three lines: what is told, what was struck, what is open. It writes only its one file; it commits nothing. As a guide value the concept paper gave 1 to 2 USD and 3 to 5 minutes per new story, 0.3 to 0.8 USD per update.
 
 Runs come in four kinds: **new or harvest** (taking a piece over from an old chapter, striking the form of address, method and chains), **correction** (the check's messages are fixed; never keep a statement that the tree does not support), **update** (the story is stale because an anchor has changed) and the special runs for **time picture** and **lexicon**.
@@ -125,9 +134,9 @@ Runs come in four kinds: **new or harvest** (taking a piece over from an old cha
 It checks every file by machine:
 
 1. **Head:** mandatory fields, kind from the list, every person ID, edge, line, place key, every chain and source, every picture path exists; edges match the tree; no refuted person as an anchor (except in riddle and legend). A picture in the text is one of the listed files; an address on the web in a picture's place is a video on YouTube or Vimeo with a caption, nothing else.
-2. **Year check:** every four-digit year and every date in the text occurs as a date on an anchored person or family, on a place anchor, in an anchored chain or source, or in a quoted time picture.
-3. **Name check:** every capitalised surname from the tree in the text belongs to an anchored person or line. A compound surname (two surnames, a double name with a hyphen) is borne part by part: its bearer may be called by either. A list of surnames that are also ordinary words is passed over.
-4. **Word check:** forbidden words (German, as the stories are German: Texterkennung [text recognition], OCR, Index, Scan, Normdatei [authority file], Signatur [shelfmark], Kette [chain], Recherche [research], Fundstelle [place where found], Datenbank [database], Transkript [transcript], "wir fanden" ["we found"], "am Original" ["at the original"], "verlesen" [misread], "nicht gefunden" [not found] and the kinship prefixes Urgroß- and Urur- [great-]) outside quotations; "dein" [your] and "unser" [our] outside quotations.
+2. **Year check:** every four-digit year and every date in the text occurs as a date on an anchored person or family, on a place anchor, in an anchored chain or source, or in a quoted time picture. A four-digit number before a word of quantity (money, a measure, counted inhabitants: the language pack's "Quantity words" and the family's) is an amount and is left alone.
+3. **Name check:** every capitalised surname from the tree in the text belongs to an anchored person or line. A word at the start of a sentence that the same text also writes small is an ordinary word there (a conjunction that is also somebody's surname); a rank or a trade that is also a surname goes on the family's list. A compound surname (two surnames, a double name with a hyphen) is borne part by part: its bearer may be called by either. A list of surnames that are also ordinary words is passed over.
+4. **Word check:** forbidden words (German, as the stories are German: Texterkennung [text recognition], OCR, Index, Scan, Normdatei [authority file], Signatur [shelfmark], Beweiskette [chain of evidence; the bare word Kette is also a chain of iron and is allowed], Recherche [research], Fundstelle [place where found], Datenbank [database], Transkript [transcript], "wir fanden" ["we found"], "am Original" ["at the original"], "verlesen" [misread], "nicht gefunden" [not found] and the kinship prefixes Urgroß- and Urur- [great-]) outside quotations; "dein" [your] and "unser" [our] outside quotations.
 5. **Length check:** a time picture above 350 words: WARNING; any story above 1,500 words: ERROR (two stories); more than six anchored people with the role haupt or neben: WARNING. A story of another kind has no number (rule of 28 Dec 2026).
 6. **Quotation check:** every quotation must stand word for word in a note, chain or report that the head names. It is the most expensive check and should at first only warn.
 7. **Basis check:** with `belegt` no anchored statement may hang only on family sources; with `erinnert`, `ueberliefert`, `gemischt` the field `erinnert_von` (remembered by) must be filled, and every paragraph without a documented year carries a narrating word ("erzählt" [tells], "erinnert" [remembers], "in der Familie heißt es" [in the family it is said]).
@@ -166,8 +175,9 @@ commits that stories name.
 | Role | Task | Not |
 |---|---|---|
 | **Human (researcher, family)** | asks questions; supplies the family's memories as a source; changes the weight; read-through; release; decision in borderline cases (namesakes, perpetration, the living) | does not write every sentence |
-| **Main agent** | working in at four places; the decision "story / insert / no"; the task for the run; starting updates | does not write the story itself |
-| **Run agent** | writes exactly one file; checks itself; reports three lines | changes nothing outside its file, does not commit, does not decide on release |
+| **Main agent** | working in at four places; the decision "story / insert / no"; the material and the brief for the run (`knowledge/STORY-BRIEF.md`); reading the reports; starting updates and the counter-readers | does not write the story itself |
+| **Run agent** | writes its few files, one per story; checks itself; reports per story (both lengths, new particulars with their place, words of doubt) | changes nothing outside its files, does not commit, does not decide on release |
+| **Counter-reader** | reads a sample of a round against its material | wrote none of it, changes nothing |
 | **Check program** | head, years, names, words, length, quotations, basis, staleness | does not judge any interpretation |
 
 As a last rule on visibility: give the role `neben` in the head only to people who are part of the narrative. The app hides a story if a member may not see a `neben` person (data protection for the living). `genannt` is for a bare name.

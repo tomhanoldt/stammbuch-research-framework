@@ -108,6 +108,23 @@ story-material: ## Material package of a story run: make story-material IDS="I2 
 	@test -n "$(IDS)" -a -n "$(OUT)" || { echo "IDS and OUT missing: make story-material IDS=\"I2 I3\" OUT=<folder>"; exit 1; }
 	@$(TOOL) -ged "$(GED)" -material "$(IDS)" -out "$(OUT)" -places "$(ORTE)" -stories-dir "$(GESCHICHTEN)" -raw "$(RAW)" -facsimiles "$(URKUNDEN)"
 
+# The material packages of the stories that are there, for a session that writes the stories itself
+# (knowledge/STORY-BRIEF.md): each holds the story's own people, the id lines of its head, as a rewrite needs it.
+# With KEY one package; IDS adds people, and for a story that is not there yet they are its people. No model runs.
+MATERIALS ?= ../build/geschichten-material
+material_comma := ,
+.PHONY: story-materials
+story-materials: ## Material packages without a model, for every story that is there or for one: make story-materials [KEY=die-toepferei] [IDS="I2 I3"] (into ../build/geschichten-material/<key>)
+	@n=0; for f in $(if $(KEY),"$(GESCHICHTEN)/$(KEY).md","$(GESCHICHTEN)"/*.md); do \
+		key=$$(basename "$$f" .md); case "$$key" in *.*) continue;; esac; \
+		ids="$(subst @,,$(subst $(material_comma), ,$(IDS)))"; \
+		if [ -f "$$f" ]; then ids="$$ids $$(awk '/^---$$/{c++;next} c==1' "$$f" | grep -oE 'id: *"@I[0-9]+@"' | grep -oE 'I[0-9]+' | sort -u | tr '\n' ' ')"; \
+		elif [ -z "$(KEY)" ]; then continue; fi; \
+		[ -n "$${ids// /}" ] || { echo "ERROR: $$key names no people: no story $$f with people in its head, and no IDS" >&2; exit 1; }; \
+		$(TOOL) -ged "$(GED)" -material "$$ids" -out "$(MATERIALS)/$$key" -places "$(ORTE)" -stories-dir "$(GESCHICHTEN)" -raw "$(RAW)" -facsimiles "$(URKUNDEN)" > /dev/null || exit 1; \
+		n=$$((n+1)); \
+	done; echo "$$n material packages in $(MATERIALS)"
+
 # The two pages before the print, without help texts: nobody asks for them, and `make example` of the framework
 # builds them to check the tool without the Playwright image.
 .PHONY: booklet-page
@@ -213,7 +230,7 @@ suggestions: ## Write the family's open suggestions to OPEN (COUNT=1 prints only
 	@$(TOOL) -suggestions "$(PENDING)" -archive "$(ARCHIVE)" -done "$(DONE)" -open "$(OPEN)" $(if $(COUNT),-count,)
 
 .PHONY: sources
-sources: ## Every person and every shown claim needs a SOUR: list the gaps, exit 1 if there are any (WARN=1 only reports); proven links to the parents without a citation are listed as a warning
+sources: ## Every person and every shown claim needs a SOUR: list the gaps, exit 1 if there are any (WARN=1 only reports); also a finding: a child whose year of birth does not fit a parent's years; proven links to the parents without a citation and parents of an unusual age are listed as a warning
 	@$(TOOL) -sources "$(GED)" $(if $(WARN),-warn,)
 
 .PHONY: test

@@ -126,6 +126,15 @@ example: ## Build an invented family in build/ and run every check and the impor
 	@# a rewrite's material is made for the story's own people (I1 to I5 here), whatever IDS names
 	@$(MAKE) -n -C "$(EXAMPLE)/server" story KEY=$(basename $(notdir $(STORY))) IDS=I9 | grep -q 'story-material IDS="I1 I2 I3 I4 I5 I9"' \
 		|| { echo "ERROR: the material of a rewrite does not hold the story's own people" >&2; exit 1; }
+	@# the same packages without a model, for a session that writes the stories itself: one per story, of its own people
+	$(MAKE) -C "$(EXAMPLE)/tools" story-materials
+	@for id in I1 I2 I3 I4 I5; do [ -f "$(EXAMPLE)/build/geschichten-material/$(basename $(notdir $(STORY)))/personen/$$id.md" ] \
+		|| { echo "ERROR: make story-materials: the package of the story lacks its person $$id" >&2; exit 1; }; done
+	@$(MAKE) -s -C "$(EXAMPLE)/tools" story-materials KEY=a-story-to-come IDS="@I4@,I5" | grep -q '^1 material packages' \
+		&& [ -f "$(EXAMPLE)/build/geschichten-material/a-story-to-come/personen/I5.md" ] \
+		|| { echo "ERROR: make story-materials KEY=… IDS=…: no package for a story that is not there yet" >&2; exit 1; }
+	@! $(MAKE) -s -C "$(EXAMPLE)/tools" story-materials KEY=a-story-to-come 2>/dev/null \
+		|| { echo "ERROR: make story-materials for a story that is not there and without IDS must fail" >&2; exit 1; }
 	$(MAKE) -C "$(EXAMPLE)/tools" booklet-page ROOT=I4
 	$(MAKE) -C "$(EXAMPLE)/tools" poster-page ROOT=I4
 	@echo ""

@@ -20,7 +20,7 @@ replaces the tree there. A research folder never shares an app with another fami
 |---|---|
 | Docker | the app, and every tool that is not Go (ImageMagick, jq, node for the app's checks) |
 | Go 1.25.14 or newer, `make`, `git`, `rsync`, `sqlite3` | the tools in `tools/`, `server/`, `nara-scrape/` and the app's make targets |
-| Claude Code, signed in | the main thread and the background agents; `make story` runs `claude -p` for one story |
+| Claude Code, signed in | the main thread and the background agents: they do the research and write the stories. No API key is needed (with one, `make story` runs `claude -p` for one story) |
 | A browser the agent can use (Claude in Chrome) | portals that only work in a signed-in browser: you sign in, the agent reads |
 | The companion app `webtrees-theme-stammbuch` | what the family reads |
 
@@ -116,8 +116,9 @@ You create accounts, sign in and pay. Write into `FAMILY.md` which accounts exis
    was not found (with the control probe), what failed technically.
 3. **Working it in**, at four places: the tree (fact, source, rating), the proof chain, the raw material for
    stories, and the decision whether it becomes a story.
-4. **A story**: `cd server && make story KEY=<key> IDS="I2 I3" TASK="…"`. A model writes one
-   file, a program checks it against the tree, you read it and set `status: fertig`.
+4. **A story**: the session writes it. A program builds the material (`cd tools && make story-materials
+   KEY=<key> IDS="I2 I3"`), a background agent writes one file from it (its brief: `knowledge/STORY-BRIEF.md`), a
+   program checks it against the tree, you read it and set `status: fertig`. No API key is needed for this.
 5. **Into the app**: `cd server && make import`. It checks stories and sources, backs up the app's data, stops if
    relatives have made suggestions in the app that are not worked in yet (`make suggestions`), and then loads
    tree, pictures, places and stories.
