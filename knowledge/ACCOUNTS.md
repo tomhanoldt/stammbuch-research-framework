@@ -53,7 +53,7 @@ are in `knowledge/SOURCES.md`.
 
 | What | What for | Note |
 |---|---|---|
-| **Claude Code** with an account at Anthropic | main thread and background agents; `make story` calls `claude -p` | a story cost about $1 to $2 in December 2026; research agents run on a cheaper model |
+| **Claude Code** with an account at Anthropic | main thread and background agents: they do the research and write the stories (`knowledge/STORY-BRIEF.md`) | nothing beyond the account. An API key is optional: with one, `make story` calls `claude -p` for one story (about $1 to $2 in December 2026), one run at a time. Research agents run on a cheaper model |
 | **Browser extension for the agent** (Claude in Chrome) | portals that work only in the logged-in browser | the human logs in, the agent works in tabs of its own |
 | **Docker, Go, make, git** | tools and app | none of them needs an account |
 | **Git hosting, private** (optional) | backup of the research folder | only a **private** repository: the folder contains details about living people. Pushing is a separate, explicit commission |

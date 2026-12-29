@@ -32,8 +32,8 @@ sources, accounts, searching, traps and writing is here; the family itself is no
 - **Agents search, a person decides.** A main thread hands single questions to background agents, reads their
   reports and works them in. The person signs in to portals, sends letters, pays, and reads every story before
   the family sees it.
-- **Stories, checked against the tree.** A story is one scene or one question, written by a model from a
-  material package and checked by a program: every year and every surname in it must be anchored in the tree.
+- **Stories, checked against the tree.** A story is one scene or one question, written by an agent of the
+  session from a material package and checked by a program: every year and every surname in it must be anchored in the tree.
 - **The data stays with the family.** Nothing about living people goes to a portal, a search engine or a public
   repository.
 
@@ -63,7 +63,7 @@ questionnaire, and decide which accounts are worth having.
 ## Language
 
 The framework is written in English, and so is everything a person or an agent types: the make targets and
-their parameters (`make story KEY=… TASK="…"`, `make sources`, `make booklet ROOT=I1 LANG=de`), the flags of
+their parameters (`make story-materials KEY=…`, `make sources`, `make booklet ROOT=I1 LANG=de`), the flags of
 the tools, and the names of the files and folders of a research folder (`tree/family.ged`, `PROOF-CHAINS.md`,
 `stories/`, `scratchpad/facsimiles/`, …). A family's research folder is written in the family's language.
 
@@ -91,8 +91,8 @@ pack's section "For the writer"). The rules for kinship words are beside it in `
   are first versions: no real stories have been written with them yet, so have a native speaker read the pack.
 - **Choose:** `make new DEST=… LANGUAGE=en`, or later `LANGUAGE := en` in the research folder's `config.mk`.
 - **More than one language in a family:** the stories are written in one language; single stories can be
-  translated for relatives who read another (`make translation KEY=… LANG=es`, a file
-  `stories/<schluessel>.es.md` beside the story). A translation carries only words, the check holds it to its
+  translated for relatives who read another (a file `stories/<schluessel>.es.md` beside the story, written
+  like a story by the session or, with an API key, by `make translation KEY=… LANG=es`). A translation carries only words, the check holds it to its
   story with the pack of its language, and the app shows each reader the version in the language they chose for
   its pages, with the others one click away. The booklet and the poster are made for readers of another language
   with `LANG=<code>` (`make booklet ROOT=I1 LANG=de`): the page's own words come from that language's pack, each

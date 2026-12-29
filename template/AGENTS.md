@@ -43,7 +43,7 @@ itself is in `FAMILY.md`. If it still shows its placeholders (`<name>`, `<date>`
 | `RAW-MATERIAL.md` | **raw material**: storytelling material that is not yet a story; every sentence marked ([BELEG] documented, [INDIZ] circumstantial evidence, [ALLGEMEIN] general knowledge, [ZU PRÜFEN] to be checked), plus `NAMENSVETTER:` / `NEBENWEG:` (namesake / side path); per section the mark `GESCHICHTE: …` (story) | working a report in |
 | `TIME-PICTURES.md` | time context (what was going on then), marked | working a report in |
 | `epochs.tsv` | fixed list of epochs: the only values for `epochen:` in the stories, time bands in the app | main thread |
-| `lexicon/<schluessel>.md` | **lexicon**: words from the stories and the tree, one to four sentences each with a general source | `make lexicon TERMS="…"` |
+| `lexicon/<schluessel>.md` | **lexicon**: words from the stories and the tree, one to four sentences each with a general source | the task "Lexicon" of `STORY-PROMPT.md` (the paid run: `make lexicon TERMS="…"`) |
 | `CONTRADICTIONS.md` | contradictions between sources, with mechanism, numbered | working a report in |
 | `PLACES.md` + `places.geojson` | every place with coordinates, person IDs, status; always change both files together | working a report in |
 | `METHODS.md` | principles in brief, error log and chronicle of this family (in the app the note `REFN METHODS`) | main thread |
@@ -217,20 +217,29 @@ then costs one part, not the whole report.
 4. **Story**: Test the find against the criteria (`STORY-PROMPT.md`, "What makes a story", i.e. what
    becomes a story) and write the decision into RAW-MATERIAL.md at the section: `GESCHICHTE: <schluessel>`,
    `GESCHICHTE: <schluessel> (Einschub)` (insertion) or `GESCHICHTE: nein (<reason for exclusion>)`.
-   - New story: `cd server && make story KEY=<schluessel> IDS="I2 I3" TASK="<what is to be told,
-     kind, load-bearing criteria, basis, weight>"` (one model run; writes only `stories/<schluessel>.md`,
-     checks itself, then `make stories-check`).
-   - If the find changes an existing story (or the check reports it as STALE): bring it up to date, the same run
-     with TASK "Nachführung: <what has changed>" (update), or by hand; then set `stand.ged` to the current
+   - **The session writes the stories**, not a paid run: the main thread builds the material without a model
+     (`cd tools && make story-materials KEY=<schluessel> IDS="I2 I3"`, or without KEY for every story that is
+     there) and hands the task to a background agent with the brief of `knowledge/STORY-BRIEF.md` (what is to be
+     told, kind, load-bearing criteria, basis, weight). The brief holds what no program enforces there: the agent
+     writes only `stories/<schluessel>.md`, checks it (`make -s -C tools stories-check KEY=<schluessel>`),
+     commits nothing and reports every new particular with its place in the material. One agent per strand of the
+     family with three to four stories; after a round over many stories two fresh agents read a sample against
+     the material. Then `make stories-check`.
+   - With an API key the same task can be a paid run (`cd server && make story KEY=<schluessel> IDS="I2 I3"
+     TASK="…"`; `make time-picture`, `make translation`, `make lexicon`): one run at a time, **never several in
+     parallel** (they failed and were charged all the same).
+   - If the find changes an existing story (or the check reports it as STALE): bring it up to date, the same
+     task with "Nachführung: <what has changed>" (update), or by hand; then set `stand.ged` to the current
      commit. Where the change does not touch the story's text (you have read the story against it), commit the
      tree and run `cd tools && make stories-stamp KEYS="<schluessel> <schluessel>"`: it sets `stand.ged` and
      `geprueft` for stories the check calls STALE. `make stories-check` ends on that command with the keys of
      all stale stories; a key whose story is current is left as it is and named. The stamp is your word that
      you read each story against the change: take a key out of the list rather than stamp a story unread.
-   - A story in another language (`STORY-PROMPT.md`, "Translations"): `cd server && make translation
-     KEY=<schluessel> LANG=<code>` writes `stories/<schluessel>.<code>.md`; only when the family has
-     readers of that language, and only of stories that are `fertig`. A story whose words change afterwards makes
-     its translations STALE: the same command brings them up. A translation has no status of its own: it is shown
+   - A story in another language (`STORY-PROMPT.md`, "Translations"): the task "Translation", given to an
+     agent the same way (the paid run: `cd server && make translation KEY=<schluessel> LANG=<code>`), writes
+     `stories/<schluessel>.<code>.md`; only when the family has readers of that language, and only of stories
+     that are `fertig`. A story whose words change afterwards makes its translations STALE: the same task brings
+     them up. A translation has no status of its own: it is shown
      wherever its story is. `status: entwurf` in its head holds it back for someone who reads that language.
    - The family's memories become stories with `grundlage: erinnert` and their origin, not warnings.
    - After proofreading, the person who does the research sets `status: fertig`; only then do members see it.
@@ -250,7 +259,14 @@ back into the framework.
 - Checklist afterwards: number of records only growing; no duplicate IDs; no dangling reference; FAMC/FAMS
   and CHIL/HUSB/WIFE on both sides; `QUAY` only under `SOUR`; no blank lines; exactly one `TRLR`; every
   `DATE` line valid under GEDCOM 5.5.1 (`knowledge/EVIDENCE.md` §4d).
-- Source requirement: `cd tools && make sources` reports no finding (`knowledge/EVIDENCE.md` §3).
+- Source requirement: `cd tools && make sources` reports no finding (`knowledge/EVIDENCE.md` §3). It also
+  names every child whose year of birth does not fit a parent's years (a parent born after the child or younger
+  than twelve at its birth, a mother dead before it) as a finding, and parents of an unusual age as a warning.
+- **Before a link to the parents is written:** the father's and the mother's year of birth against the child's
+  (`knowledge/EVIDENCE.md` §4, rule 13). A child hung on a namesake of the wrong generation shows here first.
+- **Before a find from a film is entered as new:** look for the same film and frame number in
+  `scratchpad/facsimiles/` and `SEARCH-MATRIX.md`, and read the year on the frame itself, never from the page
+  beside it (`knowledge/EVIDENCE.md` §4, rule 14).
 - A link to the parents with `STAT PROVEN` cites the record that names child and parents: `2 SOUR @S…@` with
   `3 QUAY` under the `FAMC`, not only a note (`knowledge/EVIDENCE.md` §2). `make sources` lists the links that
   lack it, as a warning.

@@ -48,10 +48,16 @@ type SourceReport struct {
 	// Links are links to the parents that are called PROVEN and do not cite the record that
 	// proves them (Tag "FAMC"). A warning: they are listed, not counted among the findings.
 	Links []SourceGap
+	// Years are children whose year of birth does not fit a parent's years (parents.go); Ages are
+	// parents of an unusual age, a warning. reportSources fills both from the tree.
+	Years []SourceGap
+	Ages  []SourceGap
 }
 
 // Count is the number of findings; the exit code of -sources depends on it.
-func (r *SourceReport) Count() int { return len(r.Persons) + len(r.Facts) + len(r.Counter) }
+func (r *SourceReport) Count() int {
+	return len(r.Persons) + len(r.Facts) + len(r.Counter) + len(r.Years)
+}
 
 // claim is one level-1 structure with everything below it.
 type claim struct {
@@ -292,6 +298,9 @@ func (r *SourceReport) Text() string {
 		if g.Detail != "" {
 			s += " | " + g.Detail
 		}
+		if g.Line == 0 {
+			return s // a finding about two records has no line of its own
+		}
 		return s + fmt.Sprintf(" | line %d", g.Line)
 	}
 	section := func(title string, gaps []SourceGap) {
@@ -310,6 +319,8 @@ func (r *SourceReport) Text() string {
 	section("Findings (a person without any SOUR: INDI; otherwise a claim without a SOUR of its own)", found)
 	section("Counter-evidence persons without a SOUR (WIDERLEGT, HILFSPERSON)", r.Counter)
 	section("Proven links to the parents without a citation (warning: knowledge/EVIDENCE.md, section 2)", r.Links)
+	section("Parents and children whose years do not fit (knowledge/EVIDENCE.md, section 2)", r.Years)
+	section("Parents of an unusual age (warning: read the records again)", r.Ages)
 
 	b.WriteString("## By person\n\n")
 	all := append(append(append([]SourceGap{}, r.Persons...), r.Facts...), r.Counter...)
@@ -354,6 +365,8 @@ func (r *SourceReport) Text() string {
 	fmt.Fprintf(&b, "- Claims without a SOUR: %d (persons %d, families %d)\n", len(r.Facts), len(r.Facts)-famFacts, famFacts)
 	fmt.Fprintf(&b, "- Counter-evidence persons without a SOUR: %d\n", len(r.Counter))
 	fmt.Fprintf(&b, "- Proven links to the parents without a citation (warning): %d\n", len(r.Links))
+	fmt.Fprintf(&b, "- Parents and children whose years do not fit: %d\n", len(r.Years))
+	fmt.Fprintf(&b, "- Parents of an unusual age (warning): %d\n", len(r.Ages))
 	fmt.Fprintf(&b, "- Findings in total: %d in %d records\n", r.Count(), affected)
 	return b.String()
 }
@@ -370,6 +383,14 @@ func reportSources(path string, w io.Writer) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		return 0, err
+	}
+	tree, err := Parse(f)
+	if err != nil {
+		return 0, err
+	}
+	rep.Years, rep.Ages = CheckParentYears(tree)
 	if _, err := io.WriteString(w, rep.Text()); err != nil {
 		return 0, err
 	}

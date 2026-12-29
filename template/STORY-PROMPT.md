@@ -1,7 +1,7 @@
 # Prompt: write one story
 
 This file is two things at once: the instruction for the model that writes one story, and the configuration of the
-checker (`make stories-check`), which reads the three word lists at the end of this file. It belongs to the
+checker (`make stories-check`), which reads the word lists at the end of this file. It belongs to the
 research folder of a family: adapt it there.
 
 The language of the stories is set by `LANGUAGE` in `config.mk` (default `de`). For everything that depends on
@@ -10,11 +10,11 @@ address, how uncertainty and memory sound, quotation marks, dates, example sente
 lists from the same file; the lists at the end of this file add the family's own.
 
 The family reads **stories** in the app: one Markdown file per story, `stories/<schluessel>.md`, with a front
-matter that names the anchors in the tree (the reasoning behind this: `knowledge/STORIES.md`). One run writes
+matter that names the anchors in the tree (the reasoning behind this: `knowledge/STORIES.md`). One task writes
 **exactly one** story. The app shows it at the person, the family and the place, in "My stories" and in the reading
 mode by time; map, timeline and who is related to whom come from the tree, not from the story.
 
-`make stories-check` checks every story against the tree and reads the three lists at the end of this file for that.
+`make stories-check` checks every story against the tree and reads the lists at the end of this file for that.
 
 ---
 
@@ -412,8 +412,18 @@ On 3 May 1902 …
 
 ## Tasks
 
-A run (`cd server && make story KEY=… IDS="I1 I2" [CHAPTERS="…"] [TASK="…"]`) receives the task below
-with its values. MATERIAL is a folder written by Go (`make story-material`): `personenkreis.md`,
+**Who writes.** The stories are written by the Claude Code session that does the research: its main thread hands
+a task below, with its values, to a background agent, which writes the file itself. The brief for that agent is
+`knowledge/STORY-BRIEF.md`; it says what no program enforces there (write only your own file, check it, commit
+nothing, what the report holds), and how two readers who did not write go over a sample afterwards. Nothing is
+needed for this but the account the session runs on. A family that has an API key can have the same task done by
+a paid run (`cd server && make story KEY=… IDS="I1 I2" [CHAPTERS="…"] [TASK="…"]`, and `make time-picture`,
+`make translation`, `make lexicon` for the tasks of those names): one run at a time, never several in parallel,
+which failed and were charged all the same.
+
+Whoever writes receives the task below with its values. MATERIAL is a folder written by Go, without a model
+(`cd tools && make story-materials` for every story that is there, `KEY=…` for one, `KEY=… IDS="I1 I2"` for a
+new one; into `build/geschichten-material/<KEY>/`): `personenkreis.md`,
 `personen/<ID>.md` (everything about one person), `stoff.md` (the sections from RAW-MATERIAL.md, chains, contradictions and
 time pictures about these people, with a table of contents of lines at the top), `bilder.tsv` (pictures with a path
 under `scratchpad/facsimiles/`), `orte.json` (places with `schluessel` = id from places.geojson), `geschichten.tsv` (all
@@ -430,9 +440,9 @@ what is not there drops out or is marked as a memory. Write exactly one file, `s
 full front matter (`stand.ged` = STATE, `status: entwurf`). Read your draft once as the reader it is for: does the
 first sentence put them somewhere, does every paragraph pass the measure of LENGTH, could the last sentence stand under
 another story? Then check it with `make -s -C tools stories-check KEY=<KEY>` and fix every finding until no ERROR
-comes any more. The caller checks once more afterwards.
+comes any more. The main thread checks once more afterwards.
 
-If `stories/<KEY>.md` is there already, the run is a **rewrite**: the story is told anew from the material, not
+If `stories/<KEY>.md` is there already, the task is a **rewrite**: the story is told anew from the material, not
 from the old text. The old text does not shape the new one, and what it knew is not lost:
 1. Of the old file read only the front matter: its anchors (people, families, places, chains, sources) and its one
    sentence (kurz). Do not read its text yet.
@@ -461,7 +471,7 @@ text, set `stand.ged` to STATE. If a memory is now documented: `grundlage` chang
 first. If it is disproved: `art: legende`. For a source marked `REFN EIGENE-ANGABE` (the researcher's own memory, if
 FAMILY.md says so): not as a legend, but rewrite it as documented or delete the story.
 
-**Translation** (Übersetzung; `cd server && make translation KEY=… LANG=<code>`). Read this file completely
+**Translation** (Übersetzung; the paid run: `cd server && make translation KEY=… LANG=<code>`). Read this file completely
 (especially "Translations"), the story `stories/<KEY>.md` and the language pack of LANG (first its
 section "For the writer", then its word lists). Write exactly one file, `stories/<KEY>.<LANG>.md`, with
 the front matter of a translation (`stand.original` = STATE, no `status` line: it follows its story). If the file
@@ -471,7 +481,7 @@ check with `make -s -C tools stories-check KEY=<KEY>` (exactly so) and fix every
 file until no ERROR comes any more; never change the story. Report as answer, three lines: what was hard to carry
 over, which words stayed in the original, what a reader of that language should look at.
 
-**Time picture** (Zeitbild; `cd server && make time-picture KEY=… IDS="…" TASK="…"`). Read this file completely
+**Time picture** (Zeitbild; the paid run: `cd server && make time-picture KEY=… IDS="…" TASK="…"`). Read this file completely
 (especially "Time picture"), the TASK, `epochs.tsv`, the matching sections of `TIME-PICTURES.md` and from MATERIAL
 the person files of the family members (IDS) for the one sentence about them, `geschichten.tsv` for the link to their
 story. Look up the general history with WebSearch and WebFetch (general terms only); sparingly: usually three to five
@@ -483,7 +493,7 @@ stories-check KEY=<KEY>` (exactly so, with the relative path and without cd: onl
 allowed) and fix every finding. Report as answer, three lines: what the time picture explains, which sources, what
 stayed uncertain.
 
-**Lexicon** (Lexikon; `cd server && make lexicon TERMS="…"`). Read the section "Lexicon" of this file and
+**Lexicon** (Lexikon; the paid run: `cd server && make lexicon TERMS="…"`). Read the section "Lexicon" of this file and
 `epochs.tsv`. For every term in TERMS: look up how it stands in `stories/*.md` and in the tree
 (`tree/family.ged`, read only) (spelling, forms, meaning in the sentence); look it up with WebSearch and WebFetch
 (only the term, never a name or place from the tree); write `lexicon/<schluessel>.md`. If a term stands neither in the
@@ -492,7 +502,11 @@ tools stories-check`: no ERROR in the lexicon. Report as answer: one line per te
 not).
 
 Tools: Read, Grep, Glob, Write, Edit and the check; write only `stories/<KEY>.md` (Translation: only
-`stories/<KEY>.<LANG>.md`; Lexicon: only `lexicon/*.md`). No commit. Research only for time picture and lexicon: WebSearch and WebFetch for general history.
+`stories/<KEY>.<LANG>.md`; Lexicon: only `lexicon/*.md`). No commit, no import, and never one of the paid runs
+(`make story`, `make time-picture`, `make translation`, `make lexicon`, `claude`). Research only for time picture
+and lexicon: WebSearch and WebFetch for general history. A finding of the check whose remedy is not in your file
+(a word that is also a surname and belongs on the list below; a short form the tree does not know) you do not
+write around: name it in the report.
 Report as answer, three lines: what the story tells, what was struck, what is open.
 
 ---
@@ -517,3 +531,11 @@ below are neutral examples: replace them with the surnames of your own tree that
 
 Entries here add to the narrative words of the language pack (`tools/lang/<code>.md`, "Narrative words"): a list
 like the one of the surnames above, with `*` at the end of a word for "also with an ending".
+
+## Quantity words
+
+A four-digit number in a story is read as a year. The word after it says where it is an amount instead ("1500
+Mark", "1840 Einwohner"): the language pack lists money, measures and counted inhabitants (`tools/lang/<code>.md`,
+"Quantity words"). Entries here add to that list, for a coin or a measure of the family's region; with `*` at the
+end of a word for "also with an ending". Do not list a word that also follows a year in a sentence (people, houses):
+a year without an anchor would pass.

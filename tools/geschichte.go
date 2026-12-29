@@ -453,6 +453,7 @@ type StoryWorld struct {
 	epochNames map[string]Epoch
 	placeNames map[string]treePlace // id of places.geojson -> the place as the tree writes it
 	forbidden  []wordRule
+	quantity   []wordRule // the word after a number that makes it an amount: the pack's and the family's
 	narrative  []wordRule
 	common     map[string]bool
 	surnames   map[string]bool // folded surnames of everyone in the tree
@@ -498,6 +499,7 @@ func NewStoryWorld(in StoryInputs) (*StoryWorld, error) {
 	list := func(now, old string) []string { return append(lists[now], lists[old]...) }
 	w.forbidden = addWordRules(lang.forbidden[:len(lang.forbidden):len(lang.forbidden)], list("Forbidden words", "Verbotene Wörter"))
 	w.narrative = addWordRules(lang.narrative[:len(lang.narrative):len(lang.narrative)], list("Narrative words", "Erzählwörter"))
+	w.quantity = addWordRules(lang.quantity[:len(lang.quantity):len(lang.quantity)], lists["Quantity words"])
 	for _, e := range list("Words that are also surnames", "Wörter, die auch Nachnamen sind") {
 		w.common[foldName(e)] = true
 	}
@@ -899,10 +901,30 @@ func (w *StoryWorld) checkYears(s *Story, allowed map[int]bool, add addFunc) {
 	prose := maskLinkTargets(s.Body)
 	for _, m := range yearRe.FindAllStringIndex(prose, -1) {
 		y, _ := strconv.Atoi(prose[m[0]:m[1]])
-		if !allowed[y] {
-			add(kindError, s.lineAt(m[0]), "year %d hangs on no anchor (date of a person or family, place, chain, source, time picture)", y)
+		if !allowed[y] && !w.amount(prose[m[1]:]) {
+			add(kindError, s.lineAt(m[0]), "year %d hangs on no anchor (date of a person or family, place, chain, source, time picture); an amount is told by the word after it (tools/lang/%s.md, Quantity words; additions: STORY-PROMPT.md, Quantity words)", y, lang.Code)
 		}
 	}
+}
+
+// amount says whether the text after a four-digit number begins with a word of quantity (1500
+// Mark, 1840 Einwohner): the number is then an amount and no year.
+func (w *StoryWorld) amount(after string) bool {
+	rest := strings.TrimLeft(after, " \u00a0\u202f")
+	if len(rest) == len(after) {
+		return false
+	}
+	end := strings.IndexFunc(rest, func(r rune) bool { return !unicode.IsLetter(r) })
+	if end < 0 {
+		end = len(rest)
+	}
+	word := strings.ToLower(rest[:end])
+	for _, r := range w.quantity {
+		if word == r.text || (r.prefix && strings.HasPrefix(word, r.text)) {
+			return true
+		}
+	}
+	return false
 }
 
 func (w *StoryWorld) checkNames(s *Story, add addFunc) {
@@ -929,7 +951,8 @@ func (w *StoryWorld) checkNames(s *Story, add addFunc) {
 		allow(foldName(l))
 	}
 	reported := map[string]bool{}
-	for _, m := range capitalWordRe.FindAllStringIndex(maskLinkTargets(s.Body), -1) {
+	prose := maskLinkTargets(s.Body)
+	for _, m := range capitalWordRe.FindAllStringIndex(prose, -1) {
 		word := s.Body[m[0]:m[1]]
 		f := foldName(word)
 		if !w.surnames[f] {
@@ -939,11 +962,54 @@ func (w *StoryWorld) checkNames(s *Story, add addFunc) {
 			}
 			f = t
 		}
-		if w.common[f] || allowed[f] || reported[f] {
+		if w.common[f] || allowed[f] || reported[f] || (startsSentence(prose, m[0]) && writtenSmall(prose, word)) {
 			continue
 		}
 		reported[f] = true
-		add(kindError, s.lineAt(m[0]), "name %s: a surname of the tree, but no anchored person bears it", word)
+		add(kindError, s.lineAt(m[0]), "name %s: a surname of the tree, but no anchored person bears it (an ordinary word here, a rank or a trade: STORY-PROMPT.md, Words that are also surnames)", word)
+	}
+}
+
+// startsSentence says whether the word at i begins a sentence or a paragraph: only marks that open
+// something (a quotation, a bracket, emphasis, a quoted block) stand between it and the end of the
+// sentence before. Such a word has its capital from its place.
+func startsSentence(text string, i int) bool {
+	blank := 0
+	for i > 0 {
+		r, size := utf8.DecodeLastRuneInString(text[:i])
+		switch {
+		case r == '\n':
+			if blank++; blank == 2 {
+				return true
+			}
+		case unicode.IsSpace(r), strings.ContainsRune("„“”\"«»‚‘’'¿¡([*_>", r):
+		default:
+			return strings.ContainsRune(".!?:…", r)
+		}
+		i -= size
+	}
+	return true
+}
+
+// writtenSmall says whether the text also has the word without its capital: then it is an ordinary
+// word of the language (a conjunction that is also somebody's surname), and at the start of a
+// sentence it is read as that.
+func writtenSmall(text, word string) bool {
+	first, size := utf8.DecodeRuneInString(word)
+	small := string(unicode.ToLower(first)) + word[size:]
+	for from := 0; ; {
+		i := strings.Index(text[from:], small)
+		if i < 0 {
+			return false
+		}
+		i += from
+		end := i + len(small)
+		before, _ := utf8.DecodeLastRuneInString(text[:i])
+		after, _ := utf8.DecodeRuneInString(text[end:])
+		if (i == 0 || !unicode.IsLetter(before)) && (end == len(text) || !unicode.IsLetter(after)) {
+			return true
+		}
+		from = end
 	}
 }
 
