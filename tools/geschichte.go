@@ -1197,35 +1197,70 @@ func (w *StoryWorld) checkLiving(s *Story, add addFunc) {
 	report(s.Titel+"\n"+s.Untertitel+"\n"+s.Kurz, func(int) int { return 0 })
 }
 
+// chainStatus is the status a chain has now: the first status word of its last status line, and the
+// parts of that line that are not documented (a clue, an open question). What the line marks as
+// superseded is no longer its status: a stretch struck through (~~INDIZ~~) and a bracket that begins
+// with the mark ([ÜBERHOLT am …: …]). An addendum may give the status anew in a line of its own
+// ("Status jetzt: BELEG"); what follows the status on its line (the date of the state, the people) is
+// not read.
+func chainStatus(text string) (first string, open []string) {
+	var marks []string
+	for _, m := range formatWords("mark.superseded") {
+		marks = append(marks, regexp.QuoteMeta(m))
+	}
+	superseded := regexp.MustCompile(`~~[^~]*~~|\[(?:` + strings.Join(marks, "|") + `)[^\]]*\]`)
+	exactly := func(key, word string) bool { return contains(formatWords(key), word) }
+	for _, l := range strings.Split(text, "\n") {
+		for _, label := range formatWords("chain.status") {
+			rest, ok := strings.CutPrefix(l, label)
+			if !ok {
+				continue
+			}
+			words, value, ok := strings.Cut(rest, ":")
+			if !ok || strings.ContainsFunc(words, func(r rune) bool { return !unicode.IsLetter(r) && r != ' ' }) {
+				continue
+			}
+			value, _, _ = strings.Cut(superseded.ReplaceAllString(value, " "), " · ")
+			f := strings.Fields(value)
+			if len(f) == 0 {
+				continue
+			}
+			word := strings.Trim(f[0], ",;·")
+			if !isWord("status.proven", word) && !isWord("status.indication", word) && !isWord("status.open", word) && !isWord("status.refuted", word) {
+				continue // a sentence that begins with the label ("Status bleibt …"), not the status
+			}
+			first, open = word, nil
+			for _, part := range regexp.MustCompile(`\s/\s|;`).Split(value, -1) {
+				for _, w := range strings.Fields(part) {
+					if w = strings.Trim(w, ",;·()"); exactly("status.indication", w) || exactly("status.open", w) {
+						open = append(open, strings.Join(strings.Fields(part), " "))
+						break
+					}
+				}
+			}
+			break
+		}
+	}
+	return first, open
+}
+
 // checkDoubt reports a supposition told as a fact, as far as a program can see it: a story that anchors a
-// chain whose status is not the documented one has a word of doubt in its text, outside quotations.
+// chain whose status is not the documented one has a word of doubt in its text, outside quotations. A
+// chain that is documented in part is a warning: a program cannot tell which part the story tells.
 func (w *StoryWorld) checkDoubt(s *Story, add addFunc) {
-	var open []string
+	type finding struct{ kind, text string }
+	var open []finding
 	for _, b := range s.Belege {
 		text, ok := w.chains[b]
 		if !ok {
 			continue
 		}
-		for _, l := range strings.Split(text, "\n") {
-			if st, ok := cutLabel(l, "chain.status"); ok {
-				// A mixed status ("BELEG; link 3 INDIZ") has a part that is not documented:
-				// any word that names an undocumented status makes the chain open for the doubt rule.
-				proven := false
-				if f := strings.Fields(st); len(f) > 0 {
-					proven = isWord("status.proven", strings.Trim(f[0], ",;·"))
-				}
-				hasOpen := false
-				for _, w := range strings.Fields(st) {
-					w = strings.Trim(w, ",;·")
-					if isWord("status.indication", w) || isWord("status.open", w) {
-						hasOpen = true
-					}
-				}
-				if !proven || hasOpen {
-					open = append(open, b+" is not documented (status "+strings.TrimSpace(st)+")")
-				}
-				break
-			}
+		switch first, parts := chainStatus(text); {
+		case first == "":
+		case !isWord("status.proven", first):
+			open = append(open, finding{kindError, fmt.Sprintf("chain %s is not documented (status %s): what rests on it is told as a supposition, and the text has no word of doubt (tools/lang/%s.md, Doubt words; STORY-PROMPT.md, DO NOT 5)", b, first, lang.Code)})
+		case len(parts) > 0:
+			open = append(open, finding{kindWarning, fmt.Sprintf("chain %s is documented only in part, and the text has no word of doubt. Not documented: %s. Where the story tells of that part, the sentence says so (a word of doubt, or who claims it); where it rests on the documented part alone, name this warning in the report, or give that part a chain of its own (knowledge/PROOFS.md)", b, strings.Join(parts, " / "))})
 		}
 	}
 	if len(open) == 0 {
@@ -1237,8 +1272,8 @@ func (w *StoryWorld) checkDoubt(s *Story, add addFunc) {
 			return
 		}
 	}
-	for _, chain := range open {
-		add(kindError, 0, "chain %s: what rests on it is told as a supposition, and the text has no word of doubt (tools/lang/%s.md, Doubt words; STORY-PROMPT.md, DO NOT 5)", chain, lang.Code)
+	for _, f := range open {
+		add(f.kind, 0, "%s", f.text)
 	}
 }
 

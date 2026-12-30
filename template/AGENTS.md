@@ -125,7 +125,8 @@ In working files, persons are named by their ID (`@I12@`); check before use with
   offers no download, a screenshot at a zoom that leaves the text readable serves.
 - **A supposition is never told as a fact**, in the tree, in a chain or in a story. What is only probable carries
   its word of doubt where it is said; an indication does not become documented by being retold. The check of the
-  stories reports a story that rests on a chain that is not documented and has no word of doubt.
+  stories reports a story that rests on a chain that is not documented and has no word of doubt, and warns where
+  the chain is documented only in part (`knowledge/PROOFS.md`, "Status").
 - **No dramatic or private matter of anyone alive in a story**: divorce, separation, custody, adoption, illness,
   a crime done or suffered, arrest, debts, love life, quarrels. Not because a newspaper printed it, not in a
   quotation, not on a wish. Such a story is not written. The check reports the plain words (language pack,
