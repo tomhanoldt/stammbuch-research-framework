@@ -53,7 +53,7 @@ itself is in `FAMILY.md`. If it still shows its placeholders (`<name>`, `<date>`
 | `scratchpad/facsimiles/<source>/` | facsimiles with descriptive file names (`scratchpad/facsimiles/README.md`) | research agents, main thread |
 | `scratchpad/web/<topic>/` | raw data from queries | research agents |
 | `scratchpad/suggestions/` | suggestions from the family out of the app (`open.md` generated, `done.txt` maintained) | `make suggestions` |
-| `local/` | large raw files (whole newspaper issues), not in git | – |
+| `local/` | large raw files (whole newspaper issues), the model that hears voice messages (`whisper-models/`) and what it heard (`transcribe/`), not in git | `make transcribe-model`, `make transcribe` |
 | `knowledge/` | the general knowledge of the framework, a copy that the framework's `make update` replaces. What is newly learnt here and holds for every family goes into `knowledge/NOTES.md` (with a date, without the family), not into the family's files | main thread |
 | `config.mk` | the settings of this folder: the app of this family (`THEME`), the language of the stories (`LANGUAGE`), the folders with phone photos | `make app` writes `THEME`; the person the rest |
 | `README.md` | what this folder is and its commands, for people | – |
@@ -105,6 +105,9 @@ In working files, persons are named by their ID (`@I12@`); check before use with
 - **Only one agent writes `tree/family.ged`**: the main thread or the one agent commissioned to work a report
   in. Agents running in parallel write reports, never the tree.
 - **Nothing about living people goes outside**: not into search fields, forms, archive requests or web searches.
+- **The family's voice stays on this machine**: a voice message is never given to an online transcription
+  service, a chat or a portal. It is written down here, without a network (`cd server && make transcribe`, §7),
+  and a statement rests only on the wording the family has checked.
 - **Everything except Go runs in Docker** (jq, ImageMagick, pdftotext, Python only with `-I`, the app).
 - **Commit only with targeted paths** (`git add <path>`, never `git add -A`), and check
   `git diff --cached --name-only` beforehand. The commit message gives the why and ends with the model's
@@ -410,6 +413,14 @@ title in that language where the app's own title is in another.
 The person who does the research keeps passing on photos (certificates, book pages) and statements of the family.
 Photos are saved under `scratchpad/facsimiles/from-<who>/` and evaluated; statements go into the GEDCOM with QUAY 1,
 date and their family source and, if they contradict a source, into `CONTRADICTIONS.md`.
+
+**A voice message** is written down on this machine and nowhere else: `cd server && make transcribe FILE=<audio>
+FROM=<who> [LANG=<language spoken>|auto] [WORDS="names and places spoken of"]` files the audio under
+`scratchpad/facsimiles/from-<who>/` and writes an automatic transcript beside it (`<audio>.txt`; `[?]` and
+`[? a | b]` mark what the model guessed). The family reads it against the audio; their wording goes beside it as
+`<audio>.checked.txt` (first line: who checked it, and when) and never replaces the automatic one. A statement
+rests on the checked wording only; the source is the audio (`REFN FAMILIENANGABE`, QUAY 1), and its `PUBL` says
+how the text was made (`knowledge/EVIDENCE.md` §4c). The model is fetched once: `make transcribe-model`.
 
 Crop and straighten phone photos before committing: `cd server && make pictures` writes previews and
 before/after pairs to `build/bilder/`; look at every pair (nothing cut off: page number, footnotes,

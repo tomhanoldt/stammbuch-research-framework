@@ -244,6 +244,45 @@ me" was thirteen years off in one case, and a document gave the date the same da
 such a statement only as `EST` with a wide range and a `NOTE` that names who said it, and take it as a reason to
 look for a document, not as a date.
 
+**A voice message is heard on this machine only.** What a relative says into a phone is the family's own voice,
+often about people who are alive. It never goes to an online transcription service, a chat or a portal.
+`cd server && make transcribe FILE=<audio> FROM=<who sent it>` writes it down with a model that runs here, in a
+container without a network (`LANG=<code>` where the message is not in the folder's language, `WORDS="…"` for the
+names and places spoken of; the model is fetched once with `make transcribe-model`). Four rules follow from what
+such a transcript is:
+
+1. **The audio is the source**, the transcript points to it. The audio is filed as
+   `scratchpad/facsimiles/from-<who>/<audio>`, the automatic transcript beside it as `<audio>.txt`. Its head says
+   that it is automatic and unchecked.
+2. **The marks are where the model guessed.** `[?]` follows a word the model was not sure of. The audio is heard
+   twice, as recorded and with the noise filtered out; `[? a | b]` stands where the two hearings differ. In the
+   first messages written down this way the model got the clear sentence right and guessed three words of a
+   short, clipped one, exactly the three it had marked (30 December 2026). No setting of the model heard them
+   reliably better: filtering the noise turned one of the three right in some runs and not in others, and two
+   stayed wrong in every run. The marks are what can be relied on, not the words under them.
+3. **A statement rests on the wording the family has checked**, never on the automatic one. Whoever spoke, or a
+   relative who knows the voice, reads the transcript against the audio. Their wording is added beside the
+   automatic one as `<audio>.checked.txt` (first line: who checked it, and when) and never replaces it:
+   `make transcribe` refuses to write a transcript anew once it has been checked. In that first case the checked
+   wording turned a statement into a probability ("he must have been working there"), which is what goes into
+   the tree.
+4. **The source says how its text was made.** A family source as above (`REFN FAMILIENANGABE`, QUAY 1 on every
+   citation), with the method in `PUBL` and the files in a note:
+
+```gedcom
+0 @S7@ SOUR
+1 TITL Sprachnachricht von Anna Muster an ihre Tochter Marie, 30.12.2026
+1 AUTH Anna Muster
+1 PUBL Automatische Abschrift auf dem eigenen Rechner, geprüft von Marie Muster am 30.12.2026
+1 REFN FAMILIENANGABE
+2 TYPE Quellenart
+1 NOTE Aufnahme: from-anna/2026-12-30-toepferei.m4a; geprüfter Wortlaut: from-anna/2026-12-30-toepferei.m4a.checked.txt
+```
+
+(The `PUBL` reads: automatic transcript made on the family's own machine, checked by Marie Muster on 30 December
+2026.) Whether the recording itself becomes a media object of the tree, where every member can hear it, is for
+the person who speaks to say.
+
 An answer from an AI or the summary of a search engine is **not** a source but a claim that has to be checked.
 
 ## 4d. Estimated and missing dates

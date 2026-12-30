@@ -714,6 +714,10 @@ Sentences and patterns. What stands in braces is filled in by the tool.
 - ahnen.legend.person: Una persona: nombre, apellido de nacimiento, años de vida, lugar de nacimiento (nombre de hoy), oficio
 - ahnen.legend.supposed: **Supuesto, aún sin documentar:** mucho habla a favor, pero ningún papel lo confirma
 - ahnen.legend.note: El número pequeño de cada tarjeta es el número de antepasado: el padre tiene el 2, la madre el 3; el padre del número n tiene el 2n, la madre el 2n + 1. Los años sobre las columnas y las barras de tiempo debajo son aproximados: muestran cuándo nacieron más o menos las personas de una generación y qué épocas vivieron.
+- transcript.head: {file} ({seconds} s, {language}): transcripción automática hecha en este ordenador ({model}, {date}), sin revisar.
+- transcript.family: La familia la revisa antes de que una afirmación se apoye en ella; el texto revisado se guarda al lado como {checked}.
+- transcript.unsure: [?] detrás de una palabra: el modelo no está seguro de ella (probabilidad inferior a {threshold}).
+- transcript.readings: [? a | b]: el audio se escuchó {count} veces ({passes}; plain: tal como se grabó, clean: con el ruido filtrado) y aquí las escuchas difieren; a es la lectura de la más segura, – significa que no se oyó nada.
 
 ## Format words
 

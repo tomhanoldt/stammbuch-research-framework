@@ -35,7 +35,8 @@ sources, accounts, searching, traps and writing is here; the family itself is no
 - **Stories, checked against the tree.** A story is one scene or one question, written by an agent of the
   session from a material package and checked by a program: every year and every surname in it must be anchored in the tree.
 - **The data stays with the family.** Nothing about living people goes to a portal, a search engine or a public
-  repository.
+  repository. A relative's voice message is written down by a model on the family's own machine, in a container
+  without a network, and a statement rests only on the wording the family has checked.
 
 ## What is in this repository
 
@@ -44,7 +45,7 @@ sources, accounts, searching, traps and writing is here; the family itself is no
 | `knowledge/` | What was learnt: [method](knowledge/METHOD.md), [evidence in the tree](knowledge/EVIDENCE.md), [proof chains and contradictions](knowledge/PROOFS.md), [given names and the name a person went by](knowledge/NAMES.md), [sources by question](knowledge/SOURCES.md) with experience per portal and archive (`knowledge/sources/`), [closure periods and techniques](knowledge/HANDBOOK.md), [offices and letter templates](knowledge/REQUESTS.md), [accounts](knowledge/ACCOUNTS.md), [how research becomes stories](knowledge/STORIES.md), and the [questionnaire](knowledge/QUESTIONNAIRE.md) a new project starts with |
 | `template/` | The empty research folder of a family: the instructions for agents (`AGENTS.md`), the family profile (`FAMILY.md`), the working files and the rules for stories (`STORY-PROMPT.md`) |
 | `tools/` | Go: checks the stories against the tree, checks that everything shown has a source, builds the material package for a story, the import files for the app and the booklet and the poster of a person's ancestors for relatives without the app |
-| `server/` | Make targets: build and load into the app, the family's suggestions coming back from the app, one model run per story, phone photos of documents made readable |
+| `server/` | Make targets: build and load into the app, the family's suggestions coming back from the app, one model run per story, phone photos of documents made readable, voice messages written down locally (`server/transcribe/`: Python, pinned by hash, only in its container) |
 | `nara-scrape/` | Go: full-text search in films of the US National Archives catalogue |
 | `example/` | An invented family (the Musters of Lindenau) that runs through all checks |
 

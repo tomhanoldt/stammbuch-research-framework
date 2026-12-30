@@ -32,6 +32,7 @@ What relatives change in the app stays there as open suggestions: `make suggesti
 | `cd server && make stories-check` | every story against the tree |
 | `cd tools && make story-materials [KEY=…]` | the material packages of the stories, without a model: the session's agents write the stories from them (`knowledge/STORY-BRIEF.md`) |
 | `cd server && make story KEY=… IDS="…" TASK="…"` | with an API key: one paid run writes one story (never several in parallel) |
+| `cd server && make transcribe FILE=… FROM=<who>` | write down a relative's voice message on this machine, without a network (`make transcribe-model` once); the family checks the text before a statement rests on it |
 | `cd server && make pictures` | crop and straighten phone photos (look at every pair, then `make pictures-replace`) |
 | `cd tools && make booklet ROOT=I12` / `make poster ROOT=I12` | booklet and poster (PDF) of a person's ancestors for relatives without the app (`build/export/`) |
 | `cd server && make export PERSON=I12 OUT=/abs/folder ZIP=1` | the app for one relative as a folder and zip that open without a server (outside every repository; `PASSWORD=1` locks the zip) |

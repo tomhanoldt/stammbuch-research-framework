@@ -33,6 +33,10 @@ func main() {
 	count := flag.Bool("count", false, "with -suggestions: print only the number of open suggestions (for make)")
 	quellen := flag.String("sources", "", "check that every person and every shown claim has a SOUR and that parents' years fit their children's: report the gaps of this GEDCOM file, exit 1 if there are any")
 	warn := flag.Bool("warn", false, "with -sources: only report, always exit 0")
+	transcript := flag.String("transcript", "", "what the model heard in a voice message (the JSON of server/transcribe): write the text the family checks to -out")
+	threshold := flag.Float64("threshold", 0.7, "with -transcript: a word the model gave less than this is marked [?]")
+	vocabulary := flag.String("vocabulary", "", "write the given names, surnames and places of -ged to this file, one per line, the most frequent first: they tell the model that hears a voice message how they are spelt")
+	vocabularyFirst := flag.String("first", "", "with -vocabulary: names and places to put first, separated by commas (who speaks, whom they speak of)")
 	material := flag.String("material", "", "write the material package of a story for these people (\"I2 I3\") into the directory -out")
 	stoff := flag.String("raw", "../RAW-MATERIAL.md,../PROOF-CHAINS.md,../CONTRADICTIONS.md,../TIME-PICTURES.md", "comma-separated narrative files for -material")
 	urkunden := flag.String("facsimiles", "../scratchpad/facsimiles", "where the pictures lie")
@@ -157,6 +161,37 @@ func main() {
 			fail(fmt.Errorf("-material needs -out <directory>"))
 		}
 		if err := writeMaterial(*in, strings.Fields(strings.ReplaceAll(*material, ",", " ")), strings.Split(*stoff, ","), *orte, *urkunden, *geschichtenDir, *out); err != nil {
+			fail(err)
+		}
+		return
+	}
+
+	if *transcript != "" {
+		tr, err := readTranscript(*transcript)
+		if err != nil {
+			fail(err)
+		}
+		if *out == "" {
+			fail(fmt.Errorf("-transcript needs -out <file>"))
+		}
+		if err := os.WriteFile(*out, []byte(renderTranscript(tr, *threshold)), 0o644); err != nil {
+			fail(err)
+		}
+		return
+	}
+
+	if *vocabulary != "" {
+		f, err := os.Open(*in)
+		if err != nil {
+			fail(err)
+		}
+		tree, err := Parse(f)
+		f.Close()
+		if err != nil {
+			fail(err)
+		}
+		words := treeVocabulary(tree, strings.Split(*vocabularyFirst, ","))
+		if err := os.WriteFile(*vocabulary, []byte(strings.Join(words, "\n")+"\n"), 0o644); err != nil {
 			fail(err)
 		}
 		return

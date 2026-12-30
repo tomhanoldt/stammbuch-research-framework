@@ -125,6 +125,18 @@ story-materials: ## Material packages without a model, for every story that is t
 		n=$$((n+1)); \
 	done; echo "$$n material packages in $(MATERIALS)"
 
+# The two steps of `cd server && make transcribe` that need no model (transcript.go): the names and places of the
+# tree, which tell the model how they are spelt, and the text the family checks, made from what the model heard.
+.PHONY: vocabulary
+vocabulary: ## The given names, surnames and places of the tree, one per line, the most frequent first: make vocabulary OUT=<file> [FIRST="Anna Muster, Lindenau"]
+	@test -n "$(OUT)" || { echo "OUT missing: make vocabulary OUT=<file> [FIRST=\"names and places to put first, with commas\"]"; exit 1; }
+	@$(TOOL) -ged "$(GED)" -vocabulary "$(OUT)" -first "$(FIRST)"
+
+.PHONY: transcript
+transcript: ## The text of a voice message as the family checks it, from what the model heard: make transcript JSON=<file> OUT=<file> [THRESHOLD=0.7]
+	@test -n "$(JSON)" -a -n "$(OUT)" || { echo "JSON and OUT missing: make transcript JSON=<what the model heard> OUT=<text file>"; exit 1; }
+	@$(TOOL) -transcript "$(JSON)" -threshold "$(or $(THRESHOLD),0.7)" -out "$(OUT)"
+
 # The two pages before the print, without help texts: nobody asks for them, and `make example` of the framework
 # builds them to check the tool without the Playwright image.
 .PHONY: booklet-page
