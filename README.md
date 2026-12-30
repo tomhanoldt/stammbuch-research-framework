@@ -59,7 +59,8 @@ make app DEST=$HOME/families/<name>/research PORT=8090    # its own clone of the
 ```
 
 Then follow **[START.md](START.md)**: set up the app for this family, hold the first session with the
-questionnaire, and decide which accounts are worth having.
+questionnaire, and decide which accounts are worth having. Moving a family to another computer is copying
+three folders: **[knowledge/MOVING.md](knowledge/MOVING.md)**.
 
 ## Language
 
