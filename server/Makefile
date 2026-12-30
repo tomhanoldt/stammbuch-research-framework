@@ -463,6 +463,70 @@ lexicon: ## Write lexicon entries (Sonnet, with web): make lexicon TERMS="Hufner
 	@$(TOOLS) stories-check | $(SUMME)
 	@$(call KOSTEN,$(L_LOG))
 
+##@ Voice messages
+
+# The family's voice messages are heard on this machine only (knowledge/EVIDENCE.md, section 4c): by a Whisper model
+# in a container that has no network, no capabilities and a read-only file system. Only `make transcribe-model`
+# has a network: it fetches the model once into ../local/whisper-models (not in git). What the model heard is kept
+# in ../local/transcribe/<audio>.json; the text the family checks is written beside the audio, in the language of
+# the folder. LANG=<code> on the command line is the language spoken in this one audio (any language the model
+# knows, with or without a pack; LANG=auto lets the model tell); without it, the language of the folder.
+TRANSCRIBE_IMAGE ?= stammbuch-transcribe
+WHISPER_MODELS   ?= $(abspath ../local/whisper-models)
+TRANSCRIBE_WORK  := $(abspath ../local/transcribe)
+THRESHOLD        ?= 0.7
+T_LANG = $(if $(filter auto,$(TO_LANG)),,$(or $(firstword $(subst -, ,$(TO_LANG))),$(LANGUAGE)))
+T_RUN  = docker run --rm --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp --user "$$(id -u):$$(id -g)" -e HOME=/tmp
+T_NAME = $(notdir $(FILE))
+# the folder of what this relative sent: from-<who>, or von-<who> where the folder has that one already
+T_DIR  = $(abspath $(firstword $(wildcard $(FACSIMILES)/von-$(FROM)) $(FACSIMILES)/from-$(FROM)))
+T_TEXT = $(T_DIR)/$(T_NAME).txt
+
+.PHONY: transcribe-image
+transcribe-image:
+	@docker build -q -t $(TRANSCRIBE_IMAGE) transcribe > /dev/null \
+		|| { echo 'ERROR: the image was not built. transcribe/requirements.txt holds the hashes of the wheels of one platform (linux/arm64): on another, write it anew with make transcribe-lock' >&2; exit 1; }
+
+.PHONY: transcribe-test
+transcribe-test: transcribe-image
+	@out=$$($(T_RUN) --network none --entrypoint python $(TRANSCRIBE_IMAGE) -I /opt/test_transcribe.py 2>&1) \
+		&& echo "transcribe-test: ok" || { echo "$$out"; echo "transcribe-test: failed"; exit 1; }
+
+.PHONY: transcribe-model
+transcribe-model: transcribe-image ## Fetch the model that hears voice messages, once (about 3 GB, the only step with a network): make transcribe-model [MODEL=large-v3]
+	@mkdir -p "$(WHISPER_MODELS)"
+	@$(T_RUN) -e MODEL=$(MODEL) -v "$(WHISPER_MODELS)":/models $(TRANSCRIBE_IMAGE) --download
+
+.PHONY: transcribe
+transcribe: transcribe-image ## Write down a relative's voice message on this machine, without a network: make transcribe FILE=<audio> FROM=<who sent it> [LANG=<language spoken>|auto] [WORDS="Anna Muster, Lindenau"]
+	@[ -n "$(FILE)" ] && [ -f "$(FILE)" ] || { echo 'ERROR: make transcribe FILE=<audio, absolute or seen from server/> FROM=<who sent it> [LANG=<language spoken>|auto] [WORDS="names and places spoken of, with commas"] [THRESHOLD=0.7]' >&2; exit 1; }
+	@[ -n "$(FROM)" ] || { echo 'ERROR: FROM=<who sent it> is missing: the audio is filed as $(FACSIMILES_NAME)/from-<who>/$(T_NAME)' >&2; exit 1; }
+	@[ -n "$$(ls -A "$(WHISPER_MODELS)" 2>/dev/null)" ] || { echo 'ERROR: no model in $(WHISPER_MODELS) yet: make transcribe-model (once, about 3 GB, the only step with a network)' >&2; exit 1; }
+	@[ ! -e "$(T_DIR)/$(T_NAME).checked.txt" ] || { echo 'ERROR: the family has checked this transcript ($(T_NAME).checked.txt): the text they saw stays as it is' >&2; exit 1; }
+	@mkdir -p "$(T_DIR)" "$(TRANSCRIBE_WORK)"
+	@[ -e "$(T_DIR)/$(T_NAME)" ] || cp "$(FILE)" "$(T_DIR)/$(T_NAME)"
+	@cmp -s "$(FILE)" "$(T_DIR)/$(T_NAME)" || { echo 'ERROR: $(T_DIR)/$(T_NAME) is another audio of the same name: give this one its own name' >&2; exit 1; }
+	@$(TOOLS) vocabulary OUT="$(TRANSCRIBE_WORK)/vocabulary.txt" FIRST="$(WORDS)"
+	@$(T_RUN) --network none -e LANG_CODE=$(T_LANG) -e MODEL=$(MODEL) -e COMPUTE=$(COMPUTE) -e PASSES="$(PASSES)" -e VOCABULARY=/vocabulary.txt \
+		-v "$(TRANSCRIBE_WORK)/vocabulary.txt":/vocabulary.txt:ro -v "$(WHISPER_MODELS)":/models:ro -v "$(T_DIR)":/in:ro -v "$(TRANSCRIBE_WORK)":/out \
+		$(TRANSCRIBE_IMAGE) "/in/$(T_NAME)"
+	@$(TOOLS) transcript JSON="$(TRANSCRIBE_WORK)/$(T_NAME).json" OUT="$(T_TEXT)" THRESHOLD=$(THRESHOLD)
+	@cat "$(T_TEXT)"
+	@echo ""
+	@echo "Written: $(T_TEXT)"
+	@echo "Next: the family reads it against the audio. Their wording goes beside it as $(T_NAME).checked.txt (first line: who checked it, and when);"
+	@echo "a statement rests on that file, never on this one (knowledge/EVIDENCE.md, section 4c)."
+
+# transcribe/requirements.lock names the versions; requirements.txt carries a sha256 for each wheel of this machine's
+# platform. After a change of a version, or on another platform, write it anew here, then build.
+.PHONY: transcribe-lock
+transcribe-lock:
+	docker run --rm --cap-drop ALL --security-opt no-new-privileges -v "$(CURDIR)/transcribe":/src --tmpfs /w:exec \
+		--entrypoint sh "$$(sed -n 's/^FROM //p' transcribe/Dockerfile)" -c '\
+		pip download -q --no-deps --only-binary=:all: -r /src/requirements.lock -d /w \
+		&& cd /w && for f in *.whl; do n=$${f%%-*}; v=$$(grep -i "^$$(echo $$n | sed "s/_/[-_]/g")==" /src/requirements.lock); \
+		echo "$$v --hash=sha256:$$(sha256sum $$f | cut -d" " -f1)"; done > /src/requirements.txt'
+
 # The targets and parameters were German until 2026-12-23. Each old name says its new one and stops, so that a
 # command from an older note does not do something else or nothing.
 RENAMED_TARGETS := geschichte:story uebersetzung:translation zeitbild:time-picture lexikon:lexicon geschichten-check:stories-check quellen:sources geschichten-verlinken:stories-link geschichten-bebildern:stories-illustrate zeitbilder-verlinken:time-pictures-link aufgaben:tasks bilder:pictures bilder-klein:pictures-small bilder-ersetzen:pictures-replace

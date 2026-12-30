@@ -94,9 +94,10 @@ update: ## Refresh the knowledge and the tools of a research folder; the family'
 	@echo "Updated $(OWNED) in $(DEST). Look at the diff there (git diff), run its checks, then commit."
 
 .PHONY: test
-test: ## Run the tests of the tools (Go: format, vet, tests) and of the picture scripts (in Docker)
+test: ## Run the tests of the tools (Go: format, vet, tests), of the picture scripts and of the transcription (in Docker)
 	$(MAKE) -C tools check
 	@$(MAKE) --no-print-directory -C server pictures-test
+	@$(MAKE) --no-print-directory -C server transcribe-test
 	@cd nara-scrape && { test -z "$$(gofmt -l .)" || { echo "not gofmt-clean:"; gofmt -l .; exit 1; }; } && go vet ./... && go test ./...
 
 .PHONY: example-old
