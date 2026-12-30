@@ -113,6 +113,8 @@ good sources) and with general terms only: never a name from the tree in a searc
   a quotation) stands in the material package or it does not stand in the text. Rather one sentence less.
 - A supposition is never told as a fact. Where a sentence rests on a chain whose status is not the documented
   one (stoff.md names the status), a word of doubt stands in that sentence (tools/lang/<code>.md, Doubt words).
+  A chain documented only in part (BELEG (…) / INDIZ (…)): the sentence that tells the other part says so; if
+  your story rests on the documented part alone and the check warns, name the warning in your report.
 - Nothing dramatic or private about anyone alive: no divorce, separation, custody, adoption, illness, crime,
   arrest, prison, debt, love life or quarrel of a person who lives (no death in their person file) and stands as
   haupt or neben in the story; not as a quotation either. Never the health of a living person.

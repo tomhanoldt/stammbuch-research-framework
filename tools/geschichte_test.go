@@ -1055,24 +1055,76 @@ func TestCheckNamesLeavesTheStartOfASentenceAlone(t *testing.T) {
 	}
 }
 
-// A chain whose status is mixed ("BELEG; link 3 INDIZ") counts as not-BELEG for the doubt-word
-// rule: the INDIZ part needs a word of doubt. The old check read only the first word.
-func TestCheckDoubtSeesAMixedChainStatus(t *testing.T) {
-	chains := strings.Replace(storyChains, "Status: BELEG", "Status: BELEG; Glied 3 INDIZ", 1)
-	w, err := NewStoryWorld(StoryInputs{GED: storyGed, Chains: chains, Zeitbilder: storyZeitbilder,
-		Prompt: storyPrompt, Epochen: testEpochen, Places: storyPlaces, Urkunden: storyWorld(t).urkunden,
-		Old: func(string, string) (string, error) { return storyGed, nil }})
-	if err != nil {
-		t.Fatal(err)
+// What a chain's status is now: the last status line counts, and what it marks as superseded (struck
+// through, or in a bracket that begins with the mark) is no longer the status. A chain documented in
+// part ("BELEG (…) / INDIZ (…)") is a warning, not an error: a program cannot tell which part a story
+// tells, and an error would stop the import for unrelated work.
+func TestCheckDoubtReadsTheStatusAChainHasNow(t *testing.T) {
+	doubt := func(status, story string) (errors, warnings string) {
+		t.Helper()
+		chains := strings.Replace(storyChains, "Status: BELEG", status, 1)
+		if chains == storyChains && status != "Status: BELEG" {
+			t.Fatal("the chains of the test have changed")
+		}
+		w, err := NewStoryWorld(StoryInputs{GED: storyGed, Chains: chains, Zeitbilder: storyZeitbilder,
+			Prompt: storyPrompt, Epochen: testEpochen, Places: storyPlaces, Urkunden: storyWorld(t).urkunden,
+			Old: func(string, string) (string, error) { return storyGed, nil }})
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, fs := checkOne(t, w, story)
+		pick := func(kind string) string {
+			var out []string
+			for _, l := range strings.Split(findingTexts(fs, kind), "\n") {
+				if strings.Contains(l, "chain K1") {
+					out = append(out, l)
+				}
+			}
+			return strings.Join(out, "\n")
+		}
+		return pick(kindError), pick(kindWarning)
 	}
-	// the good story has no word of doubt: with a pure BELEG chain it passed, with a mixed status it must not
-	_, fs := checkOne(t, w, goodStory)
-	if got := findingTexts(fs, kindError); !strings.Contains(got, "no word of doubt") {
-		t.Errorf("a chain whose status contains INDIZ needs a word of doubt:\n%s", got)
+	sure := strings.Replace(goodStory, "Otto Neumann heiratete", "Otto Neumann heiratete vermutlich", 1)
+	for name, status := range map[string]string{
+		"documented": "Status: BELEG (Taufe gelesen) · Stand: 1.2.2026",
+		// the template of knowledge/PROOFS.md: the old status struck through, the mark in a bracket
+		"an old status struck through":       "Status: ~~INDIZ, stark~~ BELEG (Taufe gelesen) [ÜBERHOLT am 15.3.2030: Sterbeeintrag, Glied 5]",
+		"a status in a superseded mark":      "Status: BELEG (Taufe gelesen) [ÜBERHOLT am 15.3.2030: war INDIZ; OFFEN war Glied 3] · Stand: 1.2.2026",
+		"an open part struck through":        "Status: BELEG (Taufe) / ~~OFFEN (Sterbeort)~~ [ÜBERHOLT am 1.2.2026: Sterbeeintrag gefunden]",
+		"a later line says it is documented": "Status: INDIZ (nur Index)\nGlieder: eins\nNachtrag 3.4.2026: Taufe auf dem Bild gelesen.\nStatus jetzt: BELEG",
+		"the word in a sentence":             "Status: BELEG (offen ist nichts mehr, ein Indiz war der Pate)",
+	} {
+		if errors, warnings := doubt(status, goodStory); errors != "" || warnings != "" {
+			t.Errorf("%s: the chain is documented, the story needs no word of doubt:\n%s\n%s", name, errors, warnings)
+		}
 	}
-	// add a word of doubt: it passes again
-	_, fs = checkOne(t, w, strings.Replace(goodStory, "Otto Neumann heiratete", "Otto Neumann heiratete vermutlich", 1))
-	if got := findingTexts(fs, kindError); strings.Contains(got, "no word of doubt") {
-		t.Errorf("with a word of doubt it must pass:\n%s", got)
+	for name, status := range map[string]string{
+		"a clue":                       "Status: INDIZ, stark (seltener Name)",
+		"open":                         "Status: OFFEN",
+		"a later line says it is open": "Status: BELEG\nNachtrag: Der Eintrag gehört einem Namensvetter.\nStatus jetzt: INDIZ (Name und Ort)",
+	} {
+		errors, warnings := doubt(status, goodStory)
+		if !strings.Contains(errors, "no word of doubt") || warnings != "" {
+			t.Errorf("%s: a chain that is not documented needs a word of doubt, as an error:\n%s\n%s", name, errors, warnings)
+		}
+		if errors, warnings := doubt(status, sure); errors != "" || warnings != "" {
+			t.Errorf("%s: with a word of doubt the story passes:\n%s\n%s", name, errors, warnings)
+		}
+	}
+	for name, status := range map[string]string{
+		"parts":       "Status: BELEG (Brüder) / INDIZ (Gleichsetzung mit dem späteren Müller) · Stand: 1.2.2026",
+		"a link":      "Status: BELEG; Glied 3 INDIZ",
+		"an open one": "Status: BELEG (Geburt) / OFFEN (alles, was er vor 1945 über sich schrieb)",
+	} {
+		errors, warnings := doubt(status, goodStory)
+		if errors != "" || !strings.Contains(warnings, "documented only in part") {
+			t.Errorf("%s: a chain documented in part is a warning:\n%s\n%s", name, errors, warnings)
+		}
+		if name == "parts" && (!strings.Contains(warnings, "INDIZ (Gleichsetzung mit dem späteren Müller)") || strings.Contains(warnings, "Stand:")) {
+			t.Errorf("the warning names the part that is not documented, and only that:\n%s", warnings)
+		}
+		if errors, warnings := doubt(status, sure); errors != "" || warnings != "" {
+			t.Errorf("%s: with a word of doubt the story passes:\n%s\n%s", name, errors, warnings)
+		}
 	}
 }
